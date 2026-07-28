@@ -13,6 +13,8 @@ dependencies:
   isar_community: ^3.3.2
   isar_community_flutter_libs: ^3.3.2
   collection: ^1.19.1
+  path_provider: ^2.1.6
+  result_dart: ^2.2.0
 
 dev_dependencies:
   flutter_test:
