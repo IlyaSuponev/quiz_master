@@ -1,0 +1,65 @@
+import 'package:isar_community/isar.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:result_dart/functions.dart';
+import 'package:result_dart/result_dart.dart';
+import 'package:quiz_master/data/dtos/question_dto.dart';
+import 'package:quiz_master/data/dtos/quiz_dto.dart';
+import 'package:quiz_master/data/dtos/topic_dto.dart';
+
+class IsarDatabase {
+  static final IsarDatabase instance = IsarDatabase._internal();
+
+  IsarDatabase._internal();
+
+  Isar? _db;
+
+  Future<Result<T>> execute<T extends Object>(Future<T> Function(Isar isar) action) async {
+    final currentDb = _db;
+    if (currentDb == null) {
+      return failureOf(Exception("Try execute operation on not uninitialized db"));
+    }
+
+    try {
+      final data = await action(currentDb);
+      return successOf(data);
+    } on Exception catch (e) {
+      return failureOf(e);
+    }
+  }
+
+  Future<Result<Unit>> init() async {
+    if (_db != null) return successOf(unit);
+
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      
+      _db = await Isar.open(
+        [
+          QuestionDtoSchema,
+          TopicDtoSchema,
+          QuizDtoSchema,
+        ],
+        directory: dir.path,
+        name: 'quiz_master_db',
+      );
+      
+      return successOf(unit);
+    } on Exception catch (e) {
+      return failureOf(e);
+    } catch (e) {
+      return failureOf(Exception('Critical error on initialize DB: $e'));
+    }
+  }
+
+  Future<Result<Unit>> close() async {
+    if (_db == null) return successOf(unit);
+
+    try {
+      await _db!.close();
+      _db = null;
+      return successOf(unit);
+    } on Exception catch (e) {
+      return failureOf(e);
+    }
+  }
+}
