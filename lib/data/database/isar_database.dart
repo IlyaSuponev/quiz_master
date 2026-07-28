@@ -13,21 +13,26 @@ class IsarDatabase {
 
   Isar? _db;
 
-  Future<Result<T>> execute<T extends Object>(Future<T> Function(Isar isar) action) async {
+  Future<Result<T>> execute<T extends Object>(
+    Future<T> Function(Isar isar) action, 
+    {bool isWriteMode = false}
+  ) async {
     final currentDb = _db;
     if (currentDb == null) {
       return failureOf(Exception("Try execute operation on not uninitialized db"));
     }
 
     try {
-      final data = await action(currentDb);
+      final T data = isWriteMode 
+          ? await currentDb.writeTxn(() => action(currentDb))
+          : await currentDb.txn(() => action(currentDb));
       return successOf(data);
     } on Exception catch (e) {
       return failureOf(e);
     }
   }
 
-  bool get isInitialized => _db == null;
+  bool get isInitialized => _db != null;
 
   Future<Result<Unit>> init() async {
     if (_db != null) return successOf(unit);
