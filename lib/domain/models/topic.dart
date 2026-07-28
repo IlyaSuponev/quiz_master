@@ -28,4 +28,27 @@ class Topic {
     hardQuestion: hardQuestion ?? this.hardQuestion,
     description: description ?? this.description
   );
+
+  @override
+  bool operator ==(Object other) =>
+    identical(this, other) ||
+      other is Topic &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          description == other.description &&
+          easyQuestion == other.easyQuestion &&
+          hardQuestion == other.hardQuestion;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    description,
+    easyQuestion,
+    hardQuestion
+  );
+
+  @override
+  String toString() => "Topic(id: $id, title: $title, description: $description)";
 }

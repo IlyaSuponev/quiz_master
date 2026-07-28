@@ -18,4 +18,23 @@ class Question {
     text: text ?? this.text, 
     answer: answer ?? this.answer
   );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Question &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          text == other.text &&
+          answer == other.answer;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    text,
+    answer
+  );
+
+  @override
+  String toString() => "Question(id: $id, text: $text, answer: $answer)";
 }

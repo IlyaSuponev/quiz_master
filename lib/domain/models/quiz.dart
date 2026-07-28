@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 class Quiz {
@@ -30,4 +31,25 @@ class Quiz {
     description: description ?? this.description,
     topics: topics ?? this.topics
   );
+
+  @override
+  bool operator ==(Object other)  =>
+      identical(this, other) ||
+      other is Quiz &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          description == other.description &&
+          const SetEquality().equals(topics, other.topics);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    description,
+    SetEquality().hash(topics)
+  );
+
+  @override
+  String toString() => "Quiz(id: $id, title: $title, description: $description)";
 }
