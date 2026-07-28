@@ -1,21 +1,21 @@
 import 'package:collection/collection.dart';
+import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
-class Quiz {
+class Quiz extends Model {
   const Quiz({
-    this.id = 0,
+    super.id = 0,
     required this.title,
     required this.topics,
     this.description = "",
   });
 
   Quiz.empty({
-    this.id = 0,
+    super.id = 0,
     required this.title,
     this.description = "",
   }) : topics = const <Topic>{};
 
-  final int id;
   final String title;
   final String description;
   final Set<Topic> topics;

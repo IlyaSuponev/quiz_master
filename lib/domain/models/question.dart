@@ -1,11 +1,12 @@
-class Question {
+import 'package:quiz_master/domain/models/model.dart';
+
+class Question extends Model {
   const Question({
-    this.id = 0,
+    super.id = 0,
     required this.text,
     required this.answer
   });
 
-  final int id;
   final String text;
   final String answer;
 
@@ -30,6 +31,7 @@ class Question {
 
   @override
   int get hashCode => Object.hash(
+    runtimeType,
     id,
     text,
     answer

@@ -1,15 +1,15 @@
+import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/question.dart';
 
-class Topic {
+class Topic extends Model {
   const Topic({
-    this.id = 0,
+    super.id = 0,
     required this.title,
     required this.easyQuestion,
     required this.hardQuestion,
     this.description = "",
   });
 
-  final int id;
   final String title;
   final String description;
   final Question easyQuestion;
