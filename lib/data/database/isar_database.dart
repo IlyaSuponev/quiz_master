@@ -27,6 +27,8 @@ class IsarDatabase {
     }
   }
 
+  bool get isInitialized => _db == null;
+
   Future<Result<Unit>> init() async {
     if (_db != null) return successOf(unit);
 
