@@ -1,5 +1,3 @@
-import 'package:isar_community/isar.dart';
-
 class Question {
   const Question({
     this.id = 0,
@@ -7,7 +5,17 @@ class Question {
     required this.answer
   });
 
-  final Id id;
+  final int id;
   final String text;
   final String answer;
+
+  Question copy({
+    int? id,
+    String? text,
+    String? answer
+  }) => Question(
+    id: id ?? this.id,
+    text: text ?? this.text, 
+    answer: answer ?? this.answer
+  );
 }
