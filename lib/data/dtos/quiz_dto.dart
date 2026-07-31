@@ -28,7 +28,7 @@ class QuizDto {
 
   @ignore
   Quiz get domain {
-    if (topics.isLoaded) {
+    if (!topics.isLoaded) {
       throw StateError("Trying to get quiz domain before loading its topics");
     }
 

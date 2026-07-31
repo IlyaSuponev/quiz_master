@@ -14,8 +14,7 @@ class IsarDatabase {
   Isar? _db;
 
   Future<Result<T>> execute<T extends Object>(
-    Future<T> Function(Isar isar) action, 
-    {bool isWriteMode = false}
+    Future<T> Function(Isar isar) action,
   ) async {
     final currentDb = _db;
     if (currentDb == null) {
@@ -23,9 +22,7 @@ class IsarDatabase {
     }
 
     try {
-      final T data = isWriteMode 
-          ? await currentDb.writeTxn(() => action(currentDb))
-          : await currentDb.txn(() => action(currentDb));
+      final T data = await action(currentDb);
       return successOf(data);
     } on Exception catch (e) {
       return failureOf(e);

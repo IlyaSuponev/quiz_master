@@ -8,4 +8,5 @@ abstract class ModelRepository<M extends Model> {
   Future<Result<bool>> delete(M model);
   Future<Result<bool>> deleteById(int id);
   Future<Result<List<M>>> readAll();
+  Future<Result<Unit>> clear();
 }
