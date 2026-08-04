@@ -78,4 +78,14 @@ class IsarQuestionRepository extends ModelRepository<Question> {
       });
     }
   );
+
+  @override
+  Stream<Result<List<Question>>> watch() {
+    return db.executeStream<List<Question>>((isar) {
+      return isar.questionDtos
+          .where()
+          .watch(fireImmediately: true)
+          .map((dtos) => dtos.map((dto) => dto.domain).toList());
+    });
+  }
 }

@@ -86,4 +86,21 @@ class IsarTopicRepository extends ModelRepository<Topic> {
       });
     }
   );
+
+    @override
+  Stream<Result<List<Topic>>> watch() {
+    return db.executeStream<List<Topic>>((isar) {
+      return isar.topicDtos
+          .where()
+          .watch(fireImmediately: true)
+          .asyncMap((dtos) async {
+            for (final topicDto in dtos) {
+              await topicDto.easyQuestion.load();
+              await topicDto.hardQuestion.load();
+            }
+            return dtos.map((dto) => dto.domain).toList();
+          });
+    });
+  }
+
 }

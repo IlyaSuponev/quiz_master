@@ -29,6 +29,26 @@ class IsarDatabase {
     }
   }
 
+  Stream<Result<T>> executeStream<T extends Object>(
+    Stream<T> Function(Isar isar) streamBuilder,
+  ) {
+    final currentDb = _db;
+    if (currentDb == null) {
+      return Stream.value(failureOf(Exception("Try listen stream on not uninitialized db")));
+    }
+
+    try {
+      final Stream<T> rawStream = streamBuilder(currentDb);
+      return rawStream
+          .map<Result<T>>((data) => successOf(data))
+          .handleError((error) => failureOf(error is Exception ? error : Exception(error.toString())));
+    } on Exception catch (e) {
+      return Stream.value(failureOf(e));
+    } catch (e) {
+      return Stream.value(failureOf(Exception('Critical stream building error: $e')));
+    }
+  }
+
   bool get isInitialized => _db != null;
 
   Future<Result<Unit>> init() async {

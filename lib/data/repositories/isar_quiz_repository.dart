@@ -90,4 +90,23 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       });
     }
   );
+
+    @override
+  Stream<Result<List<Quiz>>> watch() {
+    return db.executeStream<List<Quiz>>((isar) {
+      return isar.quizDtos
+          .where()
+          .watch(fireImmediately: true)
+          .asyncMap((dtos) async {
+            for (final quizDto in dtos) {
+              await quizDto.topics.load();
+              for (final topicDto in quizDto.topics) {
+                await topicDto.easyQuestion.load();
+                await topicDto.hardQuestion.load();
+              }
+            }
+            return dtos.map((dto) => dto.domain).toList();
+          });
+    });
+  }
 }
