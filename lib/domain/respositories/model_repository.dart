@@ -9,4 +9,5 @@ abstract class ModelRepository<M extends Model> {
   Future<Result<bool>> deleteById(int id);
   Future<Result<List<M>>> readAll();
   Future<Result<Unit>> clear();
+  Stream<Result<List<M>>> watch();
 }
