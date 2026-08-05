@@ -6,8 +6,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Widget app = MainApp();
   try {
-  await IsarDatabase.instance.init();
+    await IsarDatabase.instance.init();
   } catch (ex) {
+    // TODO: Switch to other error widget
     app = ErrorWidget(ex);
   }
   runApp(app);
