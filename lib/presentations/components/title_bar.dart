@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 AppBar titleBar({
   required BuildContext context,
   Key? key,
+  String? subtitle,
   List<Widget>? actions
 }) => AppBar(
   key: key,
-  title: const Text("QuizMaster"),
+  title: Text(subtitle == null ? "QuizMaster" : "QuizMaster - $subtitle"),
   actions: actions,
   backgroundColor: Theme.of(context).secondaryHeaderColor,
 );
