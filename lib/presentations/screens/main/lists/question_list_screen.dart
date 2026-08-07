@@ -5,6 +5,7 @@ import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/question_card.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
+import 'package:quiz_master/presentations/screens/main/edit_forms/question_edit_form.dart';
 
 class QuestionListScreen extends StatelessWidget {
   const QuestionListScreen({super.key});
@@ -18,7 +19,13 @@ class QuestionListScreen extends StatelessWidget {
         context: context,
         actions: [
           IconButton(
-            onPressed: () => debugPrint("Click adding new question"),
+            onPressed: () {
+              debugPrint("Click adding new question");
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => QuestionEditForm.create(repo: repo))
+              );
+            },
             tooltip: "Add question",
             icon: const Icon(Icons.add)
           ),
@@ -26,15 +33,19 @@ class QuestionListScreen extends StatelessWidget {
       ),
       body: ModelCardList<Question>(
         repo: repo,
-        cardFabric: (quiz) {
+        cardFabric: (question) {
           return QuestionCard(
-            key: ValueKey(quiz.id),
-            model: quiz,
-            onTap: (selectedQuiz) {
-              debugPrint("Choose to edit question: '${selectedQuiz.text}'");
+            key: ValueKey(question.id),
+            model: question,
+            onTap: (question) {
+              debugPrint("Choose to edit question: '${question.text}'");
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => QuestionEditForm.edit(repo: repo, model: question))
+              );
             },
-            onDelete: (selectedQuiz) {
-              debugPrint("Delete question: '${selectedQuiz.text}'");
+            onDelete: (question) {
+              debugPrint("Delete question: '${question.text}'");
             },
           );
         },
