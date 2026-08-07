@@ -1,5 +1,6 @@
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/dtos/topic_dto.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
@@ -70,6 +71,14 @@ class IsarTopicRepository extends ModelRepository<Topic> {
   @override
   Future<Result<bool>> deleteById(int id) => db.execute<bool>(
     (isar) async {
+      final usingQuizes = await isar.quizDtos
+          .filter()
+          .topics((t) => t.idEqualTo(id))
+          .findAll();
+      if (usingQuizes.isNotEmpty) {
+        final names = usingQuizes.map((q) => "'${q.title}'").join(', ');
+        throw Exception("Cannot delete topic: used in quizes: $names");
+      }
       return await isar.writeTxn(() async {
         final bool result = await isar.topicDtos.delete(id);
         return result;
@@ -80,6 +89,11 @@ class IsarTopicRepository extends ModelRepository<Topic> {
   @override
   Future<Result<Unit>> clear() async => db.execute<Unit>(
     (isar) async {
+      final quizesCount = await isar.topicDtos.where().count();
+
+      if (quizesCount > 0) {
+        throw Exception("Cannot clear topics: there are $quizesCount existing quizes that depend on them. Clear quizes first.");
+      }
       return await isar.writeTxn(() async {
         await isar.topicDtos.clear();
         return unit;
