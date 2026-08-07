@@ -4,6 +4,7 @@ import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/question_card.dart';
+import 'package:quiz_master/presentations/components/delete_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/question_edit_form.dart';
 
@@ -46,6 +47,7 @@ class QuestionListScreen extends StatelessWidget {
             },
             onDelete: (question) {
               debugPrint("Delete question: '${question.text}'");
+              showDeleteConfirmationDialog(context, repo, question, (q) => q.text);
             },
           );
         },

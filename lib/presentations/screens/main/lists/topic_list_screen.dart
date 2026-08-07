@@ -5,6 +5,7 @@ import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
+import 'package:quiz_master/presentations/components/delete_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_form.dart';
 
@@ -52,6 +53,7 @@ class TopicListScreen extends StatelessWidget {
             },
             onDelete: (topic) {
               debugPrint("Delete topic: '${topic.title}'");
+              showDeleteConfirmationDialog(context, repo, topic, (t) => t.title);
             },
           );
         },

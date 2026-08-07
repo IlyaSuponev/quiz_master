@@ -6,6 +6,7 @@ import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
+import 'package:quiz_master/presentations/components/delete_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/quiz_edit_form.dart';
 
@@ -54,6 +55,7 @@ class QuizListScreen extends StatelessWidget {
             },
             onDelete: (selectedQuiz) {
               debugPrint("Delete quiz: '${selectedQuiz.title}'");
+              showDeleteConfirmationDialog(context, repo, selectedQuiz, (q) => q.title);
             },
           );
         },
