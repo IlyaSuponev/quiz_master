@@ -1,0 +1,58 @@
+import 'package:quiz_master/domain/models/model.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/topic.dart';
+
+enum GameStatus {
+  inGame,
+  finish
+}
+
+class Team {
+  final String name;
+  final int score;
+
+  const Team({required this.name, required this.score});
+
+  Team copy({String? name, int? score}) => Team(
+    name: name ?? this.name, 
+    score: score ?? this.score
+  );
+}
+
+class GameSession extends Model {
+  final Quiz quiz;
+  final Topic? activeTopic;
+  final bool isActiveQuestionEasy; 
+  final int scorePointsForEasy;
+  final int scorePointsForHard;
+  final List<Team> teams;
+  final GameStatus status;
+
+  const GameSession({
+    required this.quiz,
+    required this.activeTopic,
+    required this.isActiveQuestionEasy,
+    required this.scorePointsForEasy,
+    required this.scorePointsForHard,
+    required this.teams,
+    required this.status
+  }): super(id: 1);
+
+  GameSession copy({
+    Quiz? quiz,
+    Topic? activeTopic,
+    bool? isActiveQuestionEasy,
+    int? scorePointsForEasy,
+    int? scorePointsForHard,
+    List<Team>? teams,
+    GameStatus? status
+  }) => GameSession(
+    quiz: quiz ?? this.quiz, 
+    activeTopic: activeTopic ?? this.activeTopic,
+    isActiveQuestionEasy: isActiveQuestionEasy ?? this.isActiveQuestionEasy, 
+    scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
+    scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
+    teams: teams ?? this.teams,
+    status: status ?? this.status
+  );
+}
