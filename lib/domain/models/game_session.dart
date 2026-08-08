@@ -38,6 +38,16 @@ class GameSession extends Model {
     required this.status
   }): super(id: 1);
 
+  GameSession.start({
+    required this.quiz,
+    required this.scorePointsForEasy,
+    required this.scorePointsForHard,
+    required List<String> teamNames,
+  }): isActiveQuestionEasy = false, 
+      activeTopic = null, 
+      status = GameStatus.inGame, 
+      teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
+
   GameSession copy({
     Quiz? quiz,
     Topic? activeTopic,
