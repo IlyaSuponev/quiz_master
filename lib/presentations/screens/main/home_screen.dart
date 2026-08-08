@@ -8,6 +8,7 @@ import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
 import 'package:quiz_master/presentations/components/dialogs/game_setup_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
+import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/question_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/quiz_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/topic_list_screen.dart';
@@ -81,15 +82,15 @@ class HomeScreen extends StatelessWidget {
                     (savedSession) {
                       // 2. Если в базу записалось успешно — улетаем на управляющий пульт
                       if (context.mounted) {
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(
-                        //     builder: (context) => GameControlScreen(
-                        //       repo: sessionRepo, // Передаем репо для управления на лету
-                        //     ),
-                        //   ),
-                        // );
-                        debugPrint("Session created: $savedSession");
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => GameControlScreen(
+                              repo: sessionRepo, // Передаем репо для управления на лету
+                            ),
+                          ),
+                        );
+                        // debugPrint("Session created: $savedSession");
                       }
                     },
                     (exception) {
