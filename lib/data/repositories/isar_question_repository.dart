@@ -47,7 +47,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
   @override
   Future<Result<Question>> update(Question model) => db.execute<Question>(
     (isar) async {
-      return isar.writeTxn(() async {
+      return await isar.writeTxn(() async {
         if (model.id == 0) {
           throw Exception("Can't unpdate not saved question");
         }
