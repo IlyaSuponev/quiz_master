@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
+import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
+import 'package:quiz_master/presentations/components/dialogs/game_setup_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/lists/question_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/quiz_list_screen.dart';
@@ -15,6 +18,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = IsarQuizRepository(db: IsarDatabase.instance);
+    final sessionRepo = IsarGameSessionRepository(db: IsarDatabase.instance);
 
     return Scaffold(
       appBar: titleBar(
@@ -63,6 +67,44 @@ class HomeScreen extends StatelessWidget {
             model: quiz,
             onPlay: (selectedQuiz) {
               debugPrint("Start quiz: '${selectedQuiz.title}'");
+              showDialog<GameSession>(
+                context: context,
+                builder: (context) => GameSetupDialog(quiz: selectedQuiz),
+              ).then((GameSession? preparedSession) async {
+                // Если пользователь настроил и запустил сессию
+                if (preparedSession != null) {
+                  
+                  // 1. Сначала пишем стартовое состояние в Isar через репозиторий
+                  final result = await sessionRepo.create(preparedSession);
+                  
+                  result.fold(
+                    (savedSession) {
+                      // 2. Если в базу записалось успешно — улетаем на управляющий пульт
+                      if (context.mounted) {
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //     builder: (context) => GameControlScreen(
+                        //       repo: sessionRepo, // Передаем репо для управления на лету
+                        //     ),
+                        //   ),
+                        // );
+                        debugPrint("Session created: $savedSession");
+                      }
+                    },
+                    (exception) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Ошибка старта сессии: $exception"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                  );
+                }
+              });
             },
           );
         },
