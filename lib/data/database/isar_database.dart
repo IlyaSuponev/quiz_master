@@ -1,5 +1,6 @@
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:quiz_master/data/dtos/game_session_dto.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
@@ -62,6 +63,7 @@ class IsarDatabase {
           QuestionDtoSchema,
           TopicDtoSchema,
           QuizDtoSchema,
+          GameSessionDtoSchema
         ],
         directory: dir.path,
         name: 'quiz_master_db',
