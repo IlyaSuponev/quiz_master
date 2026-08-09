@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/presentations/apps/main_app.dart';
+import 'package:quiz_master/presentations/apps/presentation_app.dart';
 
-void main() async {
+void main(List<String> args) async {
+  // Гарантируем инициализацию нативного слоя перед стартом Isar
   WidgetsFlutterBinding.ensureInitialized();
-  Widget app = MainApp();
-  try {
-    await IsarDatabase.instance.init();
-  } catch (ex) {
-    // TODO: Switch to other error widget
-    app = ErrorWidget(ex);
-  }
-  runApp(app);
+  
+  // Инициализируем синглтон Isar БД
+  await IsarDatabase.instance.init();
+  
+  final bool isPresentationMode = args.contains('--second-window');
+
+  runApp(
+    isPresentationMode 
+        ? PresentationApp() 
+        : MainApp(),
+  );
 }
 
