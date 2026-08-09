@@ -187,7 +187,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             appBar: AppBar(title: const Text("Choose topic")),
             body: ModelCardList<Topic>(
               repo: widget.topicRepo,
-              cardFabric: (topic) => TopicCard(
+              cardFabric: (topic) => TopicCard.info(
                 model: topic,
                 onTap: (topic) { 
                    Navigator.pop(context, topic);

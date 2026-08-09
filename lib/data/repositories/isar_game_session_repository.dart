@@ -17,7 +17,6 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
         final dto = GameSessionDto.fromDomain(model);
         await isar.gameSessionDtos.put(dto);
         await dto.quiz.save();
-        await dto.activeTopic.save();
         return model;
       });
     }
@@ -55,13 +54,11 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
     (isar) async {
       return await isar.writeTxn(() async {
         if (model.id == 0) {
-          throw Exception("Can't unpdate not saved game session");
+          throw Exception("Can't update not saved game session");
         }
         final dto = GameSessionDto.fromDomain(model);
         await isar.gameSessionDtos.put(dto);
-        
         await dto.quiz.save();
-        await dto.activeTopic.save();
         return model;
       });
     }
@@ -114,13 +111,6 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
         await topic.easyQuestion.load();
         await topic.hardQuestion.load();
       }
-    }
-    
-    await dto.activeTopic.load();
-    final topic = dto.activeTopic.value;
-    if (topic != null) {
-      await topic.easyQuestion.load();
-      await topic.hardQuestion.load();
     }
   }
 }

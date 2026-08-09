@@ -50,7 +50,7 @@ class GameSession extends Model {
 
   GameSession copy({
     Quiz? quiz,
-    Topic? activeTopic,
+    final Topic? Function()? activeTopicGenerator,
     bool? isActiveQuestionEasy,
     int? scorePointsForEasy,
     int? scorePointsForHard,
@@ -58,7 +58,7 @@ class GameSession extends Model {
     GameStatus? status
   }) => GameSession(
     quiz: quiz ?? this.quiz, 
-    activeTopic: activeTopic ?? this.activeTopic,
+    activeTopic: activeTopicGenerator == null ? activeTopic : activeTopicGenerator(),
     isActiveQuestionEasy: isActiveQuestionEasy ?? this.isActiveQuestionEasy, 
     scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
     scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 

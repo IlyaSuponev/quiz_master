@@ -39,7 +39,7 @@ class TopicListScreen extends StatelessWidget {
       body: ModelCardList<Topic>(
         repo: repo,
         cardFabric: (topic) {
-          return TopicCard(
+          return TopicCard.info(
             key: ValueKey(topic.id),
             model: topic,
             onTap: (topic) {

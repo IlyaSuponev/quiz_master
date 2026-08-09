@@ -1,8 +1,10 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
-import 'package:result_dart/result_dart.dart';
+import 'package:quiz_master/presentations/components/cards/topic_card.dart';
+import 'package:quiz_master/presentations/components/title_bar.dart';
 
 class GameControlScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
@@ -14,209 +16,350 @@ class GameControlScreen extends StatefulWidget {
 }
 
 class _GameControlScreenState extends State<GameControlScreen> {
-  bool _isProjectorEnabled = false;
-
-  void _toggleProjector() {
-    setState(() {
-      _isProjectorEnabled = !_isProjectorEnabled;
-    });
-    // debugPrint(_isProjectorEnabled 
-    //   ? "🕹️ СИСТЕМА: Запрос на запуск Второго Окна ОС (--second-window)"
-    //   : "🕹️ СИСТЕМА: Запрос на принудительное закрытие Второго Окна"
-    // );
-  }
-
-  void _modifyTeamScore(GameSession session, int teamIndex, int points) async {
+  void _modifyTeamScore(final GameSession session, final Team team, final int idx, final int modifier) async {
+    final newTeam = team.copy(score: team.score + modifier);
     final updatedTeams = List<Team>.from(session.teams);
-    updatedTeams[teamIndex] = updatedTeams[teamIndex].copy(score: updatedTeams[teamIndex].score + points);
+    updatedTeams[idx] = newTeam;
     await widget.repo.update(session.copy(teams: updatedTeams));
   }
 
-  void _selectActiveQuestion(GameSession session, Topic topic, bool isEasy) async {
-    await widget.repo.update(session.copy(activeTopic: topic, isActiveQuestionEasy: isEasy));
+  void _activateQuestion(GameSession session, Topic topic, bool isEasy) async {
+    debugPrint("Chosed: ${topic.title}, and question is easy: $isEasy");
+    
+    // Создаем обновленное состояние игровой сессии
+    final updatedSession = session.copy(
+      activeTopicGenerator: () => topic,
+      isActiveQuestionEasy: isEasy,
+    );
+    
+    // Пушим изменения на диск. Стрим-контроллер Isar во втором окне (презентации) 
+    // и наш StreamBuilder на пульте мгновенно поймают это изменение!
+    await widget.repo.update(updatedSession);
   }
 
-  void _resetToTopicsGrid(GameSession session) async {
-    await widget.repo.update(session.copy(activeTopic: null));
-  }
-
-  void _closeGameSession() async {
-    await widget.repo.deleteById(1);
-    if (mounted) Navigator.pop(context);
-  }
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<Result<List<GameSession>>>(
-      stream: widget.repo.watch(),
+    return StreamBuilder(
+      stream: widget.repo.watch(), 
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return _onLoading(context);
+        } 
+        final data = snapshot.data;
+        if (!snapshot.hasData || snapshot.hasError || data == null) {
+          return _onErrorOnLoading(context);
         }
-        if (!snapshot.hasData) {
-          return const Scaffold(body: Center(child: Text("Not found game")));
-        }
-
-        return snapshot.data!.fold(
+        return data.fold(
           (sessions) {
-            if (sessions.isEmpty) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) Navigator.pop(context);
-              });
-              return const Scaffold(body: SizedBox.shrink());
-            }
-
-            final session = sessions.first;
-
-            return Scaffold(
-              appBar: AppBar(
-                title: Text("🕹️ Game controler: ${session.quiz.title}"),
-                backgroundColor: Colors.blueGrey.shade900,
-                foregroundColor: Colors.white,
-                leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _closeGameSession),
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: OutlinedButton.icon(
-                      onPressed: _toggleProjector,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _isProjectorEnabled ? Colors.greenAccent : Colors.white70,
-                        side: BorderSide(color: _isProjectorEnabled ? Colors.greenAccent : Colors.white30),
-                      ),
-                      icon: Icon(_isProjectorEnabled ? Icons.videocam : Icons.videocam_off),
-                      label: Text(_isProjectorEnabled ? "Proector: ON" : "Proector OFF"),
-                    ),
-                  ),
-                  IconButton(icon: const Icon(Icons.disabled_by_default, color: Colors.redAccent), onPressed: _closeGameSession),
-                ],
-              ),
-              body: Row(
-                children: [
-                  // ЛЕВАЯ ПАНЕЛЬ: ТЕМЫ И ВОПРОСЫ
-                  Expanded(
-                    flex: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text("Round:", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                              ElevatedButton.icon(
-                                onPressed: session.activeTopic == null ? null : () => _resetToTopicsGrid(session),
-                                icon: const Icon(Icons.grid_view),
-                                label: const Text("Topics"),
-                              ),
-                            ],
-                          ),
-                          const Divider(height: 20),
-                          Expanded(
-                            child: ListView.builder(
-                              itemCount: session.quiz.topics.length,
-                              itemBuilder: (context, idx) {
-                                final topic = session.quiz.topics!.elementAt(idx);
-                                final isCurrentTopic = session.activeTopic?.id == topic.id;
-
-                                return ExpansionTile(
-                                  initiallyExpanded: isCurrentTopic,
-                                  title: Text(topic.title, style: TextStyle(fontWeight: FontWeight.bold, color: isCurrentTopic ? Colors.teal.shade700 : Colors.black87)),
-                                  children: [
-                                    ListTile(
-                                      title: Text(topic.easyQuestion.text),
-                                      subtitle: Text("Cost: ${session.scorePointsForEasy} points"),
-                                      trailing: ElevatedButton(
-                                        style: ElevatedButton.styleFrom(backgroundColor: (isCurrentTopic && session.isActiveQuestionEasy) ? Colors.green : null),
-                                        onPressed: () => _selectActiveQuestion(session, topic, true),
-                                        child: const Text("Print"),
-                                      ),
-                                    ),
-                                    ListTile(
-                                      title: Text(topic.hardQuestion.text),
-                                      subtitle: Text("Cost: ${session.scorePointsForHard} points"),
-                                      trailing: ElevatedButton(
-                                        style: ElevatedButton.styleFrom(backgroundColor: (isCurrentTopic && !session.isActiveQuestionEasy) ? Colors.green : null),
-                                        onPressed: () => _selectActiveQuestion(session, topic, false),
-                                        child: const Text("Print"),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // ВЕРТИКАЛЬНЫЙ РАЗДЕЛИТЕЛЬ СЕТКИ И КОМАНД
-                  const VerticalDivider(width: 1),
-
-                  // ПРАВАЯ ЧАСТЬ: Живое табло управления очками команд
-                  Expanded(
-                    flex: 1,
-                    child: Container(
-                      color: Colors.grey.shade50,
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text("Score:", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 12),
-                          Expanded(
-                            child: ListView.builder(
-                              itemCount: session.teams.length,
-                              itemBuilder: (context, index) {
-                                final team = session.teams[index];
-                                return Card(
-                                  margin: const EdgeInsets.symmetric(vertical: 6.0),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12.0),
-                                    child: Column(
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(team.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                                            Text("${team.score} 🏆", style: const TextStyle(fontSize: 16, color: Colors.amber, fontWeight: FontWeight.bold)),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                          children: [
-                                            OutlinedButton(
-                                              onPressed: () => _modifyTeamScore(session, index, session.scorePointsForEasy), 
-                                              child: Text("+${session.scorePointsForEasy}")
-                                            ),
-                                            OutlinedButton(
-                                              onPressed: () => _modifyTeamScore(session, index, session.scorePointsForHard), 
-                                              child: Text("+${session.scorePointsForHard}")
-                                            ),
-                                            IconButton(
-                                              icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent), 
-                                              onPressed: () => _modifyTeamScore(session, index, -5)
-                                            ),
-                                          ],
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                ],
-              ),
-            );
+            if (sessions.isEmpty) return _onErrorOnLoading(context);
+            return _onSuccess(context, sessions.first);
           },
-          (error) => Scaffold(body: Center(child: Text("Ошибка Isar: $error", style: const TextStyle(color: Colors.red)))),
+          (ex) => _onErrorOnLoading(context)
+        );
+      }
+    );
+  }
+
+  Widget _onSuccess(BuildContext context, final GameSession session) {
+    return Scaffold(
+      appBar: titleBar(context: context, subtitle: "Game '${session.quiz.title}'"),
+      body: Column(
+        children: [
+          _gameControler(context, session),
+          const Divider(),
+          _scoreControler(context, session),
+        ],
+      ),
+    );
+  }
+
+  Widget _scoreControler(
+    BuildContext context, 
+    final GameSession session, 
+  ) => SizedBox(
+    height: 150,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: session.teams.mapIndexed(
+        (idx, team) => Expanded(child: _teamScoreController(context, session, team, idx))
+      ).toList(),
+    )
+  );
+
+  Widget _teamScoreController(
+    BuildContext context,
+    final GameSession session,
+    final Team team,
+    final int idx
+  ) => Card(
+    elevation: 2,
+    margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 6.0),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            team.name, 
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          
+          Text(
+            "${team.score} 🏆", 
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.teal),
+          ),
+          const SizedBox(height: 6),
+          
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton(
+                onPressed: () => _modifyTeamScore(session, team, idx, session.scorePointsForEasy),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(44, 28), // Компактный размер кнопки
+                  textStyle: const TextStyle(fontSize: 12),
+                ),
+                child: Text("+${session.scorePointsForEasy}"),
+              ),
+              const SizedBox(width: 6),
+              OutlinedButton(
+                onPressed: () => _modifyTeamScore(session, team, idx, session.scorePointsForHard),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(44, 28),
+                  textStyle: const TextStyle(fontSize: 12),
+                ),
+                child: Text("+${session.scorePointsForHard}"),
+              ),
+              const SizedBox(width: 2),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
+                onPressed: () => _modifyTeamScore(session, team, idx, -5),
+              ),
+            ],
+          )
+        ],
+      ),
+    ),
+  );
+
+  Widget _gameControler(
+    BuildContext context, 
+    final GameSession session,
+  ) => Expanded(
+    flex: 1,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      child: session.activeTopic == null 
+        ? _onNotHaveActiveTopic(context, session) // Добавили context
+        : _onHaveActiveTopic(context, session),
+    ),
+  );
+
+  Widget _onNotHaveActiveTopic(
+    BuildContext context,
+    final GameSession session,
+  ) {
+    // Безопасно извлекаем темы из множества (Set)
+    final topicSet = session.quiz.topics;
+    
+    if (topicSet.isEmpty) {
+      return const Center(
+        child: Text(
+          "Not have topics in quiz",
+          style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+        ),
+      );
+    }
+
+    return _topicList(
+      context: context,
+      session: session,
+      topics: topicSet,
+      isChoosable: true,
+    );
+  }
+
+  Widget _topicList({
+    required BuildContext context,
+    required final GameSession session,
+    required final Set<Topic> topics,
+    required final bool isChoosable,
+  }) {
+    return ListView.builder(
+      // Отключаем лишние десктопные полосы прокрутки внутри, скроллинг будет плавным тач-мышь
+      scrollDirection: Axis.vertical,
+      itemCount: topics.length,
+      itemBuilder: (context, idx) {
+        // Достаем элемент из Set по индексу напрямую без промежуточного .toList()
+        final currentTopic = topics.elementAt(idx);
+
+        // Используем вашу кастомную игровую карточку темы
+        return TopicCard.game(
+          model: currentTopic,
+          // Сюда мы вешаем реальное действие активации вопроса (описание логики ниже)
+          onChooseEasy: isChoosable ? (question) => _activateQuestion(session, currentTopic, true) : null,
+          onChooseHard: isChoosable ? (question) => _activateQuestion(session, currentTopic, false) : null,
         );
       },
     );
   }
+
+  Widget _onHaveActiveTopic(
+    BuildContext context,
+    final GameSession session,
+  ) {
+    // 1. Извлекаем текущий выведенный вопрос на основе флага сложности
+    final liveQuestion = session.isActiveQuestionEasy
+        ? session.activeTopic!.easyQuestion
+        : session.activeTopic!.hardQuestion;
+
+    // Определяем стоимость текущего раунда для отображения
+    final int currentPoints = session.isActiveQuestionEasy 
+        ? session.scorePointsForEasy 
+        : session.scorePointsForHard;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ЧАСТЬ 1: Левая половина экрана — список всех тем викторины для наглядности ведущему
+        Expanded(
+          flex: 1,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            // Выводим список тем, но передаем флаг isChoosable: false, 
+            // чтобы кнопки других вопросов заблокировались, пока идет ответ на текущий
+            child: _topicList(
+              context: context,
+              session: session,
+              topics: session.quiz.topics,
+              isChoosable: false, 
+            ),
+          ),
+        ),
+
+        // Вертикальный аккуратный разделитель между половинами экрана
+        const VerticalDivider(width: 1, thickness: 1),
+
+        // ЧАСТЬ 2: Правая половина экрана — детальная карточка выбранного вопроса и ответа
+        Expanded(
+          flex: 1,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: Card(
+              elevation: 3,
+              color: Colors.orange.shade50, // Мягкий цвет активного вопроса
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Плашка-индикатор сложности и очков
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: session.isActiveQuestionEasy ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: session.isActiveQuestionEasy ? Colors.green : Colors.red),
+                      ),
+                      child: Text(
+                        "АКТИВЕН: ${session.isActiveQuestionEasy ? 'ЛЕГКИЙ ВОПРОС' : 'СЛОЖНЫЙ ВОПРОС'} (${currentPoints}🏆)",
+                        style: TextStyle(
+                          fontSize: 13, 
+                          fontWeight: FontWeight.bold, 
+                          color: session.isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    
+                    // Вывод текста вопроса
+                    const Text(
+                      "Текст вопроса на экране зрителей:",
+                      style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      liveQuestion?.text ?? "Текст вопроса не найден в базе данных",
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Вывод правильного ответа для ведущего
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade100.withOpacity(0.4),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: const TextStyle(fontSize: 15, color: Colors.black87),
+                          children: [
+                            const TextSpan(text: "Правильный ответ:\n", style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
+                            TextSpan(
+                              text: liveQuestion?.answer ?? "Ответ не указан", 
+                              style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Divider(),
+                    const SizedBox(height: 6),
+                    
+                    // Кнопка закрытия вопроса и возврата к сетке тем
+                    SizedBox(
+                      width: double.infinity,
+                      height: 40,
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          final n = session.copy(activeTopicGenerator: () => null);
+                          debugPrint("Old: $session, new $n");
+                          debugPrint("Old: ${session.activeTopic}, new ${n.activeTopic}");
+                          
+                          await widget.repo.update(n);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blueGrey.shade700,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.grid_view, size: 16),
+                        label: const Text("Убрать вопрос и показать сетку", style: TextStyle(fontSize: 13)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+ 
+  Widget _onLoading(BuildContext context) => Scaffold(
+    appBar: titleBar(context: context, subtitle: "Game loading"),
+    body: Center(child: CircularProgressIndicator())
+  );
+
+  Widget _onErrorOnLoading(BuildContext context) => Scaffold(
+    appBar: titleBar(context: context, subtitle: "Game loading error"),
+    body: Center(child: Text("Not found game to start"))
+  );
 }

@@ -3,6 +3,7 @@ import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/dtos/team_dto.dart';
 import 'package:quiz_master/data/dtos/topic_dto.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/domain/models/topic.dart';
 
 part 'game_session_dto.g.dart';
 
@@ -12,7 +13,7 @@ class GameSessionDto {
 
   Id id = 1;
   final quiz = IsarLink<QuizDto>();
-  final activeTopic = IsarLink<TopicDto>();
+  late int activeTopicId;
   late bool isActiveQuestionEasy;
   late int scorePointsForEasy;
   late int scorePointsForHard;
@@ -21,19 +22,16 @@ class GameSessionDto {
 
   factory GameSessionDto.fromDomain(final GameSession session) {
     final dto = GameSessionDto();
+    print("To domain with topic ${session.activeTopic}");
     dto
       ..isActiveQuestionEasy = session.isActiveQuestionEasy
       ..scorePointsForEasy = session.scorePointsForEasy
       ..scorePointsForHard = session.scorePointsForHard
       ..teams = session.teams.map((t) => TeamDto.fromDomain(t)).toList()
+      ..activeTopicId = session.activeTopic?.id ?? 0 
       ..status = session.status.name;
     
     dto.quiz.value = QuizDto.fromDomain(session.quiz);
-    final activeTopic = session.activeTopic;
-    if (activeTopic != null) {
-      dto.activeTopic.value = TopicDto.fromDomain(activeTopic);
-    }
-
     return dto;
   }
 
@@ -43,9 +41,15 @@ class GameSessionDto {
     if (quiz == null) {
       throw StateError("Game not started because not have choosen quiz");
     }
+    Topic? activeTopic;
+    if (activeTopicId != 0 && quiz.topics.isNotEmpty) {
+      final matchedTopicDto = quiz.topics.where((t) => t.id == activeTopicId).firstOrNull;
+      activeTopic = matchedTopicDto?.domain;
+    }
+    print("Id: $activeTopicId, choosen topic: $activeTopic");
     return GameSession(
       quiz: quiz.domain, 
-      activeTopic: activeTopic.value?.domain, 
+      activeTopic: activeTopic, 
       isActiveQuestionEasy: isActiveQuestionEasy, 
       scorePointsForEasy: scorePointsForEasy, 
       scorePointsForHard: scorePointsForHard, 

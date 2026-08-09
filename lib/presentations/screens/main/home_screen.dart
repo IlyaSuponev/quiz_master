@@ -74,7 +74,7 @@ class HomeScreen extends StatelessWidget {
               ).then((GameSession? preparedSession) async {
                 // Если пользователь настроил и запустил сессию
                 if (preparedSession != null) {
-                  
+                  await sessionRepo.clear();
                   // 1. Сначала пишем стартовое состояние в Isar через репозиторий
                   final result = await sessionRepo.create(preparedSession);
                   

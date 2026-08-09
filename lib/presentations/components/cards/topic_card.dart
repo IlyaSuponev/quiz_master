@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/components/cards/model_card.dart';
 
 class TopicCard extends ModelCard<Topic> {
-  const TopicCard({
+  final void Function(Question)? onChooseEasy;
+  final void Function(Question)? onChooseHard;
+  const TopicCard.info({
     super.key,
     required super.model,
     super.onTap,
     super.onDelete,
+  }): onChooseEasy = null, onChooseHard = null;
+  
+  const TopicCard.game({
+    super.key,
+    required super.model,
+    required this.onChooseEasy,
+    required this.onChooseHard
   });
+  
   @override
   Widget build(BuildContext context) => Card(
     elevation: 2,
@@ -41,7 +52,19 @@ class TopicCard extends ModelCard<Topic> {
   List<Widget> _trailingActions(BuildContext context) {
     final action = onDelete;
     if (action == null) {
-      return const [];
+      final easy = onChooseEasy;
+      final hard = onChooseHard;
+      if (easy == null || hard == null) return const [];
+      return [
+        TextButton(
+          onPressed: () => easy(model.easyQuestion), 
+          child: const Text("Easy question")
+        ),
+        TextButton(
+          onPressed: () => hard(model.hardQuestion), 
+          child: const Text("Hard question")
+        ),
+      ];
     }
     return [
       IconButton(
