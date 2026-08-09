@@ -90,6 +90,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   @override
   Stream<Result<List<GameSession>>> watch() {
     return db.executeStream<List<GameSession>>((isar) {
+      final heartbeatStream = Stream.periodic(const Duration(milliseconds: 400));
       return isar.gameSessionDtos
           .where()
           .watch(fireImmediately: true)

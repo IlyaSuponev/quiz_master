@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
@@ -37,6 +39,64 @@ class _GameControlScreenState extends State<GameControlScreen> {
     await widget.repo.update(updatedSession);
   }
 
+  Process? _projectorProcess;
+  bool get isProjectorLive => _projectorProcess != null;
+
+  void _toggleProjector() async {
+    // 1. ИСПРАВЛЕНО (ЗАМЕЧАНИЕ 2): Принудительно и жестко гасим подпроцесс в Linux через SIGKILL
+    if (_projectorProcess != null) {
+      _projectorProcess!.kill(ProcessSignal.sigkill); // Жесткое нативное уничтожение окна в Linux
+      setState(() {
+        _projectorProcess = null;
+      });
+      debugPrint("🕹️ СИСТЕМА: Второе окно принудительно закрыто через SIGKILL.");
+      return;
+    }
+
+    // 2. Если проектор выключен — нативно запускаем его копию
+    try {
+      final String executablePath = Platform.resolvedExecutable;
+
+      // ИСПРАВЛЕНО: Убран параметр runInShell: true, чтобы управлять процессом напрямую
+      final process = await Process.start(
+        executablePath,
+        ['--second-window'],
+      );
+
+      setState(() {
+        _projectorProcess = process;
+      });
+
+      debugPrint("🕹️ СИСТЕМА: Нативно запущено Второе Окно ОС. Путь: $executablePath");
+
+      // Слушаем событие ручного закрытия окна пользователем (нажатие на крестик)
+      process.exitCode.then((code) {
+        if (mounted) {
+          setState(() {
+            _projectorProcess = null;
+          });
+          debugPrint("🕹️ СИСТЕМА: Зрительское окно закрыто вручную (Exit Code: $code).");
+        }
+      });
+
+    } catch (e) {
+      debugPrint("❌ ОШИБКА ЗАПУСКА ОКНА ПРОЕКТОРА: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Не удалось запустить экран презентации: $e"), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    // Безопасность десктопа: если ведущий выходит из игры или закрывает пульт,
+    // мы обязаны принудительно уничтожить процесс окна проектора, чтобы он не завис в системе Linux
+    _projectorProcess?.kill();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
@@ -62,7 +122,23 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _onSuccess(BuildContext context, final GameSession session) {
     return Scaffold(
-      appBar: titleBar(context: context, subtitle: "Game '${session.quiz.title}'"),
+      appBar: titleBar(
+        context: context, 
+        subtitle: "Game '${session.quiz.title}'",
+        actions: [
+          OutlinedButton.icon(
+            onPressed: _toggleProjector,
+            style: OutlinedButton.styleFrom(
+              // Динамически меняем цвета в зависимости от активности проектора
+              foregroundColor: isProjectorLive ? Colors.green.shade700 : Colors.black87,
+              side: BorderSide(color: isProjectorLive ? Colors.green.shade600 : Colors.grey.shade400),
+              backgroundColor: isProjectorLive ? Colors.green.shade50 : null,
+            ),
+            icon: Icon(isProjectorLive ? Icons.videocam : Icons.videocam_off, size: 18),
+            label: Text(isProjectorLive ? "Проектор: ВКЛ" : "Включить проектор", style: const TextStyle(fontSize: 13)),
+          )
+        ]
+      ),
       body: Column(
         children: [
           _gameControler(context, session),
