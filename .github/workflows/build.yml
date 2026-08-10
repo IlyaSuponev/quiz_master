@@ -1,0 +1,123 @@
+name: Build & Release Desktop Apps
+
+on:
+  push:
+    tags:
+      - 'v*' # Пайплайн сработает только при пуше тега, например v0.1.0, v1.0.0
+
+jobs:
+  # 1. Сборка для Windows
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Enable Windows build
+        run: flutter config --enable-windows-desktop
+
+      - name: Run build_runner
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build Windows
+        run: flutter build windows --release
+
+      # Архивируем папку с .exe в zip, так как голый .exe без .dll работать не будет
+      - name: Compress Windows Build
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath build/windows/quiz_master_windows.zip
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifact
+          path: build/windows/quiz_master_windows.zip
+
+  # 2. Сборка для Linux (.deb)
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++6 libsecret-1-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Enable Linux build
+        run: flutter config --enable-linux-desktop
+
+      - name: Run build_runner
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build Linux
+        run: flutter build linux --release
+
+      - name: Install flutter_to_debian
+        run: flutter pub global activate flutter_to_debian
+
+      - name: Build Debian Package
+        run: |
+          export PATH="$PATH:$HOME/.pub-cache/bin"
+          flutter_to_debian
+
+      # Переименовываем deb-файл в понятное имя для релиза
+      - name: Rename Debian Package
+        run: mv build/debian/*.deb build/debian/quiz_master_linux.deb
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifact
+          path: build/debian/quiz_master_linux.deb
+
+  # 3. Джоб создания релиза и публикации файлов
+  publish-release:
+    needs: [build-windows, build-linux] # Ждем окончания обеих сборок
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Разрешение для создания релизов в репозитории
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Скачиваем сохраненный Windows zip
+      - name: Download Windows Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-artifact
+          path: ./release-assets
+
+      # Скачиваем сохраненный Linux deb
+      - name: Download Linux Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-artifact
+          path: ./release-assets
+
+      # Публикуем файлы на GitHub Releases
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            ./release-assets/quiz_master_windows.zip
+            ./release-assets/quiz_master_linux.deb
+          generate_release_notes: true # GitHub сам соберет список коммитов в описание
