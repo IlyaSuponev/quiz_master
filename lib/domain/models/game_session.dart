@@ -14,6 +14,11 @@ enum ApprovedQuestionOfTopic {
   all
 }
 
+enum ActiveQuestionType {
+  easy,
+  hard
+}
+
 class Team {
   final String name;
   final int score;
@@ -29,6 +34,7 @@ class Team {
 class GameSession extends Model {
   final Quiz quiz;
   final Topic? activeTopic;
+  final ActiveQuestionType activeQuestionType;
   final ApprovedQuestionOfTopic approvedQuestionsOfActiveTopic;
   final int scorePointsForEasy;
   final int scorePointsForHard;
@@ -39,6 +45,7 @@ class GameSession extends Model {
   const GameSession({
     required this.quiz,
     required this.activeTopic,
+    required this.activeQuestionType,
     required this.approvedQuestionsOfActiveTopic,
     required this.scorePointsForEasy,
     required this.scorePointsForHard,
@@ -54,6 +61,7 @@ class GameSession extends Model {
     required List<String> teamNames,
   }): activeTopic = null, 
       status = GameStatus.inGame, 
+      activeQuestionType = ActiveQuestionType.easy,
       approvedQuestionsOfActiveTopic = ApprovedQuestionOfTopic.none,
       approvedTopics = {},
       teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
@@ -61,6 +69,7 @@ class GameSession extends Model {
   GameSession copy({
     Quiz? quiz,
     final Topic? Function()? activeTopicGenerator,
+    ActiveQuestionType? activeQuestionType,
     ApprovedQuestionOfTopic? approvedQuestionsOfActiveTopic,
     int? scorePointsForEasy,
     int? scorePointsForHard,
@@ -73,6 +82,7 @@ class GameSession extends Model {
     scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
     scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
     teams: teams ?? this.teams,
+    activeQuestionType: activeQuestionType ?? this.activeQuestionType,
     approvedQuestionsOfActiveTopic: approvedQuestionsOfActiveTopic ?? this.approvedQuestionsOfActiveTopic,
     approvedTopics: approvedTopics ?? this.approvedTopics,
     status: status ?? this.status
