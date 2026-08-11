@@ -7,6 +7,13 @@ enum GameStatus {
   finish
 }
 
+enum ApprovedQuestionOfTopic {
+  none,
+  easy,
+  hard,
+  all
+}
+
 class Team {
   final String name;
   final int score;
@@ -22,19 +29,21 @@ class Team {
 class GameSession extends Model {
   final Quiz quiz;
   final Topic? activeTopic;
-  final bool isActiveQuestionEasy; 
+  final ApprovedQuestionOfTopic approvedQuestionsOfActiveTopic;
   final int scorePointsForEasy;
   final int scorePointsForHard;
   final List<Team> teams;
+  final Set<Topic> approvedTopics;
   final GameStatus status;
 
   const GameSession({
     required this.quiz,
     required this.activeTopic,
-    required this.isActiveQuestionEasy,
+    required this.approvedQuestionsOfActiveTopic,
     required this.scorePointsForEasy,
     required this.scorePointsForHard,
     required this.teams,
+    required this.approvedTopics,
     required this.status
   }): super(id: 1);
 
@@ -43,26 +52,29 @@ class GameSession extends Model {
     required this.scorePointsForEasy,
     required this.scorePointsForHard,
     required List<String> teamNames,
-  }): isActiveQuestionEasy = false, 
-      activeTopic = null, 
+  }): activeTopic = null, 
       status = GameStatus.inGame, 
+      approvedQuestionsOfActiveTopic = ApprovedQuestionOfTopic.none,
+      approvedTopics = {},
       teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
 
   GameSession copy({
     Quiz? quiz,
     final Topic? Function()? activeTopicGenerator,
-    bool? isActiveQuestionEasy,
+    ApprovedQuestionOfTopic? approvedQuestionsOfActiveTopic,
     int? scorePointsForEasy,
     int? scorePointsForHard,
     List<Team>? teams,
+    Set<Topic>? approvedTopics,
     GameStatus? status
   }) => GameSession(
     quiz: quiz ?? this.quiz, 
     activeTopic: activeTopicGenerator == null ? activeTopic : activeTopicGenerator(),
-    isActiveQuestionEasy: isActiveQuestionEasy ?? this.isActiveQuestionEasy, 
     scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
     scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
     teams: teams ?? this.teams,
+    approvedQuestionsOfActiveTopic: approvedQuestionsOfActiveTopic ?? this.approvedQuestionsOfActiveTopic,
+    approvedTopics: approvedTopics ?? this.approvedTopics,
     status: status ?? this.status
   );
 }
