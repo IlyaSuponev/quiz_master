@@ -7,23 +7,33 @@ enum GameStatus {
   finish
 }
 
-enum ApprovedQuestionOfTopic {
-  none,
-  easy,
-  hard,
-  all
-}
+class TopicMetadata {
+  final bool isEasyQuestionApproved;
+  final bool isHardQuestionApproved;
 
-enum ActiveQuestionType {
-  easy,
-  hard
+  const TopicMetadata.init(): isEasyQuestionApproved = false, isHardQuestionApproved = false;
+  const TopicMetadata({
+    required this.isEasyQuestionApproved,
+    required this.isHardQuestionApproved
+  });
+
+  TopicMetadata copy({
+    bool? isEasyQuestionApproved,
+    bool? isHardQuestionApproved
+  }) => TopicMetadata(
+    isEasyQuestionApproved: isEasyQuestionApproved ?? this.isEasyQuestionApproved, 
+    isHardQuestionApproved: isHardQuestionApproved ?? this.isHardQuestionApproved
+  );
 }
 
 class Team {
   final String name;
   final int score;
 
-  const Team({required this.name, required this.score});
+  const Team({
+    required this.name, 
+    required this.score
+  });
 
   Team copy({String? name, int? score}) => Team(
     name: name ?? this.name, 
@@ -34,19 +44,15 @@ class Team {
 class GameSession extends Model {
   final Quiz quiz;
   final Topic? activeTopic;
-  final ActiveQuestionType activeQuestionType;
-  final ApprovedQuestionOfTopic approvedQuestionsOfActiveTopic;
   final int scorePointsForEasy;
   final int scorePointsForHard;
   final List<Team> teams;
-  final Set<Topic> approvedTopics;
+  final Map<Topic, TopicMetadata> approvedTopics;
   final GameStatus status;
 
   const GameSession({
     required this.quiz,
     required this.activeTopic,
-    required this.activeQuestionType,
-    required this.approvedQuestionsOfActiveTopic,
     required this.scorePointsForEasy,
     required this.scorePointsForHard,
     required this.teams,
@@ -60,21 +66,17 @@ class GameSession extends Model {
     required this.scorePointsForHard,
     required List<String> teamNames,
   }): activeTopic = null, 
-      status = GameStatus.inGame, 
-      activeQuestionType = ActiveQuestionType.easy,
-      approvedQuestionsOfActiveTopic = ApprovedQuestionOfTopic.none,
+      status = GameStatus.inGame,
       approvedTopics = {},
       teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
 
   GameSession copy({
     Quiz? quiz,
     final Topic? Function()? activeTopicGenerator,
-    ActiveQuestionType? activeQuestionType,
-    ApprovedQuestionOfTopic? approvedQuestionsOfActiveTopic,
     int? scorePointsForEasy,
     int? scorePointsForHard,
     List<Team>? teams,
-    Set<Topic>? approvedTopics,
+    Map<Topic, TopicMetadata>? approvedTopics,
     GameStatus? status
   }) => GameSession(
     quiz: quiz ?? this.quiz, 
@@ -82,9 +84,18 @@ class GameSession extends Model {
     scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
     scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
     teams: teams ?? this.teams,
-    activeQuestionType: activeQuestionType ?? this.activeQuestionType,
-    approvedQuestionsOfActiveTopic: approvedQuestionsOfActiveTopic ?? this.approvedQuestionsOfActiveTopic,
     approvedTopics: approvedTopics ?? this.approvedTopics,
     status: status ?? this.status
   );
+
+  GameSession switchTopicMetadata({
+    required Topic topic,
+    required TopicMetadata meta
+  }) {
+    final newMap = Map<Topic, TopicMetadata>.from(approvedTopics);
+    newMap[topic] = meta;
+    return copy(
+      approvedTopics: newMap
+    );
+  }
 }
