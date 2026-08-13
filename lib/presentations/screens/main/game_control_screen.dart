@@ -26,16 +26,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   void _activateQuestion(GameSession session, Topic topic, bool isEasy) async {
-    debugPrint("Chosed: ${topic.title}, and question is easy: $isEasy");
+    debugPrint("Activate ${isEasy ? 'easy' : 'hard'} question form topic '${topic.title}'");
     
-    // Создаем обновленное состояние игровой сессии
     final updatedSession = session.copy(
       activeTopicGenerator: () => topic,
-      isActiveQuestionEasy: isEasy,
+      activeQuestionType: isEasy ? ActiveQuestionType.easy : ActiveQuestionType.hard
     );
-    
-    // Пушим изменения на диск. Стрим-контроллер Isar во втором окне (презентации) 
-    // и наш StreamBuilder на пульте мгновенно поймают это изменение!
     await widget.repo.update(updatedSession);
   }
 
@@ -43,21 +39,18 @@ class _GameControlScreenState extends State<GameControlScreen> {
   bool get isProjectorLive => _projectorProcess != null;
 
   void _toggleProjector() async {
-    // 1. ИСПРАВЛЕНО (ЗАМЕЧАНИЕ 2): Принудительно и жестко гасим подпроцесс в Linux через SIGKILL
-    if (_projectorProcess != null) {
-      _projectorProcess!.kill(ProcessSignal.sigkill); // Жесткое нативное уничтожение окна в Linux
+    final projectorProcess = _projectorProcess;
+    if (projectorProcess != null) {
+      projectorProcess.kill(ProcessSignal.sigkill);
       setState(() {
         _projectorProcess = null;
       });
-      debugPrint("🕹️ СИСТЕМА: Второе окно принудительно закрыто через SIGKILL.");
+      debugPrint("Deactivate projector process");
       return;
     }
-
-    // 2. Если проектор выключен — нативно запускаем его копию
+    // projectorProcess == null
     try {
       final String executablePath = Platform.resolvedExecutable;
-
-      // ИСПРАВЛЕНО: Убран параметр runInShell: true, чтобы управлять процессом напрямую
       final process = await Process.start(
         executablePath,
         ['--second-window'],
@@ -67,23 +60,21 @@ class _GameControlScreenState extends State<GameControlScreen> {
         _projectorProcess = process;
       });
 
-      debugPrint("🕹️ СИСТЕМА: Нативно запущено Второе Окно ОС. Путь: $executablePath");
-
-      // Слушаем событие ручного закрытия окна пользователем (нажатие на крестик)
+      debugPrint("Activate projector process");
       process.exitCode.then((code) {
         if (mounted) {
           setState(() {
             _projectorProcess = null;
           });
-          debugPrint("🕹️ СИСТЕМА: Зрительское окно закрыто вручную (Exit Code: $code).");
+          debugPrint("Projector process was closed by user");
         }
       });
 
     } catch (e) {
-      debugPrint("❌ ОШИБКА ЗАПУСКА ОКНА ПРОЕКТОРА: $e");
+      debugPrint("Error on activate projector process");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Не удалось запустить экран презентации: $e"), backgroundColor: Colors.red),
+          SnackBar(content: Text("Can't activate projector: $e"), backgroundColor: Colors.red),
         );
       }
     }
@@ -91,9 +82,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   @override
   void dispose() {
-    // Безопасность десктопа: если ведущий выходит из игры или закрывает пульт,
-    // мы обязаны принудительно уничтожить процесс окна проектора, чтобы он не завис в системе Linux
-    _projectorProcess?.kill();
+    _projectorProcess?.kill(ProcessSignal.sigkill);
     super.dispose();
   }
 
@@ -129,13 +118,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
           OutlinedButton.icon(
             onPressed: _toggleProjector,
             style: OutlinedButton.styleFrom(
-              // Динамически меняем цвета в зависимости от активности проектора
               foregroundColor: isProjectorLive ? Colors.green.shade700 : Colors.black87,
               side: BorderSide(color: isProjectorLive ? Colors.green.shade600 : Colors.grey.shade400),
               backgroundColor: isProjectorLive ? Colors.green.shade50 : null,
             ),
             icon: Icon(isProjectorLive ? Icons.videocam : Icons.videocam_off, size: 18),
-            label: Text(isProjectorLive ? "Проектор: ВКЛ" : "Включить проектор", style: const TextStyle(fontSize: 13)),
+            label: Text("Projector ${isProjectorLive ? 'ON' : 'OFF'}", style: const TextStyle(fontSize: 13)),
           )
         ]
       ),
@@ -244,7 +232,6 @@ class _GameControlScreenState extends State<GameControlScreen> {
     BuildContext context,
     final GameSession session,
   ) {
-    // Безопасно извлекаем темы из множества (Set)
     final topicSet = session.quiz.topics;
     
     if (topicSet.isEmpty) {
@@ -271,17 +258,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
     required final bool isChoosable,
   }) {
     return ListView.builder(
-      // Отключаем лишние десктопные полосы прокрутки внутри, скроллинг будет плавным тач-мышь
       scrollDirection: Axis.vertical,
       itemCount: topics.length,
       itemBuilder: (context, idx) {
-        // Достаем элемент из Set по индексу напрямую без промежуточного .toList()
         final currentTopic = topics.elementAt(idx);
-
-        // Используем вашу кастомную игровую карточку темы
         return TopicCard.game(
           model: currentTopic,
-          // Сюда мы вешаем реальное действие активации вопроса (описание логики ниже)
           onChooseEasy: isChoosable ? (question) => _activateQuestion(session, currentTopic, true) : null,
           onChooseHard: isChoosable ? (question) => _activateQuestion(session, currentTopic, false) : null,
         );
@@ -293,13 +275,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
     BuildContext context,
     final GameSession session,
   ) {
-    // 1. Извлекаем текущий выведенный вопрос на основе флага сложности
-    final liveQuestion = session.isActiveQuestionEasy
+    final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+    final liveQuestion = isActiveQuestionEasy
         ? session.activeTopic!.easyQuestion
         : session.activeTopic!.hardQuestion;
 
-    // Определяем стоимость текущего раунда для отображения
-    final int currentPoints = session.isActiveQuestionEasy 
+    final int currentPoints = isActiveQuestionEasy
         ? session.scorePointsForEasy 
         : session.scorePointsForHard;
 
@@ -344,16 +325,16 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: session.isActiveQuestionEasy ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+                        color: isActiveQuestionEasy ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: session.isActiveQuestionEasy ? Colors.green : Colors.red),
+                        border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
                       ),
                       child: Text(
-                        "АКТИВЕН: ${session.isActiveQuestionEasy ? 'ЛЕГКИЙ ВОПРОС' : 'СЛОЖНЫЙ ВОПРОС'} (${currentPoints}🏆)",
+                        "${isActiveQuestionEasy ? 'Easy' : 'Hard'} question ($currentPoints🏆)",
                         style: TextStyle(
                           fontSize: 13, 
                           fontWeight: FontWeight.bold, 
-                          color: session.isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
+                        color: isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
                         ),
                       ),
                     ),
@@ -361,12 +342,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     
                     // Вывод текста вопроса
                     const Text(
-                      "Текст вопроса на экране зрителей:",
+                      "Question: ",
                       style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      liveQuestion?.text ?? "Текст вопроса не найден в базе данных",
+                      liveQuestion.text,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
                       textAlign: TextAlign.center,
                     ),
@@ -385,9 +366,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
                         text: TextSpan(
                           style: const TextStyle(fontSize: 15, color: Colors.black87),
                           children: [
-                            const TextSpan(text: "Правильный ответ:\n", style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
+                            const TextSpan(text: "Answer:\n", style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
                             TextSpan(
-                              text: liveQuestion?.answer ?? "Ответ не указан", 
+                              text: liveQuestion.answer, 
                               style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
                             ),
                           ],
@@ -404,11 +385,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
                       height: 40,
                       child: ElevatedButton.icon(
                         onPressed: () async {
-                          final n = session.copy(activeTopicGenerator: () => null);
-                          debugPrint("Old: $session, new $n");
-                          debugPrint("Old: ${session.activeTopic}, new ${n.activeTopic}");
-                          
-                          await widget.repo.update(n);
+                          debugPrint("Close question");
+                          await widget.repo.update(
+                            session.copy(
+                              activeTopicGenerator: () => null
+                            )
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blueGrey.shade700,
@@ -416,7 +398,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         icon: const Icon(Icons.grid_view, size: 16),
-                        label: const Text("Убрать вопрос и показать сетку", style: TextStyle(fontSize: 13)),
+                        label: const Text("Close question", style: TextStyle(fontSize: 13)),
                       ),
                     ),
                   ],
