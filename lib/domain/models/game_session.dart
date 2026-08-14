@@ -7,22 +7,32 @@ enum GameStatus {
   finish
 }
 
-class TopicMetadata {
-  final bool isEasyQuestionApproved;
-  final bool isHardQuestionApproved;
+enum QuestionMetadata {
+  inGame,
+  active,
+  approved
+}
 
-  const TopicMetadata.init(): isEasyQuestionApproved = false, isHardQuestionApproved = false;
-  const TopicMetadata({
-    required this.isEasyQuestionApproved,
-    required this.isHardQuestionApproved
+class TopicMetadata {
+  final QuestionMetadata easyQuestionMetadata;
+  final QuestionMetadata hardQuestionMetadata;
+  
+  TopicMetadata({
+    required this.easyQuestionMetadata,
+    required this.hardQuestionMetadata
   });
 
+  TopicMetadata.init(): this(
+    easyQuestionMetadata: QuestionMetadata.inGame,
+    hardQuestionMetadata: QuestionMetadata.inGame
+  );
+
   TopicMetadata copy({
-    bool? isEasyQuestionApproved,
-    bool? isHardQuestionApproved
+    QuestionMetadata? easyQuestionMetadata,
+    QuestionMetadata? hardQuestionMetadata
   }) => TopicMetadata(
-    isEasyQuestionApproved: isEasyQuestionApproved ?? this.isEasyQuestionApproved, 
-    isHardQuestionApproved: isHardQuestionApproved ?? this.isHardQuestionApproved
+    easyQuestionMetadata: easyQuestionMetadata ?? this.easyQuestionMetadata,
+    hardQuestionMetadata: hardQuestionMetadata ?? this.hardQuestionMetadata
   );
 }
 
