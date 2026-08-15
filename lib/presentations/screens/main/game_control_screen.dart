@@ -30,9 +30,14 @@ class _GameControlScreenState extends State<GameControlScreen> {
     
     final updatedSession = session.copy(
       activeTopicGenerator: () => topic,
-      activeQuestionType: isEasy ? ActiveQuestionType.easy : ActiveQuestionType.hard
     );
-    await widget.repo.update(updatedSession);
+    final activeTopicMetadata = updatedSession.topicsMetadata[topic] ?? TopicMetadata.init();
+    await widget.repo.update(
+      updatedSession.switchTopicMetadata(
+        topic: topic, 
+        meta: activeTopicMetadata.switchQuestionMetadataByType(isEasy, QuestionMetadata.active)
+      )
+    );
   }
 
   Process? _projectorProcess;

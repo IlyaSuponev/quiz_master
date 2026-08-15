@@ -13,10 +13,22 @@ enum QuestionMetadata {
   approved
 }
 
+enum ActiveQuestionType {
+  easy,
+  hard,
+  none
+}
+
 class TopicMetadata {
   final QuestionMetadata easyQuestionMetadata;
   final QuestionMetadata hardQuestionMetadata;
   
+  ActiveQuestionType get activeQuestionType {
+    if (easyQuestionMetadata == QuestionMetadata.active) return ActiveQuestionType.easy;
+    if (hardQuestionMetadata == QuestionMetadata.active) return ActiveQuestionType.hard;
+    return ActiveQuestionType.none;
+  }
+
   TopicMetadata({
     required this.easyQuestionMetadata,
     required this.hardQuestionMetadata
@@ -34,6 +46,17 @@ class TopicMetadata {
     easyQuestionMetadata: easyQuestionMetadata ?? this.easyQuestionMetadata,
     hardQuestionMetadata: hardQuestionMetadata ?? this.hardQuestionMetadata
   );
+
+  TopicMetadata switchEasyQuestionMetadata(QuestionMetadata metadata) => copy(
+    easyQuestionMetadata: metadata
+  );
+  TopicMetadata switchHardQuestionMetadata(QuestionMetadata metadata) => copy(
+    hardQuestionMetadata: metadata
+  );
+  TopicMetadata switchQuestionMetadataByType(
+    bool isEasy, 
+    QuestionMetadata metadata
+  ) => isEasy ? switchEasyQuestionMetadata(metadata) : switchHardQuestionMetadata(metadata);
 }
 
 class Team {
@@ -57,7 +80,7 @@ class GameSession extends Model {
   final int scorePointsForEasy;
   final int scorePointsForHard;
   final List<Team> teams;
-  final Map<Topic, TopicMetadata> approvedTopics;
+  final Map<Topic, TopicMetadata> topicsMetadata;
   final GameStatus status;
 
   const GameSession({
@@ -66,7 +89,7 @@ class GameSession extends Model {
     required this.scorePointsForEasy,
     required this.scorePointsForHard,
     required this.teams,
-    required this.approvedTopics,
+    required this.topicsMetadata,
     required this.status
   }): super(id: 1);
 
@@ -77,7 +100,7 @@ class GameSession extends Model {
     required List<String> teamNames,
   }): activeTopic = null, 
       status = GameStatus.inGame,
-      approvedTopics = {},
+      topicsMetadata = {},
       teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
 
   GameSession copy({
@@ -86,7 +109,7 @@ class GameSession extends Model {
     int? scorePointsForEasy,
     int? scorePointsForHard,
     List<Team>? teams,
-    Map<Topic, TopicMetadata>? approvedTopics,
+    Map<Topic, TopicMetadata>? topicsMetadata,
     GameStatus? status
   }) => GameSession(
     quiz: quiz ?? this.quiz, 
@@ -94,7 +117,7 @@ class GameSession extends Model {
     scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
     scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
     teams: teams ?? this.teams,
-    approvedTopics: approvedTopics ?? this.approvedTopics,
+    topicsMetadata: topicsMetadata ?? this.topicsMetadata,
     status: status ?? this.status
   );
 
@@ -102,10 +125,19 @@ class GameSession extends Model {
     required Topic topic,
     required TopicMetadata meta
   }) {
-    final newMap = Map<Topic, TopicMetadata>.from(approvedTopics);
+    final newMap = Map<Topic, TopicMetadata>.from(topicsMetadata);
     newMap[topic] = meta;
     return copy(
-      approvedTopics: newMap
+      topicsMetadata: newMap
     );
+  }
+
+  ActiveQuestionType get activeQuestionType {
+    final t = activeTopic;
+    if (t != null) {
+      final meta = topicsMetadata[t];
+      if (meta != null) return meta.activeQuestionType;
+    }
+    return ActiveQuestionType.none;
   }
 }

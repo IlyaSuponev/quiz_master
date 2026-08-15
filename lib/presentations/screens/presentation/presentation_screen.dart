@@ -39,10 +39,10 @@ class _PresentationScreenState extends State<PresentationScreen> {
           // Вычисляем суммарный счет всех команд для быстрой детекции изменений в результатах
           final int newTotalScore = newSession.teams.fold(0, (sum, team) => sum + team.score);
           final int oldTotalScore = _session?.teams.fold<int>(0, (sum, team) => sum + team.score) ?? 0;
-
+          final newIsActiveQuestionEasy = newSession.activeQuestionType == ActiveQuestionType.easy;
           // ПРОВЕРКА НА ИЗМЕНЕНИЕ СОСТОЯНИЯ (Добавлено сравнение общего счета)
           final bool hasChanged = newSession.activeTopic?.id != _lastActiveTopicId ||
-              newSession.isActiveQuestionEasy != _lastIsActiveQuestionEasy ||
+              newIsActiveQuestionEasy != _lastIsActiveQuestionEasy ||
               newSession.status.name != _lastStatus ||
               newTotalScore != oldTotalScore || // <--- ДОБАВЛЕНА ЭТА СТРОКА
               _isLoading;
@@ -53,7 +53,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
               _isLoading = false;
               
               _lastActiveTopicId = newSession.activeTopic?.id;
-              _lastIsActiveQuestionEasy = newSession.isActiveQuestionEasy;
+              _lastIsActiveQuestionEasy = newIsActiveQuestionEasy;
               _lastStatus = newSession.status.name;
             });
           }
@@ -106,7 +106,8 @@ class _PresentationScreenState extends State<PresentationScreen> {
     if (session.activeTopic == null) {
       return _buildTopicsGrid(context, session);
     } else {
-      final Question? currentQuestion = session.isActiveQuestionEasy
+      final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+      final Question currentQuestion = isActiveQuestionEasy
           ? session.activeTopic!.easyQuestion
           : session.activeTopic!.hardQuestion;
 
@@ -241,7 +242,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
         child: Text("Выбранный вопрос отсутствует в базе", style: TextStyle(fontSize: 24, color: Colors.white)),
       );
     }
-
+    final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
     return Padding(
       padding: const EdgeInsets.all(60.0),
       child: Column(
@@ -251,16 +252,16 @@ class _PresentationScreenState extends State<PresentationScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(
-              color: session.isActiveQuestionEasy ? Colors.green.withOpacity(0.15) : Colors.red.withOpacity(0.15),
+              color: isActiveQuestionEasy ? Colors.green.withOpacity(0.15) : Colors.red.withOpacity(0.15),
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: session.isActiveQuestionEasy ? Colors.green : Colors.red, width: 1.5),
+              border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red, width: 1.5),
             ),
             child: Text(
-              "${session.activeTopic!.title} • ${session.isActiveQuestionEasy ? 'Легкий вопрос' : 'Сложный вопрос'}",
+              "${session.activeTopic!.title} • ${isActiveQuestionEasy ? 'Легкий вопрос' : 'Сложный вопрос'}",
               style: TextStyle(
                 fontSize: 20, 
                 fontWeight: FontWeight.bold, 
-                color: session.isActiveQuestionEasy ? Colors.greenAccent : Colors.redAccent,
+                color: isActiveQuestionEasy ? Colors.greenAccent : Colors.redAccent,
               ),
             ),
           ),
