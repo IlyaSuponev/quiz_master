@@ -155,7 +155,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
                 return Container(
                   decoration: BoxDecoration(
                     color: Colors.blueGrey.shade900,
-                    border: Border.all(color: Colors.amber.withOpacity(0.4), width: 2),
+                    border: Border.all(color: Colors.amber.withValues(alpha: 0.4), width: 2),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: const [
                       BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 4)),
@@ -196,9 +196,9 @@ class _PresentationScreenState extends State<PresentationScreen> {
                     constraints: const BoxConstraints(minWidth: 200, maxWidth: 280),
                     margin: const EdgeInsets.symmetric(horizontal: 12.0),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade900.withOpacity(0.5),
+                      color: Colors.grey.shade900.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.teal.withOpacity(0.3), width: 1.5),
+                      border: Border.all(color: Colors.teal.withValues(alpha: 0.3), width: 1.5),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     child: Column(
@@ -252,7 +252,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(
-              color: isActiveQuestionEasy ? Colors.green.withOpacity(0.15) : Colors.red.withOpacity(0.15),
+              color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.15) : Colors.red.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red, width: 1.5),
             ),

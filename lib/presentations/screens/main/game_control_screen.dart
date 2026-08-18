@@ -330,7 +330,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: isActiveQuestionEasy ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+                        color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
                       ),
@@ -363,7 +363,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.green.shade100.withOpacity(0.4),
+                        color: Colors.green.shade100.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: RichText(
