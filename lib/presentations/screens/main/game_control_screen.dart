@@ -18,7 +18,7 @@ class GameControlScreen extends StatefulWidget {
 }
 
 class _GameControlScreenState extends State<GameControlScreen> {
-  void _modifyTeamScore(final GameSession session, final Team team, final int idx, final int modifier) async {
+  void _modifyTeamScore(GameSession session, Team team, int idx, int modifier) async {
     final newTeam = team.copy(score: team.score + modifier);
     final updatedTeams = List<Team>.from(session.teams);
     updatedTeams[idx] = newTeam;
@@ -114,7 +114,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     );
   }
 
-  Widget _onSuccess(BuildContext context, final GameSession session) {
+  Widget _onSuccess(BuildContext context, GameSession session) {
     return Scaffold(
       appBar: titleBar(
         context: context, 
@@ -144,7 +144,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _scoreControler(
     BuildContext context, 
-    final GameSession session, 
+    GameSession session, 
   ) => SizedBox(
     height: 150,
     child: Row(
@@ -158,9 +158,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _teamScoreController(
     BuildContext context,
-    final GameSession session,
-    final Team team,
-    final int idx
+    GameSession session,
+    Team team,
+    int idx
   ) => Card(
     elevation: 2,
     margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 6.0),
@@ -222,7 +222,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _gameControler(
     BuildContext context, 
-    final GameSession session,
+    GameSession session,
   ) => Expanded(
     flex: 1,
     child: Padding(
@@ -235,7 +235,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _onNotHaveActiveTopic(
     BuildContext context,
-    final GameSession session,
+    GameSession session,
   ) {
     final topicSet = session.quiz.topics;
     
@@ -258,9 +258,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _topicList({
     required BuildContext context,
-    required final GameSession session,
-    required final Set<Topic> topics,
-    required final bool isChoosable,
+    required GameSession session,
+    required Set<Topic> topics,
+    required bool isChoosable,
   }) {
     return ListView.builder(
       scrollDirection: Axis.vertical,
@@ -278,7 +278,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _onHaveActiveTopic(
     BuildContext context,
-    final GameSession session,
+    GameSession session,
   ) {
     final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
     final liveQuestion = isActiveQuestionEasy
