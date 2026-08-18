@@ -12,7 +12,7 @@ class QuestionDto {
   late String text;
   late String answer;
 
-  factory QuestionDto.fromDomain(final Question q) {
+  factory QuestionDto.fromDomain(Question q) {
     final dto = QuestionDto();
     dto
       ..text = q.text

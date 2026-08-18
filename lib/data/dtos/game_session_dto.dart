@@ -1,11 +1,29 @@
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/dtos/team_dto.dart';
-import 'package:quiz_master/data/dtos/topic_dto.dart';
+import 'package:quiz_master/data/dtos/topic_metadata_dto.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 part 'game_session_dto.g.dart';
+
+@embedded
+class TopicMetadataKeyValueDto {
+  TopicMetadataKeyValueDto();
+  late int topicId;
+  late TopicMetadataDto topicMetadataDto;
+
+  factory TopicMetadataKeyValueDto.fromDomain(
+    Id topicId,
+    TopicMetadata metadata
+  ) {
+    final dto = TopicMetadataKeyValueDto();
+    dto
+      ..topicId = topicId
+      ..topicMetadataDto = TopicMetadataDto.fromDomain(metadata);
+    return dto;
+  }
+}
 
 @collection
 class GameSessionDto {
@@ -14,20 +32,23 @@ class GameSessionDto {
   Id id = 1;
   final quiz = IsarLink<QuizDto>();
   late int activeTopicId;
-  late bool isActiveQuestionEasy;
   late int scorePointsForEasy;
   late int scorePointsForHard;
   late List<TeamDto> teams;
+  late List<TopicMetadataKeyValueDto> topicsMetadata;
   late String status;
 
-  factory GameSessionDto.fromDomain(final GameSession session) {
+  factory GameSessionDto.fromDomain(GameSession session) {
     final dto = GameSessionDto();
-    print("To domain with topic ${session.activeTopic}");
     dto
-      ..isActiveQuestionEasy = session.isActiveQuestionEasy
       ..scorePointsForEasy = session.scorePointsForEasy
       ..scorePointsForHard = session.scorePointsForHard
-      ..teams = session.teams.map((t) => TeamDto.fromDomain(t)).toList()
+      ..teams = session.teams.map(
+        (t) => TeamDto.fromDomain(t)
+      ).toList()
+      ..topicsMetadata = session.topicsMetadata.entries.map(
+        (entry) => TopicMetadataKeyValueDto.fromDomain(entry.key.id, entry.value)
+      ).toList()
       ..activeTopicId = session.activeTopic?.id ?? 0 
       ..status = session.status.name;
     
@@ -46,14 +67,21 @@ class GameSessionDto {
       final matchedTopicDto = quiz.topics.where((t) => t.id == activeTopicId).firstOrNull;
       activeTopic = matchedTopicDto?.domain;
     }
-    print("Id: $activeTopicId, choosen topic: $activeTopic");
+    final Map<Topic, TopicMetadata> meta = {};
+    for (final kv in topicsMetadata) {
+      final id = kv.topicId;
+      final metaDto = kv.topicMetadataDto;
+      final matchedTopicDto = quiz.topics.where((t) => t.id == id).firstOrNull;
+      if (matchedTopicDto == null) continue;
+      meta[matchedTopicDto.domain] = metaDto.domain;
+    }
     return GameSession(
       quiz: quiz.domain, 
       activeTopic: activeTopic, 
-      isActiveQuestionEasy: isActiveQuestionEasy, 
       scorePointsForEasy: scorePointsForEasy, 
       scorePointsForHard: scorePointsForHard, 
-      teams: teams.map((t) => t.domain).toList(), 
+      teams: teams.map((t) => t.domain).toList(),
+      topicsMetadata: meta,
       status: GameStatus.values.byName(status)
     );
   }

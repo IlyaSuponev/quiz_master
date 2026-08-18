@@ -9,7 +9,7 @@ class TeamDto {
   late String name;
   late int score;
 
-  factory TeamDto.fromDomain(final Team team) {
+  factory TeamDto.fromDomain(Team team) {
     final dto = TeamDto();
     dto
       ..name = team.name

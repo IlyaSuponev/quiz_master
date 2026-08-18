@@ -11,7 +11,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   final IsarDatabase db;
 
   @override
-  Future<Result<GameSession>> create(GameSession model) async => db.execute<GameSession>(
+  Future<Result<GameSession>> create(GameSession model) async => await db.execute<GameSession>(
     (isar) async {
       return await isar.writeTxn(() async {
         final dto = GameSessionDto.fromDomain(model);
@@ -23,7 +23,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   );
 
   @override
-  Future<Result<GameSession>> read(int id) async => db.execute<GameSession>(
+  Future<Result<GameSession>> read(int id) async => await db.execute<GameSession>(
     (isar) async {
       return await isar.txn(() async {
         final dto = await isar.gameSessionDtos.get(id);
@@ -37,7 +37,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   );
 
   @override
-  Future<Result<List<GameSession>>> readAll()async => db.execute<List<GameSession>>(
+  Future<Result<List<GameSession>>> readAll() async => await db.execute<List<GameSession>>(
     (isar) async {
       return await isar.txn(() async {
         final dtos = await isar.gameSessionDtos.where().findAll();
@@ -50,7 +50,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   );
 
   @override
-  Future<Result<GameSession>> update(GameSession model) => db.execute<GameSession>(
+  Future<Result<GameSession>> update(GameSession model) async => db.execute<GameSession>(
     (isar) async {
       return await isar.writeTxn(() async {
         if (model.id == 0) {
@@ -65,10 +65,10 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   );
 
   @override
-  Future<Result<bool>> delete(GameSession model) => deleteById(model.id);
+  Future<Result<bool>> delete(GameSession model) async => await deleteById(model.id);
 
   @override
-  Future<Result<bool>> deleteById(int id) => db.execute<bool>(
+  Future<Result<bool>> deleteById(int id) async => db.execute<bool>(
     (isar) async {
       return await isar.writeTxn(() async {
         final bool result = await isar.gameSessionDtos.delete(id);
@@ -90,7 +90,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
   @override
   Stream<Result<List<GameSession>>> watch() {
     return db.executeStream<List<GameSession>>((isar) {
-      final heartbeatStream = Stream.periodic(const Duration(milliseconds: 400));
+      //  final heartbeatStream = Stream.periodic(const Duration(milliseconds: 400));
       return isar.gameSessionDtos
           .where()
           .watch(fireImmediately: true)
@@ -103,7 +103,7 @@ class IsarGameSessionRepository extends ModelRepository<GameSession> {
     });
   }
 
-  Future<void> _loadDtoLinks(final GameSessionDto dto) async {
+  Future<void> _loadDtoLinks(GameSessionDto dto) async {
     await dto.quiz.load();
     final quiz = dto.quiz.value;
     if (quiz != null) {

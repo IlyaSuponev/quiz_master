@@ -22,28 +22,30 @@ const GameSessionDtoSchema = CollectionSchema(
       name: r'activeTopicId',
       type: IsarType.long,
     ),
-    r'isActiveQuestionEasy': PropertySchema(
-      id: 1,
-      name: r'isActiveQuestionEasy',
-      type: IsarType.bool,
-    ),
     r'scorePointsForEasy': PropertySchema(
-      id: 2,
+      id: 1,
       name: r'scorePointsForEasy',
       type: IsarType.long,
     ),
     r'scorePointsForHard': PropertySchema(
-      id: 3,
+      id: 2,
       name: r'scorePointsForHard',
       type: IsarType.long,
     ),
-    r'status': PropertySchema(id: 4, name: r'status', type: IsarType.string),
+    r'status': PropertySchema(id: 3, name: r'status', type: IsarType.string),
     r'teams': PropertySchema(
-      id: 5,
+      id: 4,
       name: r'teams',
       type: IsarType.objectList,
 
       target: r'TeamDto',
+    ),
+    r'topicsMetadata': PropertySchema(
+      id: 5,
+      name: r'topicsMetadata',
+      type: IsarType.objectList,
+
+      target: r'TopicMetadataKeyValueDto',
     ),
   },
 
@@ -61,7 +63,11 @@ const GameSessionDtoSchema = CollectionSchema(
       single: true,
     ),
   },
-  embeddedSchemas: {r'TeamDto': TeamDtoSchema},
+  embeddedSchemas: {
+    r'TeamDto': TeamDtoSchema,
+    r'TopicMetadataKeyValueDto': TopicMetadataKeyValueDtoSchema,
+    r'TopicMetadataDto': TopicMetadataDtoSchema,
+  },
 
   getId: _gameSessionDtoGetId,
   getLinks: _gameSessionDtoGetLinks,
@@ -84,6 +90,18 @@ int _gameSessionDtoEstimateSize(
       bytesCount += TeamDtoSchema.estimateSize(value, offsets, allOffsets);
     }
   }
+  bytesCount += 3 + object.topicsMetadata.length * 3;
+  {
+    final offsets = allOffsets[TopicMetadataKeyValueDto]!;
+    for (var i = 0; i < object.topicsMetadata.length; i++) {
+      final value = object.topicsMetadata[i];
+      bytesCount += TopicMetadataKeyValueDtoSchema.estimateSize(
+        value,
+        offsets,
+        allOffsets,
+      );
+    }
+  }
   return bytesCount;
 }
 
@@ -94,15 +112,20 @@ void _gameSessionDtoSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeLong(offsets[0], object.activeTopicId);
-  writer.writeBool(offsets[1], object.isActiveQuestionEasy);
-  writer.writeLong(offsets[2], object.scorePointsForEasy);
-  writer.writeLong(offsets[3], object.scorePointsForHard);
-  writer.writeString(offsets[4], object.status);
+  writer.writeLong(offsets[1], object.scorePointsForEasy);
+  writer.writeLong(offsets[2], object.scorePointsForHard);
+  writer.writeString(offsets[3], object.status);
   writer.writeObjectList<TeamDto>(
-    offsets[5],
+    offsets[4],
     allOffsets,
     TeamDtoSchema.serialize,
     object.teams,
+  );
+  writer.writeObjectList<TopicMetadataKeyValueDto>(
+    offsets[5],
+    allOffsets,
+    TopicMetadataKeyValueDtoSchema.serialize,
+    object.topicsMetadata,
   );
 }
 
@@ -115,16 +138,23 @@ GameSessionDto _gameSessionDtoDeserialize(
   final object = GameSessionDto();
   object.activeTopicId = reader.readLong(offsets[0]);
   object.id = id;
-  object.isActiveQuestionEasy = reader.readBool(offsets[1]);
-  object.scorePointsForEasy = reader.readLong(offsets[2]);
-  object.scorePointsForHard = reader.readLong(offsets[3]);
-  object.status = reader.readString(offsets[4]);
+  object.scorePointsForEasy = reader.readLong(offsets[1]);
+  object.scorePointsForHard = reader.readLong(offsets[2]);
+  object.status = reader.readString(offsets[3]);
   object.teams =
       reader.readObjectList<TeamDto>(
-        offsets[5],
+        offsets[4],
         TeamDtoSchema.deserialize,
         allOffsets,
         TeamDto(),
+      ) ??
+      [];
+  object.topicsMetadata =
+      reader.readObjectList<TopicMetadataKeyValueDto>(
+        offsets[5],
+        TopicMetadataKeyValueDtoSchema.deserialize,
+        allOffsets,
+        TopicMetadataKeyValueDto(),
       ) ??
       [];
   return object;
@@ -140,19 +170,26 @@ P _gameSessionDtoDeserializeProp<P>(
     case 0:
       return (reader.readLong(offset)) as P;
     case 1:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 2:
       return (reader.readLong(offset)) as P;
     case 3:
-      return (reader.readLong(offset)) as P;
-    case 4:
       return (reader.readString(offset)) as P;
-    case 5:
+    case 4:
       return (reader.readObjectList<TeamDto>(
                 offset,
                 TeamDtoSchema.deserialize,
                 allOffsets,
                 TeamDto(),
+              ) ??
+              [])
+          as P;
+    case 5:
+      return (reader.readObjectList<TopicMetadataKeyValueDto>(
+                offset,
+                TopicMetadataKeyValueDtoSchema.deserialize,
+                allOffsets,
+                TopicMetadataKeyValueDto(),
               ) ??
               [])
           as P;
@@ -369,18 +406,6 @@ extension GameSessionDtoQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
-  isActiveQuestionEasyEqualTo(bool value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'isActiveQuestionEasy',
-          value: value,
         ),
       );
     });
@@ -689,6 +714,59 @@ extension GameSessionDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'topicsMetadata', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'topicsMetadata', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'topicsMetadata', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'topicsMetadata', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'topicsMetadata', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'topicsMetadata',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
 }
 
 extension GameSessionDtoQueryObject
@@ -697,6 +775,13 @@ extension GameSessionDtoQueryObject
   teamsElement(FilterQuery<TeamDto> q) {
     return QueryBuilder.apply(this, (query) {
       return query.object(q, r'teams');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  topicsMetadataElement(FilterQuery<TopicMetadataKeyValueDto> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'topicsMetadata');
     });
   }
 }
@@ -732,20 +817,6 @@ extension GameSessionDtoQuerySortBy
   sortByActiveTopicIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activeTopicId', Sort.desc);
-    });
-  }
-
-  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
-  sortByIsActiveQuestionEasy() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isActiveQuestionEasy', Sort.asc);
-    });
-  }
-
-  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
-  sortByIsActiveQuestionEasyDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isActiveQuestionEasy', Sort.desc);
     });
   }
 
@@ -820,20 +891,6 @@ extension GameSessionDtoQuerySortThenBy
   }
 
   QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
-  thenByIsActiveQuestionEasy() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isActiveQuestionEasy', Sort.asc);
-    });
-  }
-
-  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
-  thenByIsActiveQuestionEasyDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isActiveQuestionEasy', Sort.desc);
-    });
-  }
-
-  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
   thenByScorePointsForEasy() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scorePointsForEasy', Sort.asc);
@@ -885,13 +942,6 @@ extension GameSessionDtoQueryWhereDistinct
   }
 
   QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
-  distinctByIsActiveQuestionEasy() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'isActiveQuestionEasy');
-    });
-  }
-
-  QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
   distinctByScorePointsForEasy() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'scorePointsForEasy');
@@ -928,13 +978,6 @@ extension GameSessionDtoQueryProperty
     });
   }
 
-  QueryBuilder<GameSessionDto, bool, QQueryOperations>
-  isActiveQuestionEasyProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'isActiveQuestionEasy');
-    });
-  }
-
   QueryBuilder<GameSessionDto, int, QQueryOperations>
   scorePointsForEasyProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -959,6 +1002,209 @@ extension GameSessionDtoQueryProperty
   teamsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'teams');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, List<TopicMetadataKeyValueDto>, QQueryOperations>
+  topicsMetadataProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'topicsMetadata');
+    });
+  }
+}
+
+// **************************************************************************
+// IsarEmbeddedGenerator
+// **************************************************************************
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const TopicMetadataKeyValueDtoSchema = Schema(
+  name: r'TopicMetadataKeyValueDto',
+  id: 7152103599618080665,
+  properties: {
+    r'topicId': PropertySchema(id: 0, name: r'topicId', type: IsarType.long),
+    r'topicMetadataDto': PropertySchema(
+      id: 1,
+      name: r'topicMetadataDto',
+      type: IsarType.object,
+
+      target: r'TopicMetadataDto',
+    ),
+  },
+
+  estimateSize: _topicMetadataKeyValueDtoEstimateSize,
+  serialize: _topicMetadataKeyValueDtoSerialize,
+  deserialize: _topicMetadataKeyValueDtoDeserialize,
+  deserializeProp: _topicMetadataKeyValueDtoDeserializeProp,
+);
+
+int _topicMetadataKeyValueDtoEstimateSize(
+  TopicMetadataKeyValueDto object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount +=
+      3 +
+      TopicMetadataDtoSchema.estimateSize(
+        object.topicMetadataDto,
+        allOffsets[TopicMetadataDto]!,
+        allOffsets,
+      );
+  return bytesCount;
+}
+
+void _topicMetadataKeyValueDtoSerialize(
+  TopicMetadataKeyValueDto object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeLong(offsets[0], object.topicId);
+  writer.writeObject<TopicMetadataDto>(
+    offsets[1],
+    allOffsets,
+    TopicMetadataDtoSchema.serialize,
+    object.topicMetadataDto,
+  );
+}
+
+TopicMetadataKeyValueDto _topicMetadataKeyValueDtoDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = TopicMetadataKeyValueDto();
+  object.topicId = reader.readLong(offsets[0]);
+  object.topicMetadataDto =
+      reader.readObjectOrNull<TopicMetadataDto>(
+        offsets[1],
+        TopicMetadataDtoSchema.deserialize,
+        allOffsets,
+      ) ??
+      TopicMetadataDto();
+  return object;
+}
+
+P _topicMetadataKeyValueDtoDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readLong(offset)) as P;
+    case 1:
+      return (reader.readObjectOrNull<TopicMetadataDto>(
+                offset,
+                TopicMetadataDtoSchema.deserialize,
+                allOffsets,
+              ) ??
+              TopicMetadataDto())
+          as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension TopicMetadataKeyValueDtoQueryFilter
+    on
+        QueryBuilder<
+          TopicMetadataKeyValueDto,
+          TopicMetadataKeyValueDto,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    TopicMetadataKeyValueDto,
+    TopicMetadataKeyValueDto,
+    QAfterFilterCondition
+  >
+  topicIdEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'topicId', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TopicMetadataKeyValueDto,
+    TopicMetadataKeyValueDto,
+    QAfterFilterCondition
+  >
+  topicIdGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'topicId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TopicMetadataKeyValueDto,
+    TopicMetadataKeyValueDto,
+    QAfterFilterCondition
+  >
+  topicIdLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'topicId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TopicMetadataKeyValueDto,
+    TopicMetadataKeyValueDto,
+    QAfterFilterCondition
+  >
+  topicIdBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'topicId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+}
+
+extension TopicMetadataKeyValueDtoQueryObject
+    on
+        QueryBuilder<
+          TopicMetadataKeyValueDto,
+          TopicMetadataKeyValueDto,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    TopicMetadataKeyValueDto,
+    TopicMetadataKeyValueDto,
+    QAfterFilterCondition
+  >
+  topicMetadataDto(FilterQuery<TopicMetadataDto> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'topicMetadataDto');
     });
   }
 }

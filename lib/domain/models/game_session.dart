@@ -105,7 +105,7 @@ class GameSession extends Model {
 
   GameSession copy({
     Quiz? quiz,
-    final Topic? Function()? activeTopicGenerator,
+    Topic? Function()? activeTopicGenerator,
     int? scorePointsForEasy,
     int? scorePointsForHard,
     List<Team>? teams,

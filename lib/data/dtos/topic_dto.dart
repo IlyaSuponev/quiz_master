@@ -15,7 +15,7 @@ class TopicDto {
   final easyQuestion = IsarLink<QuestionDto>(); 
   final hardQuestion = IsarLink<QuestionDto>();
 
-  factory TopicDto.fromDomain(final Topic t) {
+  factory TopicDto.fromDomain(Topic t) {
     final dto = TopicDto();
     dto
       ..title = t.title
