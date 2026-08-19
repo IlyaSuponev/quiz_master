@@ -25,8 +25,12 @@ class _GameControlScreenState extends State<GameControlScreen> {
     await widget.repo.update(session.copy(teams: updatedTeams));
   }
 
-  void _activateQuestion(GameSession session, Topic topic, bool isEasy) async {
-    debugPrint("Activate ${isEasy ? 'easy' : 'hard'} question form topic '${topic.title}'");
+  void _activateQuestion(GameSession session, Topic topic, ActiveQuestionType type) async {
+    if (type == ActiveQuestionType.none) {
+      debugPrint("Can't activate topic without activation question");
+      return;
+    }
+    debugPrint("Activate ${type.name} question form topic '${topic.title}'");
     
     final updatedSession = session.copy(
       activeTopicGenerator: () => topic,
@@ -161,64 +165,65 @@ class _GameControlScreenState extends State<GameControlScreen> {
     GameSession session,
     Team team,
     int idx
-  ) => Card(
-    elevation: 2,
-    margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 6.0),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            team.name, 
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+  ) {
+    List<Widget> l = [];
+    if (session.activeQuestionType != ActiveQuestionType.none) {
+      final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+      final points = isActiveQuestionEasy ? session.scorePointsForEasy : session.scorePointsForHard;
+      l = [
+        OutlinedButton(
+          onPressed: () => _modifyTeamScore(session, team, idx, points),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            minimumSize: const Size(44, 28), // Компактный размер кнопки
+            textStyle: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 2),
-          
-          Text(
-            "${team.score} 🏆", 
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.teal),
-          ),
-          const SizedBox(height: 6),
-          
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              OutlinedButton(
-                onPressed: () => _modifyTeamScore(session, team, idx, session.scorePointsForEasy),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: const Size(44, 28), // Компактный размер кнопки
-                  textStyle: const TextStyle(fontSize: 12),
+          child: Text("+$points"),
+        ),
+        const SizedBox(width: 6)
+      ];
+    }
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 6.0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              team.name, 
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            
+            Text(
+              "${team.score} 🏆", 
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.teal),
+            ),
+            const SizedBox(height: 6),
+            
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ...l,
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
+                  onPressed: () => _modifyTeamScore(session, team, idx, -5),
                 ),
-                child: Text("+${session.scorePointsForEasy}"),
-              ),
-              const SizedBox(width: 6),
-              OutlinedButton(
-                onPressed: () => _modifyTeamScore(session, team, idx, session.scorePointsForHard),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: const Size(44, 28),
-                  textStyle: const TextStyle(fontSize: 12),
-                ),
-                child: Text("+${session.scorePointsForHard}"),
-              ),
-              const SizedBox(width: 2),
-              IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
-                onPressed: () => _modifyTeamScore(session, team, idx, -5),
-              ),
-            ],
-          )
-        ],
+              ],
+            )
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+
 
   Widget _gameControler(
     BuildContext context, 
@@ -269,8 +274,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
         final currentTopic = topics.elementAt(idx);
         return TopicCard.game(
           model: currentTopic,
-          onChooseEasy: isChoosable ? (question) => _activateQuestion(session, currentTopic, true) : null,
-          onChooseHard: isChoosable ? (question) => _activateQuestion(session, currentTopic, false) : null,
+          onChooseEasy: isChoosable ? (question) => _activateQuestion(session, currentTopic, ActiveQuestionType.easy) : null,
+          onChooseHard: isChoosable ? (question) => _activateQuestion(session, currentTopic, ActiveQuestionType.hard) : null,
         );
       },
     );
@@ -289,130 +294,97 @@ class _GameControlScreenState extends State<GameControlScreen> {
         ? session.scorePointsForEasy 
         : session.scorePointsForHard;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // ЧАСТЬ 1: Левая половина экрана — список всех тем викторины для наглядности ведущему
-        Expanded(
-          flex: 1,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            // Выводим список тем, но передаем флаг isChoosable: false, 
-            // чтобы кнопки других вопросов заблокировались, пока идет ответ на текущий
-            child: _topicList(
-              context: context,
-              session: session,
-              topics: session.quiz.topics,
-              isChoosable: false, 
-            ),
-          ),
-        ),
-
-        // Вертикальный аккуратный разделитель между половинами экрана
-        const VerticalDivider(width: 1, thickness: 1),
-
-        // ЧАСТЬ 2: Правая половина экрана — детальная карточка выбранного вопроса и ответа
-        Expanded(
-          flex: 1,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8.0),
-            child: Card(
-              elevation: 3,
-              color: Colors.orange.shade50, // Мягкий цвет активного вопроса
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Плашка-индикатор сложности и очков
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
-                      ),
-                      child: Text(
-                        "${isActiveQuestionEasy ? 'Easy' : 'Hard'} question ($currentPoints🏆)",
-                        style: TextStyle(
-                          fontSize: 13, 
-                          fontWeight: FontWeight.bold, 
-                        color: isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    
-                    // Вывод текста вопроса
-                    const Text(
-                      "Question: ",
-                      style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      liveQuestion.text,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Вывод правильного ответа для ведущего
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade100.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          style: const TextStyle(fontSize: 15, color: Colors.black87),
-                          children: [
-                            const TextSpan(text: "Answer:\n", style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
-                            TextSpan(
-                              text: liveQuestion.answer, 
-                              style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    const Divider(),
-                    const SizedBox(height: 6),
-                    
-                    // Кнопка закрытия вопроса и возврата к сетке тем
-                    SizedBox(
-                      width: double.infinity,
-                      height: 40,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          debugPrint("Close question");
-                          await widget.repo.update(
-                            session.copy(
-                              activeTopicGenerator: () => null
-                            )
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blueGrey.shade700,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        icon: const Icon(Icons.grid_view, size: 16),
-                        label: const Text("Close question", style: TextStyle(fontSize: 13)),
-                      ),
-                    ),
-                  ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 8.0),
+      child: Card(
+        elevation: 3,
+        color: Colors.orange.shade50,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
+                ),
+                child: Text(
+                  "${isActiveQuestionEasy ? 'Easy' : 'Hard'} question ($currentPoints🏆)",
+                  style: TextStyle(
+                    fontSize: 13, 
+                    fontWeight: FontWeight.bold, 
+                  color: isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
+                  ),
                 ),
               ),
-            ),
+              const Spacer(),
+              const Text(
+                "Question: ",
+                style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                liveQuestion.text,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade100.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    children: [
+                      const TextSpan(text: "Answer:\n", style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
+                      TextSpan(
+                        text: liveQuestion.answer, 
+                        style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Spacer(),
+              const Divider(),
+              const SizedBox(height: 6),
+              
+              SizedBox(
+                width: double.infinity,
+                height: 40,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    debugPrint("Close question");
+                    await widget.repo.update(
+                      session.copy(
+                        activeTopicGenerator: () => null
+                      )
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueGrey.shade700,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.grid_view, size: 16),
+                  label: const Text("Close question", style: TextStyle(fontSize: 13)),
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
  
