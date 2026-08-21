@@ -23,6 +23,8 @@ class TopicMetadata {
   final QuestionMetadata easyQuestionMetadata;
   final QuestionMetadata hardQuestionMetadata;
   
+  bool get isFullApproved => easyQuestionMetadata == QuestionMetadata.active && hardQuestionMetadata == QuestionMetadata.active;
+
   ActiveQuestionType get activeQuestionType {
     if (easyQuestionMetadata == QuestionMetadata.active) return ActiveQuestionType.easy;
     if (hardQuestionMetadata == QuestionMetadata.active) return ActiveQuestionType.hard;
@@ -47,16 +49,34 @@ class TopicMetadata {
     hardQuestionMetadata: hardQuestionMetadata ?? this.hardQuestionMetadata
   );
 
-  TopicMetadata switchEasyQuestionMetadata(QuestionMetadata metadata) => copy(
-    easyQuestionMetadata: metadata
-  );
-  TopicMetadata switchHardQuestionMetadata(QuestionMetadata metadata) => copy(
-    hardQuestionMetadata: metadata
-  );
-  TopicMetadata switchQuestionMetadataByType(
-    bool isEasy, 
-    QuestionMetadata metadata
-  ) => isEasy ? switchEasyQuestionMetadata(metadata) : switchHardQuestionMetadata(metadata);
+  TopicMetadata activate(ActiveQuestionType type) {
+    if (type == ActiveQuestionType.none) return this;
+    if (type == ActiveQuestionType.easy) {
+      final hardState = hardQuestionMetadata == QuestionMetadata.active ? QuestionMetadata.approved : hardQuestionMetadata;
+      return copy(
+        easyQuestionMetadata: QuestionMetadata.active,
+        hardQuestionMetadata: hardState
+      );
+    }
+    // type == ActiveQuestionType.hard
+    final easyState = easyQuestionMetadata == QuestionMetadata.active ? QuestionMetadata.approved : easyQuestionMetadata;
+    return copy(
+      easyQuestionMetadata: easyState,
+      hardQuestionMetadata: QuestionMetadata.active
+    );
+  }
+
+  TopicMetadata approve(ActiveQuestionType type) {
+    if (type == ActiveQuestionType.none) return this;
+    if (type == ActiveQuestionType.easy) return copy(easyQuestionMetadata: QuestionMetadata.approved);
+    return copy(hardQuestionMetadata: QuestionMetadata.approved);
+  }
+
+  TopicMetadata approveActive() {
+    if (easyQuestionMetadata == QuestionMetadata.active) return approve(ActiveQuestionType.easy);
+    if (hardQuestionMetadata == QuestionMetadata.active) return approve(ActiveQuestionType.hard);
+    return this;
+  }
 }
 
 class Team {

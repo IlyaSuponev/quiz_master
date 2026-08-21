@@ -18,11 +18,18 @@ class GameControlScreen extends StatefulWidget {
 }
 
 class _GameControlScreenState extends State<GameControlScreen> {
-  void _modifyTeamScore(GameSession session, Team team, int idx, int modifier) async {
+  void _changeTeamScore(GameSession session, Team team, int idx, int modifier) async {
     final newTeam = team.copy(score: team.score + modifier);
     final updatedTeams = List<Team>.from(session.teams);
     updatedTeams[idx] = newTeam;
-    await widget.repo.update(session.copy(teams: updatedTeams));
+    final activeTopic = session.activeTopic;
+    if (activeTopic != null) {
+      final meta = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+      session = session.switchTopicMetadata(topic: activeTopic, meta: meta.approveActive()).copy(activeTopicGenerator: () => null);
+    }
+    await widget.repo.update(
+      session.copy(teams: updatedTeams)
+    );
   }
 
   void _activateQuestion(GameSession session, Topic topic, ActiveQuestionType type) async {
@@ -39,7 +46,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     await widget.repo.update(
       updatedSession.switchTopicMetadata(
         topic: topic, 
-        meta: activeTopicMetadata.switchQuestionMetadataByType(isEasy, QuestionMetadata.active)
+        meta: activeTopicMetadata.activate(type)
       )
     );
   }
@@ -172,10 +179,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
       final points = isActiveQuestionEasy ? session.scorePointsForEasy : session.scorePointsForHard;
       l = [
         OutlinedButton(
-          onPressed: () => _modifyTeamScore(session, team, idx, points),
+          onPressed: () => _changeTeamScore(session, team, idx, points),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            minimumSize: const Size(44, 28), // Компактный размер кнопки
+            minimumSize: const Size(44, 28),
             textStyle: const TextStyle(fontSize: 12),
           ),
           child: Text("+$points"),
@@ -214,7 +221,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                   icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
-                  onPressed: () => _modifyTeamScore(session, team, idx, -5),
+                  onPressed: () => _changeTeamScore(session, team, idx, -5),
                 ),
               ],
             )
@@ -224,7 +231,6 @@ class _GameControlScreenState extends State<GameControlScreen> {
     );
   }
 
-
   Widget _gameControler(
     BuildContext context, 
     GameSession session,
@@ -233,7 +239,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
       child: session.activeTopic == null 
-        ? _onNotHaveActiveTopic(context, session) // Добавили context
+        ? _onNotHaveActiveTopic(context, session)
         : _onHaveActiveTopic(context, session),
     ),
   );
@@ -256,26 +262,31 @@ class _GameControlScreenState extends State<GameControlScreen> {
     return _topicList(
       context: context,
       session: session,
-      topics: topicSet,
-      isChoosable: true,
+      topics: topicSet
     );
   }
 
   Widget _topicList({
     required BuildContext context,
     required GameSession session,
-    required Set<Topic> topics,
-    required bool isChoosable,
+    required Set<Topic> topics
   }) {
     return ListView.builder(
       scrollDirection: Axis.vertical,
       itemCount: topics.length,
       itemBuilder: (context, idx) {
         final currentTopic = topics.elementAt(idx);
+        final meta = session.topicsMetadata[currentTopic] ?? TopicMetadata.init();
         return TopicCard.game(
           model: currentTopic,
-          onChooseEasy: isChoosable ? (question) => _activateQuestion(session, currentTopic, ActiveQuestionType.easy) : null,
-          onChooseHard: isChoosable ? (question) => _activateQuestion(session, currentTopic, ActiveQuestionType.hard) : null,
+          easyQuestionGameInfo: QuestionGameInfo(
+            meta: meta.easyQuestionMetadata, 
+            onActivateQuestion: (_) => _activateQuestion(session, currentTopic, ActiveQuestionType.easy)
+          ),
+          hardQuestionGameInfo: QuestionGameInfo(
+            meta: meta.hardQuestionMetadata, 
+            onActivateQuestion: (_) => _activateQuestion(session, currentTopic, ActiveQuestionType.hard)
+          ),
         );
       },
     );

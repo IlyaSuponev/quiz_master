@@ -1,23 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/components/cards/model_card.dart';
 
+class QuestionGameInfo {
+  final QuestionMetadata meta;
+  final void Function(Question) onActivateQuestion;
+
+  QuestionGameInfo({
+    required this.meta,
+    required this.onActivateQuestion
+  });
+}
+
 class TopicCard extends ModelCard<Topic> {
-  final void Function(Question)? onChooseEasy;
-  final void Function(Question)? onChooseHard;
+  final QuestionGameInfo? easyQuestionGameInfo;
+  final QuestionGameInfo? hardQuestionGameInfo;
+
   const TopicCard.info({
     super.key,
     required super.model,
     super.onTap,
     super.onDelete,
-  }): onChooseEasy = null, onChooseHard = null;
+  }): easyQuestionGameInfo = null, hardQuestionGameInfo = null;
   
   const TopicCard.game({
     super.key,
     required super.model,
-    required this.onChooseEasy,
-    required this.onChooseHard
+    required this.easyQuestionGameInfo,
+    required this.hardQuestionGameInfo
   });
   
   @override
@@ -52,16 +64,16 @@ class TopicCard extends ModelCard<Topic> {
   List<Widget> _trailingActions(BuildContext context) {
     final action = onDelete;
     if (action == null) {
-      final easy = onChooseEasy;
-      final hard = onChooseHard;
+      final easy = easyQuestionGameInfo;
+      final hard = hardQuestionGameInfo;
       if (easy == null || hard == null) return const [];
       return [
         TextButton(
-          onPressed: () => easy(model.easyQuestion), 
+          onPressed: easy.meta == QuestionMetadata.inGame ? () => easy.onActivateQuestion(model.easyQuestion) : null, 
           child: const Text("Easy question")
         ),
         TextButton(
-          onPressed: () => hard(model.hardQuestion), 
+          onPressed: hard.meta == QuestionMetadata.inGame ? () => hard.onActivateQuestion(model.easyQuestion) : null,
           child: const Text("Hard question")
         ),
       ];
