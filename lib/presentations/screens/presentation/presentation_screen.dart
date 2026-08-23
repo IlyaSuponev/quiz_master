@@ -130,7 +130,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
-          _topicsGrid(topics),
+          _topicsGrid(topics, session.topicsMetadata),
           const SizedBox(height: 24),
           const Divider(color: Colors.black26, height: 1),
           const SizedBox(height: 20),
@@ -140,7 +140,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
     );
   }
 
-  Widget _topicsGrid(List<Topic> topics) => Expanded(
+  Widget _topicsGrid(List<Topic> topics, Map<Topic, TopicMetadata> metadatas) => Expanded(
     child: GridView.builder(
       itemCount: topics.length,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -151,29 +151,64 @@ class _PresentationScreenState extends State<PresentationScreen> {
       ),
       itemBuilder: (context, index) {
         final topic = topics[index];
-        return Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.black.withValues(alpha: 0.4), width: 2),
-            borderRadius: BorderRadius.circular(16),
-            
-            boxShadow: const [
-              BoxShadow(color: Colors.amber, blurRadius: 8),
-            ],
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: Text(
-              topic.title,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        );
+        final meta = metadatas[topic] ?? TopicMetadata.init();
+        return _topicCard(topic, meta);
       },
     ),
   );
+
+  Widget _topicCard(Topic topic, TopicMetadata meta) {
+    final isEasyApproved = meta.easyQuestionMetadata == QuestionMetadata.approved;
+    final isHardApproved = meta.hardQuestionMetadata == QuestionMetadata.approved;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black.withValues(alpha: 0.4), width: 2),
+        borderRadius: BorderRadius.circular(16),
+        
+        boxShadow: const [
+          BoxShadow(color: Colors.amber, blurRadius: 8),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            topic.title,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
+          ),
+          const SizedBox(height: 10),
+          const Divider(color: Colors.black26, height: 1),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                "Easy",
+                style: TextStyle(
+                  fontSize: 16, 
+                  fontWeight: FontWeight.bold, 
+                  color: Colors.lightGreen.withAlpha(isEasyApproved ? 120 : 255)
+                ),
+              ),
+              const SizedBox(width: 10),
+              const VerticalDivider(color: Colors.black26, width: 1,),
+              const SizedBox(width: 10),
+              Text(
+                "Hard",
+                style: TextStyle(
+                  fontSize: 16, 
+                  fontWeight: 
+                  FontWeight.bold, 
+                  color: Colors.red.withAlpha(isHardApproved ? 120 : 255)
+                ),
+              )
+            ],
+          )
+        ],
+      ),
+    );
+  }
 
   List<Widget> _teamsScores(List<Team> teams) {
     if (teams.isEmpty) return [];
