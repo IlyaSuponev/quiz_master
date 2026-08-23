@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quiz_master/data/dtos/game_session_dto.dart';
@@ -56,8 +59,8 @@ class IsarDatabase {
     if (_db != null) return successOf(unit);
 
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      
+      final dir = Directory("${(await getApplicationDocumentsDirectory()).absolute.path}/quiz_master");
+      if (!(await dir.exists())) await dir.create();
       _db = await Isar.open(
         [
           QuestionDtoSchema,
@@ -66,7 +69,7 @@ class IsarDatabase {
           GameSessionDtoSchema
         ],
         directory: dir.path,
-        name: 'quiz_master_db',
+        name: 'app.${kReleaseMode ? "" : "dev"}.db',
       );
       
       return successOf(unit);
