@@ -4,16 +4,39 @@ publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.12.2
+  sdk: '>=3.13.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  uuid: ^4.6.0
+  isar_community: ^3.3.2
+  isar_community_flutter_libs: ^3.3.2
+  collection: ^1.19.1
+  path_provider: ^2.1.6
+  result_dart: ^2.2.0
+  file_picker: ^13.4.1
+  video_player: ^2.14.1
+  fvp: ^0.40.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  isar_community_generator: ^3.3.2
+  build_runner: ^2.15.1
+  analyzer: ^10.2.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+  generate: true
+
+flutter_launcher_icons:
+  windows:
+    generate: true
+    image_path: assets/icon.png
+    icon_size: 256

@@ -1,0 +1,503 @@
+import 'dart:io';
+
+import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
+import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
+import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/cards/topic_card.dart';
+import 'package:quiz_master/presentations/components/question_media_view.dart';
+import 'package:quiz_master/presentations/components/title_bar.dart';
+import 'package:quiz_master/presentations/components/winner_announcement.dart';
+
+class GameControlScreen extends StatefulWidget {
+  final IsarGameSessionRepository repo;
+
+  const GameControlScreen({super.key, required this.repo});
+
+  @override
+  State<GameControlScreen> createState() => _GameControlScreenState();
+}
+
+class _GameControlScreenState extends State<GameControlScreen> {
+  void _changeTeamScore(GameSession session, Team team, int idx, int modifier) async {
+    if (session.status == GameStatus.finish) return;
+    final newTeam = team.copy(score: team.score + modifier);
+    final updatedTeams = List<Team>.from(session.teams);
+    updatedTeams[idx] = newTeam;
+    final activeTopic = session.activeTopic;
+    if (activeTopic != null) {
+      final meta = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+      session = session.switchTopicMetadata(topic: activeTopic, meta: meta.approveActive()).copy(activeTopicGenerator: () => null);
+    }
+    await widget.repo.update(
+      session.copy(teams: updatedTeams)
+    );
+  }
+
+  Future<void> _closeActiveQuestion(GameSession session) async {
+    final activeTopic = session.activeTopic;
+    if (activeTopic == null) return;
+
+    final metadata = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+    final completedSession = session
+        .switchTopicMetadata(topic: activeTopic, meta: metadata.approveActive())
+        .copy(activeTopicGenerator: () => null);
+    await widget.repo.update(completedSession);
+  }
+
+  Future<void> _announceWinner(GameSession session) async {
+    if (!session.canAnnounceWinner) return;
+
+    final result = await widget.repo.update(
+      session.copy(status: GameStatus.finish),
+    );
+    if (!mounted) return;
+    result.fold(
+      (_) {},
+      (error) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.couldNotAnnounceWinner(
+              error.toString(),
+            ),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      ),
+    );
+  }
+
+  void _activateQuestion(GameSession session, Topic topic, ActiveQuestionType type) async {
+    if (type == ActiveQuestionType.none) {
+      debugPrint("Can't activate topic without activation question");
+      return;
+    }
+    debugPrint("Activate ${type.name} question form topic '${topic.title}'");
+    
+    final updatedSession = session.copy(
+      activeTopicGenerator: () => topic,
+    );
+    final activeTopicMetadata = updatedSession.topicsMetadata[topic] ?? TopicMetadata.init();
+    await widget.repo.update(
+      updatedSession.switchTopicMetadata(
+        topic: topic, 
+        meta: activeTopicMetadata.activate(type)
+      )
+    );
+  }
+
+  Process? _projectorProcess;
+  bool get isProjectorLive => _projectorProcess != null;
+
+  void _toggleProjector() async {
+    final projectorProcess = _projectorProcess;
+    if (projectorProcess != null) {
+      projectorProcess.kill(ProcessSignal.sigkill);
+      setState(() {
+        _projectorProcess = null;
+      });
+      debugPrint("Deactivate projector process");
+      return;
+    }
+    // projectorProcess == null
+    try {
+      final String executablePath = Platform.resolvedExecutable;
+      final process = await Process.start(
+        executablePath,
+        ['--second-window'],
+      );
+
+      setState(() {
+        _projectorProcess = process;
+      });
+
+      debugPrint("Activate projector process");
+      process.exitCode.then((code) {
+        if (mounted) {
+          setState(() {
+            _projectorProcess = null;
+          });
+          debugPrint("Projector process was closed by user");
+        }
+      });
+
+    } catch (e) {
+      debugPrint("Error on activate projector process");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.couldNotActivateProjector(
+                e.toString(),
+              ),
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _projectorProcess?.kill(ProcessSignal.sigkill);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: widget.repo.watch(), 
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _onLoading(context);
+        } 
+        final data = snapshot.data;
+        if (!snapshot.hasData || snapshot.hasError || data == null) {
+          return _onErrorOnLoading(context);
+        }
+        return data.fold(
+          (sessions) {
+            if (sessions.isEmpty) return _onErrorOnLoading(context);
+            return _onSuccess(context, sessions.first);
+          },
+          (ex) => _onErrorOnLoading(context)
+        );
+      }
+    );
+  }
+
+  Widget _onSuccess(BuildContext context, GameSession session) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: titleBar(
+        context: context, 
+        subtitle: l10n.gameTitle(session.quiz.title),
+        actions: [
+          OutlinedButton.icon(
+            onPressed: _toggleProjector,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: isProjectorLive ? Colors.green.shade700 : Colors.black87,
+              side: BorderSide(color: isProjectorLive ? Colors.green.shade600 : Colors.grey.shade400),
+              backgroundColor: isProjectorLive ? Colors.green.shade50 : null,
+            ),
+            icon: Icon(isProjectorLive ? Icons.videocam : Icons.videocam_off, size: 18),
+            label: Text(
+              isProjectorLive ? l10n.projectorOn : l10n.projectorOff,
+              style: const TextStyle(fontSize: 13),
+            ),
+          )
+        ]
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: session.status == GameStatus.finish
+                ? WinnerAnnouncement(winners: session.winners, compact: true)
+                : Column(
+                    children: [
+                      _gameControler(context, session),
+                      if (session.canAnnounceWinner)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () => _announceWinner(session),
+                              icon: const Icon(Icons.emoji_events),
+                              label: Text(l10n.announceWinner),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+          const Divider(),
+          _scoreControler(context, session),
+        ],
+      ),
+    );
+  }
+
+  Widget _scoreControler(
+    BuildContext context, 
+    GameSession session, 
+  ) => SizedBox(
+    height: 150,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: session.teams.mapIndexed(
+        (idx, team) => Expanded(child: _teamScoreController(context, session, team, idx))
+      ).toList(),
+    )
+  );
+
+  Widget _teamScoreController(
+    BuildContext context,
+    GameSession session,
+    Team team,
+    int idx
+  ) {
+    List<Widget> l = [];
+    if (session.activeQuestionType != ActiveQuestionType.none) {
+      final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+      final points = isActiveQuestionEasy ? session.scorePointsForEasy : session.scorePointsForHard;
+      l = [
+        OutlinedButton(
+          onPressed: () => _changeTeamScore(session, team, idx, points),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            minimumSize: const Size(44, 28),
+            textStyle: const TextStyle(fontSize: 12),
+          ),
+          child: Text("+$points"),
+        ),
+        const SizedBox(width: 6)
+      ];
+    }
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 6.0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              team.name, 
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            
+            Text(
+              "${team.score} 🏆", 
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.teal),
+            ),
+            const SizedBox(height: 6),
+            
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ...l,
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
+                  onPressed: session.status == GameStatus.finish
+                      ? null
+                      : () => _changeTeamScore(session, team, idx, -5),
+                ),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _gameControler(
+    BuildContext context, 
+    GameSession session,
+  ) => Expanded(
+    flex: 1,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      child: session.activeTopic == null 
+        ? _onNotHaveActiveTopic(context, session)
+        : _onHaveActiveTopic(context, session),
+    ),
+  );
+
+  Widget _onNotHaveActiveTopic(
+    BuildContext context,
+    GameSession session,
+  ) {
+    final topicSet = session.quiz.topics;
+    
+    if (topicSet.isEmpty) {
+      return Center(
+        child: Text(
+          AppLocalizations.of(context)!.noTopicsInQuiz,
+          style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+        ),
+      );
+    }
+
+    return _topicList(
+      context: context,
+      session: session,
+      topics: topicSet
+    );
+  }
+
+  Widget _topicList({
+    required BuildContext context,
+    required GameSession session,
+    required Set<Topic> topics
+  }) {
+    return ListView.builder(
+      scrollDirection: Axis.vertical,
+      itemCount: topics.length,
+      itemBuilder: (context, idx) {
+        final currentTopic = topics.elementAt(idx);
+        final meta = session.topicsMetadata[currentTopic] ?? TopicMetadata.init();
+        return TopicCard.game(
+          model: currentTopic,
+          easyQuestionGameInfo: QuestionGameInfo(
+            meta: meta.easyQuestionMetadata, 
+            onActivateQuestion: (_) => _activateQuestion(session, currentTopic, ActiveQuestionType.easy)
+          ),
+          hardQuestionGameInfo: QuestionGameInfo(
+            meta: meta.hardQuestionMetadata, 
+            onActivateQuestion: (_) => _activateQuestion(session, currentTopic, ActiveQuestionType.hard)
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _onHaveActiveTopic(
+    BuildContext context,
+    GameSession session,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+    final liveQuestion = isActiveQuestionEasy
+        ? session.activeTopic!.easyQuestion
+        : session.activeTopic!.hardQuestion;
+
+    final int currentPoints = isActiveQuestionEasy
+        ? session.scorePointsForEasy 
+        : session.scorePointsForHard;
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 8.0),
+      child: Card(
+        elevation: 3,
+        color: Colors.orange.shade50,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
+                ),
+                child: Text(
+                  l10n.activeQuestionWithPoints(
+                    isActiveQuestionEasy ? l10n.easy : l10n.hard,
+                    currentPoints,
+                  ),
+                  style: TextStyle(
+                    fontSize: 13, 
+                    fontWeight: FontWeight.bold, 
+                  color: isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                l10n.questionLabel,
+                style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                liveQuestion.text,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
+                textAlign: TextAlign.center,
+              ),
+              if (liveQuestion.media != null) ...[
+                const SizedBox(height: 8),
+                QuestionMediaView(
+                  media: liveQuestion.media!,
+                  maxHeight: 100,
+                ),
+              ],
+              const SizedBox(height: 16),
+              
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade100.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    children: [
+                      TextSpan(
+                        text: '${l10n.answerLabel}\n',
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
+                      ),
+                      TextSpan(
+                        text: liveQuestion.answer, 
+                        style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Spacer(),
+              const Divider(),
+              const SizedBox(height: 6),
+              
+              SizedBox(
+                width: double.infinity,
+                height: 40,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    debugPrint("Close question");
+                    await _closeActiveQuestion(session);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueGrey.shade700,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.grid_view, size: 16),
+                  label: Text(l10n.closeQuestion, style: const TextStyle(fontSize: 13)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+ 
+  Widget _onLoading(BuildContext context) => Scaffold(
+    appBar: titleBar(
+      context: context,
+      subtitle: AppLocalizations.of(context)!.gameLoading,
+    ),
+    body: Center(child: CircularProgressIndicator())
+  );
+
+  Widget _onErrorOnLoading(BuildContext context) => Scaffold(
+    appBar: titleBar(
+      context: context,
+      subtitle: AppLocalizations.of(context)!.gameLoadingError,
+    ),
+    body: Center(
+      child: Text(AppLocalizations.of(context)!.noGameFound),
+    )
+  );
+}

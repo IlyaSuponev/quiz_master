@@ -1,0 +1,215 @@
+import 'package:flutter/material.dart';
+import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/domain/respositories/model_repository.dart';
+import 'package:quiz_master/presentations/components/card_list.dart';
+import 'package:quiz_master/presentations/components/cards/topic_card.dart';
+import 'package:quiz_master/presentations/components/model_edit_form.dart';
+import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_form.dart';
+import 'package:result_dart/functions.dart';
+import 'package:result_dart/result_dart.dart';
+
+class QuizEditForm extends ModelEditForm<Quiz> {
+  final ModelRepository<Question> questionRepo;
+  final ModelRepository<Topic> topicRepo;
+
+  const QuizEditForm.create({
+    super.key, 
+    required super.repo,
+    required this.topicRepo,
+    required this.questionRepo
+  }) : super.create();
+  const QuizEditForm.edit({
+    super.key, 
+    required super.repo, 
+    required super.model,
+    required this.topicRepo,
+    required this.questionRepo
+  }) : super.edit();
+
+  @override
+  ModelEditFormState<Quiz, QuizEditForm> createState() => _QuizEditFormState();
+}
+
+class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+  late Set<Topic> _topics;
+  
+  
+  @override
+  void initState() {
+     super.initState();
+    _titleController = TextEditingController(
+      text: widget.model?.title ?? ""
+    );
+    _descriptionController = TextEditingController(
+      text: widget.model?.description ?? ""
+    );
+    _topics = widget.model?.topics ?? {};
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _topics = {};
+    super.dispose();
+  }
+
+  @override
+  Widget body(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        TextFormField(
+          controller: _titleController,
+          decoration: InputDecoration(labelText: l10n.titleOfQuiz),
+          validator: (val) => val == null || val.isEmpty ? l10n.enterQuizTitle : null,
+          maxLines: null,
+          minLines: 1,
+          keyboardType: TextInputType.multiline
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _descriptionController,
+          decoration: InputDecoration(labelText: l10n.descriptionOfQuiz),
+          maxLines: null,
+          minLines: 4,
+          keyboardType: TextInputType.multiline,
+        ),
+        const SizedBox(height: 24),
+        const Divider(),
+        const SizedBox(height: 12),
+        
+        Text(
+          l10n.attachedTopics,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        if (_topics.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+              l10n.noTopicsAttached,
+              style: const TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 8.0,
+            runSpacing: 4.0,
+            children: _topics.map((topic) {
+              return Chip(
+                label: Text(topic.title),
+                avatar: const Icon(Icons.folder, size: 16, color: Colors.teal),
+                backgroundColor: Colors.teal.shade50,
+                deleteIcon: const Icon(Icons.cancel, size: 16, color: Colors.redAccent),
+                onDeleted: () {
+                  // Удаление топика из текущего набора викторины
+                  setState(() {
+                    _topics.remove(topic);
+                  });
+                },
+              );
+            }).toList(),
+          ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            // ЗАПРОС 2: Кнопка выбора топика из пула через диалог
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _topicPickerDialog, // Вызов вашего метода
+                icon: const Icon(Icons.storage),
+                label: Text(l10n.chooseFromPool),
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Кнопка быстрого создания новой темы
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => TopicEditForm.create(
+                        repo: widget.topicRepo, 
+                        questionRepo: widget.questionRepo
+                      ),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.teal.shade700, 
+                  foregroundColor: Colors.white
+                ),
+                icon: const Icon(Icons.add_box),
+                // ИСПРАВЛЕНО: Текст изменен на Create new topic
+                label: Text(l10n.addNewTopic),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  ResultDart<Quiz, String> buildModel() {
+    final l10n = AppLocalizations.of(context)!;
+    if (_titleController.text.trim().isEmpty) {
+      return failureOf(l10n.quizTitleRequired);
+    }
+    final model = widget.model;
+    if (model != null) {
+      return successOf(
+        model.copy(
+          title: _titleController.text,
+          description: _descriptionController.text,
+          topics: _topics
+        )
+      );
+    }
+    return successOf(
+      Quiz( // id = 0 as default
+        title: _titleController.text,
+        description: _descriptionController.text,
+        topics: _topics
+      )
+    );
+  }
+
+  void _topicPickerDialog() {
+    showDialog<Topic>(
+      context: context,
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context)!.chooseTopic),
+            ),
+            body: ModelCardList<Topic>(
+              repo: widget.topicRepo,
+              cardFabric: (topic) => TopicCard.info(
+                model: topic,
+                onTap: (topic) { 
+                   Navigator.pop(context, topic);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    ).then((selectedTopic) {
+      if (selectedTopic != null) {
+        setState(() {
+          _topics.add(selectedTopic);
+        });
+      }
+    });
+  }
+}

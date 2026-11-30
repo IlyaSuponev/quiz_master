@@ -1,0 +1,30 @@
+import 'package:isar_community/isar.dart';
+import 'package:flutter/material.dart';
+import 'package:quiz_master/domain/models/settings.dart';
+
+part 'settings_dto.g.dart';
+
+@collection
+class SettingsDto {
+  SettingsDto();
+
+  // Application settings are a singleton record.
+  Id id = 1;
+  late String themeMode;
+  late String? userLanguageCode;
+
+  factory SettingsDto.fromDomain(Settings settings) {
+    return SettingsDto()
+      ..id = 1
+      ..themeMode = settings.themeMode.name
+      ..userLanguageCode = settings.languageCode;
+  }
+
+  @ignore
+  Settings get domain =>
+      Settings(
+        id: id,
+        themeMode: ThemeMode.values.byName(themeMode),
+        languageCode: userLanguageCode,
+      );
+}

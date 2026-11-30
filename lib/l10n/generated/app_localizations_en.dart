@@ -1,0 +1,367 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'QuizMaster';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get systemDefault => 'System default';
+
+  @override
+  String get followDeviceAppearance => 'Follow your device appearance';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get systemLanguage => 'System default';
+
+  @override
+  String get englishLanguage => 'English';
+
+  @override
+  String get russianLanguage => 'Russian';
+
+  @override
+  String couldNotSaveSettings(Object error) {
+    return 'Could not save settings: $error';
+  }
+
+  @override
+  String get quizList => 'Quiz list';
+
+  @override
+  String get topicList => 'Topic list';
+
+  @override
+  String get questionList => 'Question list';
+
+  @override
+  String get addQuiz => 'Add quiz';
+
+  @override
+  String get addTopic => 'Add topic';
+
+  @override
+  String get addQuestion => 'Add question';
+
+  @override
+  String gameStartError(Object error) {
+    return 'Could not start the game: $error';
+  }
+
+  @override
+  String get addNewQuestion => 'Create new question';
+
+  @override
+  String get addNewTopic => 'Create new topic';
+
+  @override
+  String get chooseQuestion => 'Choose question';
+
+  @override
+  String get chooseTopic => 'Choose topic';
+
+  @override
+  String get chooseFromPool => 'Choose from pool';
+
+  @override
+  String get titleOfTopic => 'Title of topic';
+
+  @override
+  String get descriptionOfTopic => 'Description of topic';
+
+  @override
+  String get easyQuestion => 'Easy question';
+
+  @override
+  String get hardQuestion => 'Hard question';
+
+  @override
+  String get questionIsNotChosen => 'Question is not chosen';
+
+  @override
+  String get chooseQuestionButton => 'Choose question';
+
+  @override
+  String get titleOfQuiz => 'Title of quiz';
+
+  @override
+  String get descriptionOfQuiz => 'Description of quiz';
+
+  @override
+  String get attachedTopics => 'Attached topics:';
+
+  @override
+  String get noTopicsAttached =>
+      'No topics attached yet. Choose from the pool or create a new one.';
+
+  @override
+  String get titleOfQuestion => 'Text of question';
+
+  @override
+  String get answerOfQuestion => 'Answer of question';
+
+  @override
+  String get attachImage => 'Add image';
+
+  @override
+  String get attachVideo => 'Add video';
+
+  @override
+  String get removeAttachment => 'Remove attachment';
+
+  @override
+  String get noAttachment => 'No media attached';
+
+  @override
+  String attachedFile(Object fileName) {
+    return 'Attached: $fileName';
+  }
+
+  @override
+  String imageTooLarge(int maxSizeMb) {
+    return 'Image must be no larger than $maxSizeMb MB';
+  }
+
+  @override
+  String mediaSelectionError(Object error) {
+    return 'Could not select media: $error';
+  }
+
+  @override
+  String get mediaUnavailable => 'Media file is unavailable';
+
+  @override
+  String mediaPlaybackError(Object error) {
+    return 'Could not play video: $error';
+  }
+
+  @override
+  String get enterQuestionText => 'Enter question text; it can\'t be empty';
+
+  @override
+  String get enterQuestionAnswer => 'Enter the answer; it can\'t be empty';
+
+  @override
+  String get questionTextRequired => 'Question text can\'t be empty';
+
+  @override
+  String get questionAnswerRequired => 'Question answer can\'t be empty';
+
+  @override
+  String get enterQuizTitle => 'Enter quiz title; it can\'t be empty';
+
+  @override
+  String get quizTitleRequired => 'Quiz title can\'t be empty';
+
+  @override
+  String get enterTopicTitle => 'Enter topic title; it can\'t be empty';
+
+  @override
+  String get topicTitleRequired => 'Topic title can\'t be empty';
+
+  @override
+  String get missingEasyQuestion =>
+      'Can\'t save a topic without an easy question';
+
+  @override
+  String get missingHardQuestion =>
+      'Can\'t save a topic without a hard question';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get savedSuccessfully => 'Saved successfully';
+
+  @override
+  String setupGameSession(Object quizTitle) {
+    return 'Set up game session: $quizTitle';
+  }
+
+  @override
+  String get easyQuestionPoints => 'Easy question points';
+
+  @override
+  String get hardQuestionPoints => 'Hard question points';
+
+  @override
+  String get enterPositiveNumber => 'Enter a number greater than zero';
+
+  @override
+  String get teams => 'Teams:';
+
+  @override
+  String get addTeam => 'Add team';
+
+  @override
+  String teamName(int number) {
+    return 'Team $number';
+  }
+
+  @override
+  String teamNameLabel(int number) {
+    return 'Name of team $number';
+  }
+
+  @override
+  String get teamNameRequired => 'Team name can\'t be empty';
+
+  @override
+  String get projectorOn => 'Projector ON';
+
+  @override
+  String get projectorOff => 'Projector OFF';
+
+  @override
+  String couldNotActivateProjector(Object error) {
+    return 'Can\'t activate projector: $error';
+  }
+
+  @override
+  String gameTitle(Object quizTitle) {
+    return 'Game \'$quizTitle\'';
+  }
+
+  @override
+  String get announceWinner => 'Announce winner';
+
+  @override
+  String couldNotAnnounceWinner(Object error) {
+    return 'Could not announce the winner: $error';
+  }
+
+  @override
+  String get closeQuestion => 'Close question';
+
+  @override
+  String get gameLoading => 'Game loading';
+
+  @override
+  String get gameLoadingError => 'Game loading error';
+
+  @override
+  String get noGameFound => 'No game found to start';
+
+  @override
+  String get noTopicsInQuiz => 'No topics in this quiz';
+
+  @override
+  String get questionLabel => 'Question:';
+
+  @override
+  String get answerLabel => 'Answer:';
+
+  @override
+  String activeQuestionTitle(Object topic, Object difficulty) {
+    return '$topic • $difficulty question';
+  }
+
+  @override
+  String activeQuestionWithPoints(Object difficulty, int points) {
+    return '$difficulty question ($points🏆)';
+  }
+
+  @override
+  String get scoresOfTeams => 'Scores of teams';
+
+  @override
+  String get easy => 'Easy';
+
+  @override
+  String get hard => 'Hard';
+
+  @override
+  String get loadingGame => 'Loading game...';
+
+  @override
+  String get winner => 'Winner';
+
+  @override
+  String get tie => 'It\'s a tie!';
+
+  @override
+  String get noWinnerAvailable => 'No winner available';
+
+  @override
+  String points(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cannotLoadElements => 'Can\'t load elements';
+
+  @override
+  String get emptyList => 'List of elements is empty';
+
+  @override
+  String databaseError(Object error) {
+    return 'Database error:\n$error';
+  }
+
+  @override
+  String answerForQuestion(Object answer) {
+    return 'Answer: $answer';
+  }
+
+  @override
+  String get quizItem => 'quiz';
+
+  @override
+  String get topicItem => 'topic';
+
+  @override
+  String get questionItem => 'question';
+
+  @override
+  String get deleting => 'Deleting';
+
+  @override
+  String deleteConfirmation(Object itemType, Object itemName) {
+    return 'Are you sure you want to delete $itemType:\n\'$itemName\'?';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get itemDeleted => 'Item deleted successfully';
+
+  @override
+  String deleteError(Object error) {
+    return 'Delete error: $error';
+  }
+}

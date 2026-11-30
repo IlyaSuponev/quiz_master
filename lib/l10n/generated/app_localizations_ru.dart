@@ -1,0 +1,369 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get appTitle => 'QuizMaster';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get appearance => 'Внешний вид';
+
+  @override
+  String get systemDefault => 'Как в системе';
+
+  @override
+  String get followDeviceAppearance => 'Использовать тему устройства';
+
+  @override
+  String get lightTheme => 'Светлая';
+
+  @override
+  String get darkTheme => 'Тёмная';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get systemLanguage => 'Как в системе';
+
+  @override
+  String get englishLanguage => 'Английский';
+
+  @override
+  String get russianLanguage => 'Русский';
+
+  @override
+  String couldNotSaveSettings(Object error) {
+    return 'Не удалось сохранить настройки: $error';
+  }
+
+  @override
+  String get quizList => 'Список викторин';
+
+  @override
+  String get topicList => 'Список тем';
+
+  @override
+  String get questionList => 'Список вопросов';
+
+  @override
+  String get addQuiz => 'Добавить викторину';
+
+  @override
+  String get addTopic => 'Добавить тему';
+
+  @override
+  String get addQuestion => 'Добавить вопрос';
+
+  @override
+  String gameStartError(Object error) {
+    return 'Не удалось начать игру: $error';
+  }
+
+  @override
+  String get addNewQuestion => 'Создать вопрос';
+
+  @override
+  String get addNewTopic => 'Создать тему';
+
+  @override
+  String get chooseQuestion => 'Выбрать вопрос';
+
+  @override
+  String get chooseTopic => 'Выбрать тему';
+
+  @override
+  String get chooseFromPool => 'Выбрать из списка';
+
+  @override
+  String get titleOfTopic => 'Название темы';
+
+  @override
+  String get descriptionOfTopic => 'Описание темы';
+
+  @override
+  String get easyQuestion => 'Простой вопрос';
+
+  @override
+  String get hardQuestion => 'Сложный вопрос';
+
+  @override
+  String get questionIsNotChosen => 'Вопрос не выбран';
+
+  @override
+  String get chooseQuestionButton => 'Выбрать вопрос';
+
+  @override
+  String get titleOfQuiz => 'Название викторины';
+
+  @override
+  String get descriptionOfQuiz => 'Описание викторины';
+
+  @override
+  String get attachedTopics => 'Добавленные темы:';
+
+  @override
+  String get noTopicsAttached =>
+      'Темы ещё не добавлены. Выберите тему из списка или создайте новую.';
+
+  @override
+  String get titleOfQuestion => 'Текст вопроса';
+
+  @override
+  String get answerOfQuestion => 'Ответ на вопрос';
+
+  @override
+  String get attachImage => 'Добавить изображение';
+
+  @override
+  String get attachVideo => 'Добавить видео';
+
+  @override
+  String get removeAttachment => 'Удалить вложение';
+
+  @override
+  String get noAttachment => 'Медиафайл не прикреплён';
+
+  @override
+  String attachedFile(Object fileName) {
+    return 'Прикреплено: $fileName';
+  }
+
+  @override
+  String imageTooLarge(int maxSizeMb) {
+    return 'Размер изображения не должен превышать $maxSizeMb МБ';
+  }
+
+  @override
+  String mediaSelectionError(Object error) {
+    return 'Не удалось выбрать медиафайл: $error';
+  }
+
+  @override
+  String get mediaUnavailable => 'Медиафайл недоступен';
+
+  @override
+  String mediaPlaybackError(Object error) {
+    return 'Не удалось воспроизвести видео: $error';
+  }
+
+  @override
+  String get enterQuestionText => 'Введите текст вопроса';
+
+  @override
+  String get enterQuestionAnswer => 'Введите ответ на вопрос';
+
+  @override
+  String get questionTextRequired => 'Текст вопроса не может быть пустым';
+
+  @override
+  String get questionAnswerRequired => 'Ответ на вопрос не может быть пустым';
+
+  @override
+  String get enterQuizTitle => 'Введите название викторины';
+
+  @override
+  String get quizTitleRequired => 'Название викторины не может быть пустым';
+
+  @override
+  String get enterTopicTitle => 'Введите название темы';
+
+  @override
+  String get topicTitleRequired => 'Название темы не может быть пустым';
+
+  @override
+  String get missingEasyQuestion =>
+      'Нельзя сохранить тему без простого вопроса';
+
+  @override
+  String get missingHardQuestion =>
+      'Нельзя сохранить тему без сложного вопроса';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get start => 'Начать';
+
+  @override
+  String get savedSuccessfully => 'Успешно сохранено';
+
+  @override
+  String setupGameSession(Object quizTitle) {
+    return 'Настройка игры: $quizTitle';
+  }
+
+  @override
+  String get easyQuestionPoints => 'Очки за простой вопрос';
+
+  @override
+  String get hardQuestionPoints => 'Очки за сложный вопрос';
+
+  @override
+  String get enterPositiveNumber => 'Введите число больше нуля';
+
+  @override
+  String get teams => 'Команды:';
+
+  @override
+  String get addTeam => 'Добавить команду';
+
+  @override
+  String teamName(int number) {
+    return 'Команда $number';
+  }
+
+  @override
+  String teamNameLabel(int number) {
+    return 'Название команды $number';
+  }
+
+  @override
+  String get teamNameRequired => 'Название команды не может быть пустым';
+
+  @override
+  String get projectorOn => 'Проектор включён';
+
+  @override
+  String get projectorOff => 'Проектор выключен';
+
+  @override
+  String couldNotActivateProjector(Object error) {
+    return 'Не удалось включить проектор: $error';
+  }
+
+  @override
+  String gameTitle(Object quizTitle) {
+    return 'Игра «$quizTitle»';
+  }
+
+  @override
+  String get announceWinner => 'Объявить победителя';
+
+  @override
+  String couldNotAnnounceWinner(Object error) {
+    return 'Не удалось объявить победителя: $error';
+  }
+
+  @override
+  String get closeQuestion => 'Закрыть вопрос';
+
+  @override
+  String get gameLoading => 'Загрузка игры';
+
+  @override
+  String get gameLoadingError => 'Ошибка загрузки игры';
+
+  @override
+  String get noGameFound => 'Не найдена запущенная игра';
+
+  @override
+  String get noTopicsInQuiz => 'В этой викторине нет тем';
+
+  @override
+  String get questionLabel => 'Вопрос:';
+
+  @override
+  String get answerLabel => 'Ответ:';
+
+  @override
+  String activeQuestionTitle(Object topic, Object difficulty) {
+    return '$topic • $difficulty вопрос';
+  }
+
+  @override
+  String activeQuestionWithPoints(Object difficulty, int points) {
+    return '$difficulty вопрос ($points🏆)';
+  }
+
+  @override
+  String get scoresOfTeams => 'Счёт команд';
+
+  @override
+  String get easy => 'Простой';
+
+  @override
+  String get hard => 'Сложный';
+
+  @override
+  String get loadingGame => 'Загрузка игры...';
+
+  @override
+  String get winner => 'Победитель';
+
+  @override
+  String get tie => 'Ничья!';
+
+  @override
+  String get noWinnerAvailable => 'Победитель не определён';
+
+  @override
+  String points(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count очка',
+      many: '$count очков',
+      few: '$count очка',
+      one: '$count очко',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cannotLoadElements => 'Не удалось загрузить данные';
+
+  @override
+  String get emptyList => 'Список пуст';
+
+  @override
+  String databaseError(Object error) {
+    return 'Ошибка базы данных:\n$error';
+  }
+
+  @override
+  String answerForQuestion(Object answer) {
+    return 'Ответ: $answer';
+  }
+
+  @override
+  String get quizItem => 'викторину';
+
+  @override
+  String get topicItem => 'тему';
+
+  @override
+  String get questionItem => 'вопрос';
+
+  @override
+  String get deleting => 'Удаление';
+
+  @override
+  String deleteConfirmation(Object itemType, Object itemName) {
+    return 'Вы уверены, что хотите удалить $itemType:\n«$itemName»?';
+  }
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get itemDeleted => 'Элемент успешно удалён';
+
+  @override
+  String deleteError(Object error) {
+    return 'Ошибка удаления: $error';
+  }
+}
