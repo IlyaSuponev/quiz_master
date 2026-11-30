@@ -4,13 +4,18 @@ import 'package:quiz_master/data/repositories/isar_game_session_repository.dart'
 import 'package:quiz_master/presentations/screens/presentation/presentation_screen.dart';
 
 class PresentationApp extends StatelessWidget {
-  const PresentationApp({super.key});
+  const PresentationApp({super.key, required this.themeMode});
+
+  final ThemeMode themeMode;
 
   @override
   Widget build(BuildContext context) {
     final repo = IsarGameSessionRepository(db: IsarDatabase.instance);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData.light(useMaterial3: true),
+      darkTheme: ThemeData.dark(useMaterial3: true),
+      themeMode: themeMode,
       home: PresentationScreen(repo: repo),
     );
   }

@@ -7,6 +7,7 @@ import 'package:quiz_master/data/dtos/game_session_dto.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
+import 'package:quiz_master/data/dtos/settings_dto.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/dtos/topic_dto.dart';
 
@@ -66,12 +67,13 @@ class IsarDatabase {
           QuestionDtoSchema,
           TopicDtoSchema,
           QuizDtoSchema,
-          GameSessionDtoSchema
+          GameSessionDtoSchema,
+          SettingsDtoSchema
         ],
         directory: dir.path,
         name: 'app.${kReleaseMode ? "" : "dev"}.db',
       );
-      
+
       return successOf(unit);
     } on Exception catch (e) {
       return failureOf(e);

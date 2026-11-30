@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quiz_master/domain/models/settings.dart';
+import 'package:quiz_master/domain/respositories/settings_repository.dart';
+import 'package:quiz_master/presentations/controllers/settings_controller.dart';
+import 'package:result_dart/result_dart.dart';
+
+void main() {
+  group('SettingsController', () {
+    test('persists the selected theme and notifies listeners', () async {
+      final repository = _InMemorySettingsRepository();
+      final controller = SettingsController(
+        repository: repository,
+        initialSettings: const Settings.system(),
+      );
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+
+      final result = await controller.setThemeMode(ThemeMode.dark);
+
+      expect(result.isSuccess(), isTrue);
+      expect(repository.savedSettings?.themeMode, ThemeMode.dark);
+      expect(controller.settings.themeMode, ThemeMode.dark);
+      expect(notifications, 1);
+
+      controller.dispose();
+    });
+  });
+}
+
+class _InMemorySettingsRepository implements SettingsRepository {
+  Settings? savedSettings;
+
+  @override
+  Future<Result<Settings>> read() async =>
+      Success(savedSettings ?? const Settings.system());
+
+  @override
+  Future<Result<Settings>> save(Settings settings) async {
+    savedSettings = settings;
+    return Success(settings);
+  }
+}

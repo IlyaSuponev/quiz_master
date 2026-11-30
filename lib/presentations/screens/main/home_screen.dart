@@ -12,9 +12,13 @@ import 'package:quiz_master/presentations/screens/main/game_control_screen.dart'
 import 'package:quiz_master/presentations/screens/main/lists/question_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/quiz_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/topic_list_screen.dart';
+import 'package:quiz_master/presentations/controllers/settings_controller.dart';
+import 'package:quiz_master/presentations/screens/main/settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.settingsController});
+
+  final SettingsController settingsController;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,19 @@ class HomeScreen extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      SettingsScreen(controller: settingsController),
+                ),
+              );
+            },
+            tooltip: "Settings",
+            icon: const Icon(Icons.settings),
+          ),
+          IconButton(
+            onPressed: () {
               debugPrint("Go to question list screen");
               Navigator.push(
                 context, 
@@ -77,7 +94,7 @@ class HomeScreen extends StatelessWidget {
                   await sessionRepo.clear();
                   // 1. Сначала пишем стартовое состояние в Isar через репозиторий
                   final result = await sessionRepo.create(preparedSession);
-                  
+
                   result.fold(
                     (savedSession) {
                       // 2. Если в базу записалось успешно — улетаем на управляющий пульт
