@@ -25,7 +25,8 @@ install -d \
   "$package_root/DEBIAN" \
   "$package_root/opt/quiz-master" \
   "$package_root/usr/share/applications" \
-  "$package_root/usr/share/icons/hicolor/512x512/apps"
+  "$package_root/usr/share/icons/hicolor/512x512/apps" \
+  "$package_root/usr/share/pixmaps"
 cp -a "$bundle_dir/." "$package_root/opt/quiz-master/"
 find "$package_root/opt/quiz-master" -type d -exec chmod 0755 {} +
 find "$package_root/opt/quiz-master" -type f -exec chmod 0644 {} +
@@ -35,6 +36,8 @@ install -m 0644 packaging/linux/quiz-master.desktop \
   "$package_root/usr/share/applications/quiz-master.desktop"
 install -m 0644 "$icon_source" \
   "$package_root/usr/share/icons/hicolor/512x512/apps/quiz-master.png"
+install -m 0644 "$icon_source" \
+  "$package_root/usr/share/pixmaps/quiz-master.png"
 
 mkdir -p build
 rm -f "$package_file"
