@@ -122,6 +122,15 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Cache FVP Linux SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache/hosted/pub.dev/fvp-*/linux/mdk-sdk
+          key: fvp-linux-sdk-${{ hashFiles('pubspec.yaml') }}
+
+      - name: Prepare FVP Linux SDK
+        run: bash scripts/prepare_fvp_linux_sdk.sh
+
       - name: Generate Isar code
         run: dart run build_runner build
 
