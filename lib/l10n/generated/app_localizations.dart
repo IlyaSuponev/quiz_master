@@ -314,6 +314,60 @@ abstract class AppLocalizations {
   /// **'Answer of question'**
   String get answerOfQuestion;
 
+  /// No description provided for @attachImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get attachImage;
+
+  /// No description provided for @attachVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add video'**
+  String get attachVideo;
+
+  /// No description provided for @removeAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove attachment'**
+  String get removeAttachment;
+
+  /// No description provided for @noAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'No media attached'**
+  String get noAttachment;
+
+  /// No description provided for @attachedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached: {fileName}'**
+  String attachedFile(Object fileName);
+
+  /// No description provided for @imageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Image must be no larger than {maxSizeMb} MB'**
+  String imageTooLarge(int maxSizeMb);
+
+  /// No description provided for @mediaSelectionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not select media: {error}'**
+  String mediaSelectionError(Object error);
+
+  /// No description provided for @mediaUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Media file is unavailable'**
+  String get mediaUnavailable;
+
+  /// No description provided for @mediaPlaybackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play video: {error}'**
+  String mediaPlaybackError(Object error);
+
   /// No description provided for @enterQuestionText.
   ///
   /// In en, this message translates to:

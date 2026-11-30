@@ -123,6 +123,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerOfQuestion => 'Answer of question';
 
   @override
+  String get attachImage => 'Add image';
+
+  @override
+  String get attachVideo => 'Add video';
+
+  @override
+  String get removeAttachment => 'Remove attachment';
+
+  @override
+  String get noAttachment => 'No media attached';
+
+  @override
+  String attachedFile(Object fileName) {
+    return 'Attached: $fileName';
+  }
+
+  @override
+  String imageTooLarge(int maxSizeMb) {
+    return 'Image must be no larger than $maxSizeMb MB';
+  }
+
+  @override
+  String mediaSelectionError(Object error) {
+    return 'Could not select media: $error';
+  }
+
+  @override
+  String get mediaUnavailable => 'Media file is unavailable';
+
+  @override
+  String mediaPlaybackError(Object error) {
+    return 'Could not play video: $error';
+  }
+
+  @override
   String get enterQuestionText => 'Enter question text; it can\'t be empty';
 
   @override

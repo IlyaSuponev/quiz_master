@@ -123,6 +123,41 @@ class AppLocalizationsRu extends AppLocalizations {
   String get answerOfQuestion => 'Ответ на вопрос';
 
   @override
+  String get attachImage => 'Добавить изображение';
+
+  @override
+  String get attachVideo => 'Добавить видео';
+
+  @override
+  String get removeAttachment => 'Удалить вложение';
+
+  @override
+  String get noAttachment => 'Медиафайл не прикреплён';
+
+  @override
+  String attachedFile(Object fileName) {
+    return 'Прикреплено: $fileName';
+  }
+
+  @override
+  String imageTooLarge(int maxSizeMb) {
+    return 'Размер изображения не должен превышать $maxSizeMb МБ';
+  }
+
+  @override
+  String mediaSelectionError(Object error) {
+    return 'Не удалось выбрать медиафайл: $error';
+  }
+
+  @override
+  String get mediaUnavailable => 'Медиафайл недоступен';
+
+  @override
+  String mediaPlaybackError(Object error) {
+    return 'Не удалось воспроизвести видео: $error';
+  }
+
+  @override
   String get enterQuestionText => 'Введите текст вопроса';
 
   @override
@@ -280,10 +315,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# очка',
-      many: '# очков',
-      few: '# очка',
-      one: '# очко',
+      other: '$count очка',
+      many: '$count очков',
+      few: '$count очка',
+      one: '$count очко',
     );
     return '$_temp0';
   }

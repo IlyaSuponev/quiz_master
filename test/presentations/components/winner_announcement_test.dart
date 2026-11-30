@@ -24,6 +24,33 @@ void main() {
     expect(find.text('12 points'), findsOneWidget);
   });
 
+  testWidgets('displays numeric Russian points for all plural forms', (
+    tester,
+  ) async {
+    for (final score in [1, 2, 5]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ru'),
+          home: Scaffold(
+            body: WinnerAnnouncement(
+              winners: [Team(name: 'Команда', score: score)],
+            ),
+          ),
+        ),
+      );
+
+      final expected = switch (score) {
+        1 => '1 очко',
+        2 => '2 очка',
+        _ => '5 очков',
+      };
+      expect(find.text(expected), findsOneWidget);
+      expect(find.textContaining('#'), findsNothing);
+    }
+  });
+
   testWidgets('displays every team tied for first place', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

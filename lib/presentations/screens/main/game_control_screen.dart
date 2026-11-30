@@ -7,6 +7,7 @@ import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
+import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
@@ -417,6 +418,13 @@ class _GameControlScreenState extends State<GameControlScreen> {
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
                 textAlign: TextAlign.center,
               ),
+              if (liveQuestion.media != null) ...[
+                const SizedBox(height: 8),
+                QuestionMediaView(
+                  media: liveQuestion.media!,
+                  maxHeight: 100,
+                ),
+              ],
               const SizedBox(height: 16),
               
               Container(

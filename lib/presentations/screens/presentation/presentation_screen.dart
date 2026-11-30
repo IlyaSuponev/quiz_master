@@ -5,6 +5,7 @@ import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
 class PresentationScreen extends StatefulWidget {
@@ -323,6 +324,17 @@ class _PresentationScreenState extends State<PresentationScreen> {
             style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w600, height: 1.4),
             textAlign: TextAlign.center,
           ),
+          if (question.media != null) ...[
+            const SizedBox(height: 20),
+            Flexible(
+              flex: 3,
+              child: QuestionMediaView(
+                media: question.media!,
+                autoplay: true,
+                maxHeight: 400,
+              ),
+            ),
+          ],
           const Spacer(),
         ],
       ),

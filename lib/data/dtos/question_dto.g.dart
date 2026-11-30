@@ -19,6 +19,13 @@ const QuestionDtoSchema = CollectionSchema(
   properties: {
     r'answer': PropertySchema(id: 0, name: r'answer', type: IsarType.string),
     r'text': PropertySchema(id: 1, name: r'text', type: IsarType.string),
+    r'visualAttachment': PropertySchema(
+      id: 2,
+      name: r'visualAttachment',
+      type: IsarType.object,
+
+      target: r'QuestionMediaDto',
+    ),
   },
 
   estimateSize: _questionDtoEstimateSize,
@@ -28,7 +35,7 @@ const QuestionDtoSchema = CollectionSchema(
   idName: r'id',
   indexes: {},
   links: {},
-  embeddedSchemas: {},
+  embeddedSchemas: {r'QuestionMediaDto': QuestionMediaDtoSchema},
 
   getId: _questionDtoGetId,
   getLinks: _questionDtoGetLinks,
@@ -44,6 +51,18 @@ int _questionDtoEstimateSize(
   var bytesCount = offsets.last;
   bytesCount += 3 + object.answer.length * 3;
   bytesCount += 3 + object.text.length * 3;
+  {
+    final value = object.visualAttachment;
+    if (value != null) {
+      bytesCount +=
+          3 +
+          QuestionMediaDtoSchema.estimateSize(
+            value,
+            allOffsets[QuestionMediaDto]!,
+            allOffsets,
+          );
+    }
+  }
   return bytesCount;
 }
 
@@ -55,6 +74,12 @@ void _questionDtoSerialize(
 ) {
   writer.writeString(offsets[0], object.answer);
   writer.writeString(offsets[1], object.text);
+  writer.writeObject<QuestionMediaDto>(
+    offsets[2],
+    allOffsets,
+    QuestionMediaDtoSchema.serialize,
+    object.visualAttachment,
+  );
 }
 
 QuestionDto _questionDtoDeserialize(
@@ -67,6 +92,11 @@ QuestionDto _questionDtoDeserialize(
   object.answer = reader.readString(offsets[0]);
   object.id = id;
   object.text = reader.readString(offsets[1]);
+  object.visualAttachment = reader.readObjectOrNull<QuestionMediaDto>(
+    offsets[2],
+    QuestionMediaDtoSchema.deserialize,
+    allOffsets,
+  );
   return object;
 }
 
@@ -81,6 +111,13 @@ P _questionDtoDeserializeProp<P>(
       return (reader.readString(offset)) as P;
     case 1:
       return (reader.readString(offset)) as P;
+    case 2:
+      return (reader.readObjectOrNull<QuestionMediaDto>(
+            offset,
+            QuestionMediaDtoSchema.deserialize,
+            allOffsets,
+          ))
+          as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -538,10 +575,35 @@ extension QuestionDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<QuestionDto, QuestionDto, QAfterFilterCondition>
+  visualAttachmentIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'visualAttachment'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionDto, QuestionDto, QAfterFilterCondition>
+  visualAttachmentIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'visualAttachment'),
+      );
+    });
+  }
 }
 
 extension QuestionDtoQueryObject
-    on QueryBuilder<QuestionDto, QuestionDto, QFilterCondition> {}
+    on QueryBuilder<QuestionDto, QuestionDto, QFilterCondition> {
+  QueryBuilder<QuestionDto, QuestionDto, QAfterFilterCondition>
+  visualAttachment(FilterQuery<QuestionMediaDto> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'visualAttachment');
+    });
+  }
+}
 
 extension QuestionDtoQueryLinks
     on QueryBuilder<QuestionDto, QuestionDto, QFilterCondition> {}
@@ -650,4 +712,721 @@ extension QuestionDtoQueryProperty
       return query.addPropertyName(r'text');
     });
   }
+
+  QueryBuilder<QuestionDto, QuestionMediaDto?, QQueryOperations>
+  visualAttachmentProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'visualAttachment');
+    });
+  }
 }
+
+// **************************************************************************
+// IsarEmbeddedGenerator
+// **************************************************************************
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const QuestionMediaDtoSchema = Schema(
+  name: r'QuestionMediaDto',
+  id: -5814067616662706575,
+  properties: {
+    r'fileName': PropertySchema(
+      id: 0,
+      name: r'fileName',
+      type: IsarType.string,
+    ),
+    r'imageBase64': PropertySchema(
+      id: 1,
+      name: r'imageBase64',
+      type: IsarType.string,
+    ),
+    r'type': PropertySchema(id: 2, name: r'type', type: IsarType.string),
+    r'videoFileId': PropertySchema(
+      id: 3,
+      name: r'videoFileId',
+      type: IsarType.string,
+    ),
+  },
+
+  estimateSize: _questionMediaDtoEstimateSize,
+  serialize: _questionMediaDtoSerialize,
+  deserialize: _questionMediaDtoDeserialize,
+  deserializeProp: _questionMediaDtoDeserializeProp,
+);
+
+int _questionMediaDtoEstimateSize(
+  QuestionMediaDto object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.fileName.length * 3;
+  {
+    final value = object.imageBase64;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  bytesCount += 3 + object.type.length * 3;
+  {
+    final value = object.videoFileId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _questionMediaDtoSerialize(
+  QuestionMediaDto object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.fileName);
+  writer.writeString(offsets[1], object.imageBase64);
+  writer.writeString(offsets[2], object.type);
+  writer.writeString(offsets[3], object.videoFileId);
+}
+
+QuestionMediaDto _questionMediaDtoDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = QuestionMediaDto();
+  object.fileName = reader.readString(offsets[0]);
+  object.imageBase64 = reader.readStringOrNull(offsets[1]);
+  object.type = reader.readString(offsets[2]);
+  object.videoFileId = reader.readStringOrNull(offsets[3]);
+  return object;
+}
+
+P _questionMediaDtoDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readString(offset)) as P;
+    case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readString(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension QuestionMediaDtoQueryFilter
+    on QueryBuilder<QuestionMediaDto, QuestionMediaDto, QFilterCondition> {
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fileName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'fileName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fileName', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  fileNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'fileName', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'imageBase64'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'imageBase64'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64EqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'imageBase64',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64GreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'imageBase64',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64LessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'imageBase64',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64Between(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'imageBase64',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64StartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'imageBase64',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64EndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'imageBase64',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64Contains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'imageBase64',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64Matches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'imageBase64',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64IsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'imageBase64', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  imageBase64IsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'imageBase64', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'type',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'type',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'type', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  typeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'type', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'videoFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'videoFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'videoFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'videoFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'videoFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'videoFileId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'videoFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'videoFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'videoFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'videoFileId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'videoFileId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  videoFileIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'videoFileId', value: ''),
+      );
+    });
+  }
+}
+
+extension QuestionMediaDtoQueryObject
+    on QueryBuilder<QuestionMediaDto, QuestionMediaDto, QFilterCondition> {}

@@ -2,98 +2,169 @@ import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
 import 'package:quiz_master/data/dtos/topic_dto.dart';
+import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
+import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 
 class IsarQuestionRepository extends ModelRepository<Question> {
-  IsarQuestionRepository({required this.db});
+  IsarQuestionRepository({required this.db, VideoFileStorage? videoStorage})
+    : _videoStorage = videoStorage ?? VideoFileStorage.instance;
 
   final IsarDatabase db;
+  final VideoFileStorage _videoStorage;
 
   @override
-  Future<Result<Question>> create(Question model) async => db.execute<Question>(
-    (isar) async {
-      return await isar.writeTxn(() async {
-        final newId = await isar.questionDtos.put(QuestionDto.fromDomain(model));
-        return model.copy(id: newId);
+  Future<Result<Question>> create(Question model) async {
+    _PreparedQuestion? prepared;
+    try {
+      prepared = await _prepareQuestion(model);
+      final questionToSave = prepared.question;
+      final result = await db.execute<Question>((isar) async {
+        return isar.writeTxn(() async {
+          final newId = await isar.questionDtos.put(
+            QuestionDto.fromDomain(questionToSave),
+          );
+          return questionToSave.copy(id: newId);
+        });
       });
+      if (!result.isSuccess()) {
+        await _tryDeleteVideo(prepared.importedVideoId);
+      }
+      return result;
+    } catch (error) {
+      await _tryDeleteVideo(prepared?.importedVideoId);
+      return failureOf(
+        error is Exception ? error : Exception(error.toString()),
+      );
     }
-  );
+  }
 
   @override
-  Future<Result<Question>> read(int id) async => db.execute<Question>(
-    (isar) async {
-      return await isar.txn(() async {
-        final dto = await isar.questionDtos.get(id);
-        if (dto == null) {
-          throw Exception("Question by id $id is not founded");
-        }
-        return dto.domain;
+  Future<Result<Question>> read(int id) async =>
+      db.execute<Question>((isar) async {
+        return isar.txn(() async {
+          final dto = await isar.questionDtos.get(id);
+          if (dto == null) {
+            throw Exception("Question by id $id is not founded");
+          }
+          return dto.domain;
+        });
       });
-    }
-  );
 
   @override
-  Future<Result<List<Question>>> readAll()async => db.execute<List<Question>>(
-    (isar) async {
-      return await isar.txn(() async {
-        final dtos = await isar.questionDtos.where().findAll();
-        return dtos.map((dto) => dto.domain).toList();
+  Future<Result<List<Question>>> readAll() async =>
+      db.execute<List<Question>>((isar) async {
+        return isar.txn(() async {
+          final dtos = await isar.questionDtos.where().findAll();
+          return dtos.map((dto) => dto.domain).toList();
+        });
       });
-    }
-  );
 
   @override
-  Future<Result<Question>> update(Question model) => db.execute<Question>(
-    (isar) async {
-      return await isar.writeTxn(() async {
-        if (model.id == 0) {
-          throw Exception("Can't unpdate not saved question");
-        }
-        final newId = await isar.questionDtos.put(QuestionDto.fromDomain(model));
-        return model.copy(id: newId);
-      });
+  Future<Result<Question>> update(Question model) async {
+    if (model.id == 0) {
+      return failureOf(Exception("Can't update not saved question"));
     }
-  );
+
+    _PreparedQuestion? prepared;
+    String? previousVideoId;
+    try {
+      prepared = await _prepareQuestion(model);
+      final questionToSave = prepared.question;
+      final result = await db.execute<Question>((isar) async {
+        return isar.writeTxn(() async {
+          final existing = await isar.questionDtos.get(model.id);
+          if (existing == null) {
+            throw Exception('Question by id ${model.id} is not found');
+          }
+          previousVideoId = existing.visualAttachment?.videoFileId;
+          final newId = await isar.questionDtos.put(
+            QuestionDto.fromDomain(questionToSave),
+          );
+          return questionToSave.copy(id: newId);
+        });
+      });
+
+      if (!result.isSuccess()) {
+        await _tryDeleteVideo(prepared.importedVideoId);
+        return result;
+      }
+
+      if (previousVideoId != prepared.question.media?.videoFileId) {
+        await _tryDeleteVideo(previousVideoId);
+      }
+      return result;
+    } catch (error) {
+      await _tryDeleteVideo(prepared?.importedVideoId);
+      return failureOf(
+        error is Exception ? error : Exception(error.toString()),
+      );
+    }
+  }
 
   @override
   Future<Result<bool>> delete(Question model) => deleteById(model.id);
 
   @override
-  Future<Result<bool>> deleteById(int id) => db.execute<bool>(
-    (isar) async {
+  Future<Result<bool>> deleteById(int id) async {
+    String? deletedVideoId;
+    final result = await db.execute<bool>((isar) async {
       final usingTopics = await isar.topicDtos
           .filter()
-          .easyQuestion((q) => q.idEqualTo(id))
+          .easyQuestion((question) => question.idEqualTo(id))
           .or()
-          .hardQuestion((q) => q.idEqualTo(id))
+          .hardQuestion((question) => question.idEqualTo(id))
           .findAll();
       if (usingTopics.isNotEmpty) {
-        final names = usingTopics.map((t) => "'${t.title}'").join(', ');
+        final names = usingTopics.map((topic) => "'${topic.title}'").join(', ');
         throw Exception("Cannot delete question: used in topics: $names");
       }
-      return await isar.writeTxn(() async {
-        final bool result = await isar.questionDtos.delete(id);
-        return result;
+
+      return isar.writeTxn(() async {
+        final question = await isar.questionDtos.get(id);
+        deletedVideoId = question?.visualAttachment?.videoFileId;
+        return isar.questionDtos.delete(id);
       });
+    });
+
+    if (result.isSuccess() && result.getOrThrow()) {
+      await _tryDeleteVideo(deletedVideoId);
     }
-  );
+    return result;
+  }
 
   @override
-  Future<Result<Unit>> clear() async => db.execute<Unit>(
-    (isar) async {
+  Future<Result<Unit>> clear() async {
+    final videoIds = <String>[];
+    final result = await db.execute<Unit>((isar) async {
       final topicsCount = await isar.topicDtos.where().count();
-
       if (topicsCount > 0) {
-        throw Exception("Cannot clear questions: there are $topicsCount existing topics that depend on them. Clear topics first.");
+        throw Exception(
+          "Cannot clear questions: there are $topicsCount existing topics that depend on them. Clear topics first.",
+        );
       }
-      return await isar.writeTxn(() async {
+
+      return isar.writeTxn(() async {
+        final questions = await isar.questionDtos.where().findAll();
+        videoIds.addAll(
+          questions
+              .map((question) => question.visualAttachment?.videoFileId)
+              .whereType<String>(),
+        );
         await isar.questionDtos.clear();
         return unit;
       });
+    });
+
+    if (result.isSuccess()) {
+      for (final videoId in videoIds) {
+        await _tryDeleteVideo(videoId);
+      }
     }
-  );
+    return result;
+  }
 
   @override
   Stream<Result<List<Question>>> watch() {
@@ -104,4 +175,40 @@ class IsarQuestionRepository extends ModelRepository<Question> {
           .map((dtos) => dtos.map((dto) => dto.domain).toList());
     });
   }
+
+  Future<_PreparedQuestion> _prepareQuestion(Question question) async {
+    final media = question.media;
+    if (media?.type != QuestionMediaType.video || media!.sourcePath == null) {
+      return _PreparedQuestion(question, null);
+    }
+
+    final videoId = await _videoStorage.importVideo(
+      sourcePath: media.sourcePath!,
+      fileName: media.fileName,
+    );
+    final importedMedia = QuestionMedia.video(
+      fileName: media.fileName,
+      videoFileId: videoId,
+    );
+    return _PreparedQuestion(
+      question.copy(mediaGenerator: () => importedMedia),
+      videoId,
+    );
+  }
+
+  Future<void> _tryDeleteVideo(String? videoId) async {
+    if (videoId == null) return;
+    try {
+      await _videoStorage.deleteVideo(videoId);
+    } catch (_) {
+      // A leftover managed media file is safer than failing an already saved DB update.
+    }
+  }
+}
+
+class _PreparedQuestion {
+  const _PreparedQuestion(this.question, this.importedVideoId);
+
+  final Question question;
+  final String? importedVideoId;
 }

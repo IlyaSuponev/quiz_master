@@ -11,33 +11,40 @@ class QuestionCard extends ModelCard<Question> {
     super.onDelete,
   });
   @override
-  Widget build(BuildContext context) => Card(
-    elevation: 2,
-    margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-    child: ListTile(
-      onTap: () {
-        final onTap = this.onTap;
-        if (onTap != null) {
-          debugPrint("Tap on quiz card of $model");
-          onTap(model);
-        }
-      },
-      leading: const CircleAvatar(child: Icon(Icons.question_mark)),
-      title: Text(
-        model.text, 
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
+  Widget build(BuildContext context) {
+    final mediaIcon = switch (model.media?.type) {
+      QuestionMediaType.image => Icons.image_outlined,
+      QuestionMediaType.video => Icons.video_file_outlined,
+      null => Icons.question_mark,
+    };
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+      child: ListTile(
+        onTap: () {
+          final onTap = this.onTap;
+          if (onTap != null) {
+            debugPrint("Tap on quiz card of $model");
+            onTap(model);
+          }
+        },
+        leading: CircleAvatar(child: Icon(mediaIcon)),
+        title: Text(
+          model.text,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        subtitle: Text(
+          AppLocalizations.of(context)!.answerForQuestion(model.answer),
+          maxLines: 2,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: _trailingActions(context),
+        ),
       ),
-      subtitle: Text(
-        AppLocalizations.of(context)!.answerForQuestion(model.answer),
-        maxLines: 2, 
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: _trailingActions(context)
-      ),
-    ),
-  );
+    );
+  }
 
   List<Widget> _trailingActions(BuildContext context) {
     final action = onDelete;
@@ -46,8 +53,8 @@ class QuestionCard extends ModelCard<Question> {
     }
     return [
       IconButton(
-        onPressed: () => action(model), 
-        icon: const Icon(Icons.delete, color: Colors.red)
+        onPressed: () => action(model),
+        icon: const Icon(Icons.delete, color: Colors.red),
       ),
     ];
   }
