@@ -4,6 +4,7 @@ import 'package:quiz_master/data/repositories/isar_game_session_repository.dart'
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
 class PresentationScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
@@ -95,6 +96,12 @@ class _PresentationScreenState extends State<PresentationScreen> {
         ),
       );
     }
+    if (session.status == GameStatus.finish) {
+      return Scaffold(
+        body: WinnerAnnouncement(winners: session.winners),
+      );
+    }
+
     final activeTopic = session.activeTopic;
     return Scaffold(
       body: activeTopic == null 

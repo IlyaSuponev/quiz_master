@@ -7,6 +7,7 @@ import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
+import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
 class GameControlScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
@@ -19,6 +20,7 @@ class GameControlScreen extends StatefulWidget {
 
 class _GameControlScreenState extends State<GameControlScreen> {
   void _changeTeamScore(GameSession session, Team team, int idx, int modifier) async {
+    if (session.status == GameStatus.finish) return;
     final newTeam = team.copy(score: team.score + modifier);
     final updatedTeams = List<Team>.from(session.teams);
     updatedTeams[idx] = newTeam;
@@ -29,6 +31,35 @@ class _GameControlScreenState extends State<GameControlScreen> {
     }
     await widget.repo.update(
       session.copy(teams: updatedTeams)
+    );
+  }
+
+  Future<void> _closeActiveQuestion(GameSession session) async {
+    final activeTopic = session.activeTopic;
+    if (activeTopic == null) return;
+
+    final metadata = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+    final completedSession = session
+        .switchTopicMetadata(topic: activeTopic, meta: metadata.approveActive())
+        .copy(activeTopicGenerator: () => null);
+    await widget.repo.update(completedSession);
+  }
+
+  Future<void> _announceWinner(GameSession session) async {
+    if (!session.canAnnounceWinner) return;
+
+    final result = await widget.repo.update(
+      session.copy(status: GameStatus.finish),
+    );
+    if (!mounted) return;
+    result.fold(
+      (_) {},
+      (error) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not announce the winner: $error'),
+          backgroundColor: Colors.red,
+        ),
+      ),
     );
   }
 
@@ -145,7 +176,27 @@ class _GameControlScreenState extends State<GameControlScreen> {
       ),
       body: Column(
         children: [
-          _gameControler(context, session),
+          Expanded(
+            child: session.status == GameStatus.finish
+                ? WinnerAnnouncement(winners: session.winners, compact: true)
+                : Column(
+                    children: [
+                      _gameControler(context, session),
+                      if (session.canAnnounceWinner)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () => _announceWinner(session),
+                              icon: const Icon(Icons.emoji_events),
+                              label: const Text('Announce winner'),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
           const Divider(),
           _scoreControler(context, session),
         ],
@@ -221,7 +272,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                   icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
-                  onPressed: () => _changeTeamScore(session, team, idx, -5),
+                  onPressed: session.status == GameStatus.finish
+                      ? null
+                      : () => _changeTeamScore(session, team, idx, -5),
                 ),
               ],
             )
@@ -377,11 +430,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () async {
                     debugPrint("Close question");
-                    await widget.repo.update(
-                      session.copy(
-                        activeTopicGenerator: () => null
-                      )
-                    );
+                    await _closeActiveQuestion(session);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blueGrey.shade700,

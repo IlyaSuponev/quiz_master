@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/presentations/components/winner_announcement.dart';
+
+void main() {
+  testWidgets('displays the winning team and score', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WinnerAnnouncement(
+            winners: [Team(name: 'Team Blue', score: 12)],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Winner'), findsOneWidget);
+    expect(find.text('Team Blue'), findsOneWidget);
+    expect(find.text('12 points'), findsOneWidget);
+  });
+
+  testWidgets('displays every team tied for first place', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WinnerAnnouncement(
+            winners: [
+              Team(name: 'Team Blue', score: 12),
+              Team(name: 'Team Red', score: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text("It's a tie!"), findsOneWidget);
+    expect(find.text('Team Blue'), findsOneWidget);
+    expect(find.text('Team Red'), findsOneWidget);
+    expect(find.text('12 points'), findsOneWidget);
+  });
+}

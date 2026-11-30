@@ -23,11 +23,17 @@ class TopicMetadata {
   final QuestionMetadata easyQuestionMetadata;
   final QuestionMetadata hardQuestionMetadata;
   
-  bool get isFullApproved => easyQuestionMetadata == QuestionMetadata.active && hardQuestionMetadata == QuestionMetadata.active;
+  bool get isFullApproved =>
+      easyQuestionMetadata == QuestionMetadata.approved &&
+      hardQuestionMetadata == QuestionMetadata.approved;
 
   ActiveQuestionType get activeQuestionType {
-    if (easyQuestionMetadata == QuestionMetadata.active) return ActiveQuestionType.easy;
-    if (hardQuestionMetadata == QuestionMetadata.active) return ActiveQuestionType.hard;
+    if (easyQuestionMetadata == QuestionMetadata.active) {
+      return ActiveQuestionType.easy;
+    }
+    if (hardQuestionMetadata == QuestionMetadata.active) {
+      return ActiveQuestionType.hard;
+    }
     return ActiveQuestionType.none;
   }
 
@@ -50,7 +56,9 @@ class TopicMetadata {
   );
 
   TopicMetadata activate(ActiveQuestionType type) {
-    if (type == ActiveQuestionType.none) return this;
+    if (type == ActiveQuestionType.none) {
+      return this;
+    }
     if (type == ActiveQuestionType.easy) {
       final hardState = hardQuestionMetadata == QuestionMetadata.active ? QuestionMetadata.approved : hardQuestionMetadata;
       return copy(
@@ -67,14 +75,22 @@ class TopicMetadata {
   }
 
   TopicMetadata approve(ActiveQuestionType type) {
-    if (type == ActiveQuestionType.none) return this;
-    if (type == ActiveQuestionType.easy) return copy(easyQuestionMetadata: QuestionMetadata.approved);
+    if (type == ActiveQuestionType.none) {
+      return this;
+    }
+    if (type == ActiveQuestionType.easy) {
+      return copy(easyQuestionMetadata: QuestionMetadata.approved);
+    }
     return copy(hardQuestionMetadata: QuestionMetadata.approved);
   }
 
   TopicMetadata approveActive() {
-    if (easyQuestionMetadata == QuestionMetadata.active) return approve(ActiveQuestionType.easy);
-    if (hardQuestionMetadata == QuestionMetadata.active) return approve(ActiveQuestionType.hard);
+    if (easyQuestionMetadata == QuestionMetadata.active) {
+      return approve(ActiveQuestionType.easy);
+    }
+    if (hardQuestionMetadata == QuestionMetadata.active) {
+      return approve(ActiveQuestionType.hard);
+    }
     return this;
   }
 }
@@ -159,5 +175,20 @@ class GameSession extends Model {
       if (meta != null) return meta.activeQuestionType;
     }
     return ActiveQuestionType.none;
+  }
+
+  bool get haveCompletedAllQuestions =>
+      quiz.topics.isNotEmpty &&
+      quiz.topics.every((topic) => topicsMetadata[topic]?.isFullApproved ?? false);
+
+  bool get canAnnounceWinner =>
+      status == GameStatus.inGame && haveCompletedAllQuestions && teams.isNotEmpty;
+
+  List<Team> get winners {
+    if (teams.isEmpty) return const [];
+    final highestScore = teams
+        .map((team) => team.score)
+        .reduce((highest, score) => score > highest ? score : highest);
+    return teams.where((team) => team.score == highestScore).toList();
   }
 }
