@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=QuizMaster
+GenericName=Quiz game
+Comment=Create and present team quizzes
+Exec=/opt/quiz-master/quiz_master
+TryExec=/opt/quiz-master/quiz_master
+Icon=quiz-master
+Terminal=false
+Type=Application
+Categories=Education;Game;
+StartupNotify=true

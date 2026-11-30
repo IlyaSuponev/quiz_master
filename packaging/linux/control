@@ -1,0 +1,9 @@
+Package: quiz-master
+Version: @VERSION@
+Section: games
+Priority: optional
+Architecture: amd64
+Maintainer: Ilia Suponev <suponeff.i@gmail.com>
+Depends: libc6, libgcc-s1, libstdc++6, libgtk-3-0, libsecret-1-0, liblzma5, libpulse0, libasound2
+Description: QuizMaster desktop quiz game
+ QuizMaster is an application for creating and presenting team quizzes.
