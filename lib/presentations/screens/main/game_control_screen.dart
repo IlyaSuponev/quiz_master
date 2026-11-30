@@ -143,42 +143,69 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   Process? _projectorProcess;
+  Socket? _projectorControlConnection;
   bool get isProjectorLive => _projectorProcess != null;
 
-  void _toggleProjector() async {
+  Future<void> _toggleProjector() async {
     final projectorProcess = _projectorProcess;
     if (projectorProcess != null) {
-      projectorProcess.kill(ProcessSignal.sigkill);
+      final connection = _projectorControlConnection;
       setState(() {
         _projectorProcess = null;
+        _projectorControlConnection = null;
       });
+      connection?.destroy();
+      projectorProcess.kill();
       debugPrint("Deactivate projector process");
       return;
     }
-    // projectorProcess == null
-    try {
-      final String executablePath = Platform.resolvedExecutable;
-      final process = await Process.start(
-        executablePath,
-        ['--second-window'],
-      );
 
+    ServerSocket? controlServer;
+    Process? startedProcess;
+    Socket? controlConnection;
+    try {
+      controlServer = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final connectionFuture = controlServer.first;
+      startedProcess = await Process.start(
+        Platform.resolvedExecutable,
+        [
+          '--second-window',
+          '--parent-port=${controlServer.port}',
+        ],
+      );
+      controlConnection = await connectionFuture.timeout(
+        const Duration(seconds: 10),
+      );
+      await controlServer.close();
+
+      if (!mounted) {
+        controlConnection.destroy();
+        startedProcess.kill();
+        return;
+      }
+
+      final process = startedProcess;
+      final connection = controlConnection;
       setState(() {
         _projectorProcess = process;
+        _projectorControlConnection = connection;
       });
 
       debugPrint("Activate projector process");
-      process.exitCode.then((code) {
-        if (mounted) {
+      process.exitCode.then((_) {
+        if (mounted && identical(_projectorProcess, process)) {
           setState(() {
             _projectorProcess = null;
+            _projectorControlConnection = null;
           });
           debugPrint("Projector process was closed by user");
         }
       });
-
     } catch (e) {
-      debugPrint("Error on activate projector process");
+      await controlServer?.close();
+      controlConnection?.destroy();
+      startedProcess?.kill();
+      debugPrint("Error on activate projector process: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -196,7 +223,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   @override
   void dispose() {
-    _projectorProcess?.kill(ProcessSignal.sigkill);
+    _projectorControlConnection?.destroy();
+    _projectorProcess?.kill();
     super.dispose();
   }
 

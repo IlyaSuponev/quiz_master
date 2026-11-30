@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
+import 'package:quiz_master/presentations/apps/projector_parent_guard.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/presentations/screens/presentation/presentation_screen.dart';
 
@@ -9,10 +12,12 @@ class PresentationApp extends StatelessWidget {
     super.key,
     required this.themeMode,
     required this.locale,
+    this.parentConnection,
   });
 
   final ThemeMode themeMode;
   final Locale? locale;
+  final Socket? parentConnection;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +31,10 @@ class PresentationApp extends StatelessWidget {
       localeResolutionCallback: resolveAppLocale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationDelegates,
-      home: PresentationScreen(repo: repo),
+      home: ProjectorParentGuard(
+        parentConnection: parentConnection,
+        child: PresentationScreen(repo: repo),
+      ),
     );
   }
 }
