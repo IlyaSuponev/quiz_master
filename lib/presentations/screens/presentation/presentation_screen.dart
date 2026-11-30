@@ -140,22 +140,36 @@ class _PresentationScreenState extends State<PresentationScreen> {
     );
   }
 
-  Widget _topicsGrid(List<Topic> topics, Map<Topic, TopicMetadata> metadatas) => Expanded(
-    child: GridView.builder(
-      itemCount: topics.length,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 320,
-        mainAxisExtent: 130,
-        crossAxisSpacing: 24,
-        mainAxisSpacing: 24,
-      ),
-      itemBuilder: (context, index) {
-        final topic = topics[index];
-        final meta = metadatas[topic] ?? TopicMetadata.init();
-        return _topicCard(topic, meta);
-      },
-    ),
-  );
+  Widget _topicsGrid(List<Topic> topics, Map<Topic, TopicMetadata> metadatas) =>
+      Expanded(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = constraints.maxWidth < 320
+                ? constraints.maxWidth
+                : 320.0;
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 24,
+                    runSpacing: 24,
+                    children: topics.map((topic) {
+                      final meta = metadatas[topic] ?? TopicMetadata.init();
+                      return SizedBox(
+                        width: cardWidth,
+                        height: 130,
+                        child: _topicCard(topic, meta),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
 
   Widget _topicCard(Topic topic, TopicMetadata meta) {
     final isEasyApproved = meta.easyQuestionMetadata == QuestionMetadata.approved;
@@ -176,6 +190,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
           Text(
             topic.title,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),
           const Divider(color: Colors.black26, height: 1),
