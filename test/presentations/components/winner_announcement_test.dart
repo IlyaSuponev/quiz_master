@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
 void main() {
   testWidgets('displays the winning team and score', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
         home: Scaffold(
           body: WinnerAnnouncement(
             winners: [Team(name: 'Team Blue', score: 12)],
@@ -23,6 +27,9 @@ void main() {
   testWidgets('displays every team tied for first place', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
         home: Scaffold(
           body: WinnerAnnouncement(
             winners: [

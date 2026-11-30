@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 
 class WinnerAnnouncement extends StatelessWidget {
   const WinnerAnnouncement({
@@ -13,8 +14,9 @@ class WinnerAnnouncement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (winners.isEmpty) {
-      return const Center(child: Text('No winner available'));
+      return Center(child: Text(l10n.noWinnerAvailable));
     }
 
     final isTie = winners.length > 1;
@@ -40,7 +42,7 @@ class WinnerAnnouncement extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              isTie ? "It's a tie!" : 'Winner',
+              isTie ? l10n.tie : l10n.winner,
               style: titleStyle,
               textAlign: TextAlign.center,
             ),
@@ -57,7 +59,7 @@ class WinnerAnnouncement extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '${winners.first.score} points',
+              l10n.points(winners.first.score),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: Colors.teal,
                 fontWeight: FontWeight.bold,

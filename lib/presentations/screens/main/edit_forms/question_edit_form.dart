@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/model_edit_form.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
@@ -35,12 +36,14 @@ class _QuestionEditFormState extends ModelEditFormState<Question, QuestionEditFo
   }
 
   @override
-  Widget body(BuildContext context) => Column(
+  Widget body(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
       children: [
         TextFormField(
           controller: _textController,
-          decoration: const InputDecoration(labelText: "Text of question"),
-          validator: (val) => val == null || val.isEmpty ? "Enter question text, it's can't be empty" : null,
+          decoration: InputDecoration(labelText: l10n.titleOfQuestion),
+          validator: (val) => val == null || val.isEmpty ? l10n.enterQuestionText : null,
           maxLines: null,
           minLines: 3,
           keyboardType: TextInputType.multiline
@@ -48,22 +51,24 @@ class _QuestionEditFormState extends ModelEditFormState<Question, QuestionEditFo
         const SizedBox(height: 16),
         TextFormField(
           controller: _answerController,
-          decoration: const InputDecoration(labelText: "Answer of question"),
-          validator: (val) => val == null || val.isEmpty ? "Enter question answer, it's can't be empty" : null,
+          decoration: InputDecoration(labelText: l10n.answerOfQuestion),
+          validator: (val) => val == null || val.isEmpty ? l10n.enterQuestionAnswer : null,
           maxLines: null,
           minLines: 1,
           keyboardType: TextInputType.multiline,
         ),
       ],
     );
+  }
 
   @override
   ResultDart<Question, String> buildModel() {
+    final l10n = AppLocalizations.of(context)!;
     if (_textController.text.trim().isEmpty) {
-      return failureOf("Text of question can't be empty");
+      return failureOf(l10n.questionTextRequired);
     }
     if (_answerController.text.trim().isEmpty) {
-      return failureOf("Answer of question can't be empty");
+      return failureOf(l10n.questionAnswerRequired);
     }
     final model = widget.model;
     if (model != null) {

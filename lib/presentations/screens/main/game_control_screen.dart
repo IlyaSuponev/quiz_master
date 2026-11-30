@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
@@ -56,7 +57,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
       (_) {},
       (error) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not announce the winner: $error'),
+          content: Text(
+            AppLocalizations.of(context)!.couldNotAnnounceWinner(
+              error.toString(),
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       ),
@@ -121,7 +126,14 @@ class _GameControlScreenState extends State<GameControlScreen> {
       debugPrint("Error on activate projector process");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Can't activate projector: $e"), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.couldNotActivateProjector(
+                e.toString(),
+              ),
+            ),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -157,10 +169,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   Widget _onSuccess(BuildContext context, GameSession session) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: titleBar(
         context: context, 
-        subtitle: "Game '${session.quiz.title}'",
+        subtitle: l10n.gameTitle(session.quiz.title),
         actions: [
           OutlinedButton.icon(
             onPressed: _toggleProjector,
@@ -170,7 +183,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
               backgroundColor: isProjectorLive ? Colors.green.shade50 : null,
             ),
             icon: Icon(isProjectorLive ? Icons.videocam : Icons.videocam_off, size: 18),
-            label: Text("Projector ${isProjectorLive ? 'ON' : 'OFF'}", style: const TextStyle(fontSize: 13)),
+            label: Text(
+              isProjectorLive ? l10n.projectorOn : l10n.projectorOff,
+              style: const TextStyle(fontSize: 13),
+            ),
           )
         ]
       ),
@@ -190,7 +206,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                             child: FilledButton.icon(
                               onPressed: () => _announceWinner(session),
                               icon: const Icon(Icons.emoji_events),
-                              label: const Text('Announce winner'),
+                              label: Text(l10n.announceWinner),
                             ),
                           ),
                         ),
@@ -304,9 +320,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
     final topicSet = session.quiz.topics;
     
     if (topicSet.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          "Not have topics in quiz",
+          AppLocalizations.of(context)!.noTopicsInQuiz,
           style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
         ),
       );
@@ -349,6 +365,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     BuildContext context,
     GameSession session,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
     final liveQuestion = isActiveQuestionEasy
         ? session.activeTopic!.easyQuestion
@@ -378,7 +395,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
                 ),
                 child: Text(
-                  "${isActiveQuestionEasy ? 'Easy' : 'Hard'} question ($currentPoints🏆)",
+                  l10n.activeQuestionWithPoints(
+                    isActiveQuestionEasy ? l10n.easy : l10n.hard,
+                    currentPoints,
+                  ),
                   style: TextStyle(
                     fontSize: 13, 
                     fontWeight: FontWeight.bold, 
@@ -387,8 +407,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
                 ),
               ),
               const Spacer(),
-              const Text(
-                "Question: ",
+              Text(
+                l10n.questionLabel,
                 style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
               ),
               const SizedBox(height: 6),
@@ -411,7 +431,14 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   text: TextSpan(
                     style: const TextStyle(fontSize: 15, color: Colors.black87),
                     children: [
-                      const TextSpan(text: "Answer:\n", style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
+                      TextSpan(
+                        text: '${l10n.answerLabel}\n',
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
+                      ),
                       TextSpan(
                         text: liveQuestion.answer, 
                         style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
@@ -438,7 +465,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   icon: const Icon(Icons.grid_view, size: 16),
-                  label: const Text("Close question", style: TextStyle(fontSize: 13)),
+                  label: Text(l10n.closeQuestion, style: const TextStyle(fontSize: 13)),
                 ),
               ),
             ],
@@ -449,12 +476,20 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
  
   Widget _onLoading(BuildContext context) => Scaffold(
-    appBar: titleBar(context: context, subtitle: "Game loading"),
+    appBar: titleBar(
+      context: context,
+      subtitle: AppLocalizations.of(context)!.gameLoading,
+    ),
     body: Center(child: CircularProgressIndicator())
   );
 
   Widget _onErrorOnLoading(BuildContext context) => Scaffold(
-    appBar: titleBar(context: context, subtitle: "Game loading error"),
-    body: Center(child: Text("Not found game to start"))
+    appBar: titleBar(
+      context: context,
+      subtitle: AppLocalizations.of(context)!.gameLoadingError,
+    ),
+    body: Center(
+      child: Text(AppLocalizations.of(context)!.noGameFound),
+    )
   );
 }

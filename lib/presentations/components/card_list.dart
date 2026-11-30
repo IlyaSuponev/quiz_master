@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:quiz_master/domain/models/model.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:quiz_master/presentations/components/cards/model_card.dart';
 import 'package:result_dart/result_dart.dart';
@@ -36,15 +37,15 @@ class _ModelCardListState<M extends Model> extends State<ModelCardList<M>> {
         return const Center(child: CircularProgressIndicator());
       }
       if (snapshot.hasError || !snapshot.hasData) {
-        return const Center(child: Text("Can't load elements"));
+        return Center(
+          child: Text(AppLocalizations.of(context)!.cannotLoadElements),
+        );
       }
       return snapshot.data!.fold(
         (items) {
           if (items.isEmpty) {
-            return const Center(
-              child: Text(
-                "List of elements is empty",
-              ),
+            return Center(
+              child: Text(AppLocalizations.of(context)!.emptyList),
             );
           }
           return ListView.builder(
@@ -67,7 +68,9 @@ class _ModelCardListState<M extends Model> extends State<ModelCardList<M>> {
                 const Icon(Icons.error_outline, color: Colors.red),
                 const SizedBox(height: 16.0),
                 Text(
-                  "Error of databse:\n$exception",
+                  AppLocalizations.of(context)!.databaseError(
+                    exception.toString(),
+                  ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.red),
                 )

@@ -16,7 +16,26 @@ class SettingsController extends ChangeNotifier {
 
   Future<Result<Settings>> setThemeMode(ThemeMode themeMode) async {
     final result = await repository.save(
-      Settings(id: _settings.id, themeMode: themeMode),
+      Settings(
+        id: _settings.id,
+        themeMode: themeMode,
+        languageCode: _settings.languageCode,
+      ),
+    );
+    result.fold((settings) {
+      _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setLanguageCode(String? languageCode) async {
+    final result = await repository.save(
+      Settings(
+        id: _settings.id,
+        themeMode: _settings.themeMode,
+        languageCode: languageCode,
+      ),
     );
     result.fold((settings) {
       _settings = settings;

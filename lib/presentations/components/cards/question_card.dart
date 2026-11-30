@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/cards/model_card.dart';
 
 class QuestionCard extends ModelCard<Question> {
@@ -27,7 +28,7 @@ class QuestionCard extends ModelCard<Question> {
         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
       ),
       subtitle: Text(
-        "Answer: ${model.answer}",
+        AppLocalizations.of(context)!.answerForQuestion(model.answer),
         maxLines: 2, 
         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
       ),

@@ -4,6 +4,7 @@ import 'package:quiz_master/data/repositories/isar_game_session_repository.dart'
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
 class PresentationScreen extends StatefulWidget {
@@ -87,11 +88,11 @@ class _PresentationScreenState extends State<PresentationScreen> {
 
     final session = _session;
     if (session == null) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
           child: Text(
-            "Loading game...",
-            style: TextStyle(fontSize: 26, fontStyle: FontStyle.italic),
+            AppLocalizations.of(context)!.loadingGame,
+            style: const TextStyle(fontSize: 26, fontStyle: FontStyle.italic),
           ),
         ),
       );
@@ -141,7 +142,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
           const SizedBox(height: 24),
           const Divider(color: Colors.black26, height: 1),
           const SizedBox(height: 20),
-          ..._teamsScores(teams)
+          ..._teamsScores(context, teams)
         ]
       ),
     );
@@ -167,7 +168,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
                       return SizedBox(
                         width: cardWidth,
                         height: 130,
-                        child: _topicCard(topic, meta),
+                        child: _topicCard(context, topic, meta),
                       );
                     }).toList(),
                   ),
@@ -178,7 +179,12 @@ class _PresentationScreenState extends State<PresentationScreen> {
         ),
       );
 
-  Widget _topicCard(Topic topic, TopicMetadata meta) {
+  Widget _topicCard(
+    BuildContext context,
+    Topic topic,
+    TopicMetadata meta,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
     final isEasyApproved = meta.easyQuestionMetadata == QuestionMetadata.approved;
     final isHardApproved = meta.hardQuestionMetadata == QuestionMetadata.approved;
     return Container(
@@ -206,7 +212,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                "Easy",
+                l10n.easy,
                 style: TextStyle(
                   fontSize: 16, 
                   fontWeight: FontWeight.bold, 
@@ -217,7 +223,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
               const VerticalDivider(color: Colors.black26, width: 1,),
               const SizedBox(width: 10),
               Text(
-                "Hard",
+                l10n.hard,
                 style: TextStyle(
                   fontSize: 16, 
                   fontWeight: 
@@ -232,11 +238,11 @@ class _PresentationScreenState extends State<PresentationScreen> {
     );
   }
 
-  List<Widget> _teamsScores(List<Team> teams) {
+  List<Widget> _teamsScores(BuildContext context, List<Team> teams) {
     if (teams.isEmpty) return [];
     return [
-      const Text(
-        "Scores of teams",
+      Text(
+        AppLocalizations.of(context)!.scoresOfTeams,
         style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.5),
       ),
       const SizedBox(height: 12),
@@ -284,6 +290,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
   }
 
   Widget _buildQuestionView(BuildContext context, Question question, GameSession session) {
+    final l10n = AppLocalizations.of(context)!;
     final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
     return Padding(
       padding: const EdgeInsets.all(60.0),
@@ -299,7 +306,10 @@ class _PresentationScreenState extends State<PresentationScreen> {
               border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red, width: 1.5),
             ),
             child: Text(
-              "${session.activeTopic!.title} • ${isActiveQuestionEasy ? 'Easy' : 'Hard'} question",
+              l10n.activeQuestionTitle(
+                session.activeTopic!.title,
+                isActiveQuestionEasy ? l10n.easy : l10n.hard,
+              ),
               style: TextStyle(
                 fontSize: 20, 
                 fontWeight: FontWeight.bold, 

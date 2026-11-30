@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/cards/model_card.dart';
 
 class QuestionGameInfo {
@@ -67,14 +68,15 @@ class TopicCard extends ModelCard<Topic> {
       final easy = easyQuestionGameInfo;
       final hard = hardQuestionGameInfo;
       if (easy == null || hard == null) return const [];
+      final l10n = AppLocalizations.of(context)!;
       return [
         TextButton(
           onPressed: easy.meta == QuestionMetadata.inGame ? () => easy.onActivateQuestion(model.easyQuestion) : null, 
-          child: const Text("Easy question")
+          child: Text(l10n.easyQuestion)
         ),
         TextButton(
           onPressed: hard.meta == QuestionMetadata.inGame ? () => hard.onActivateQuestion(model.easyQuestion) : null,
-          child: const Text("Hard question")
+          child: Text(l10n.hardQuestion)
         ),
       ];
     }

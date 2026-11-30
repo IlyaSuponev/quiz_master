@@ -4,6 +4,7 @@ import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
 import 'package:quiz_master/presentations/components/delete_dialog.dart';
@@ -16,6 +17,7 @@ class QuizListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = IsarQuizRepository(db: IsarDatabase.instance);
+    final l10n = AppLocalizations.of(context)!;
     final qRepo = IsarQuestionRepository(db: IsarDatabase.instance);
     final tRepo = IsarTopicRepository(db: IsarDatabase.instance);
 
@@ -33,7 +35,7 @@ class QuizListScreen extends StatelessWidget {
                 )
               );
             },
-            tooltip: "Add quiz",
+            tooltip: l10n.addQuiz,
             icon: const Icon(Icons.add)
           ),
         ]

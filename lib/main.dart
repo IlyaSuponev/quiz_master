@@ -21,7 +21,10 @@ void main(List<String> args) async {
 
   runApp(
     isPresentationMode
-        ? PresentationApp(themeMode: settings.themeMode)
+        ? PresentationApp(
+            themeMode: settings.themeMode,
+            locale: settings.locale,
+          )
         : MainApp(
             settingsController: SettingsController(
               repository: settingsRepository,

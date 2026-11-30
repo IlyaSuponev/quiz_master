@@ -11,14 +11,20 @@ class SettingsDto {
   // Application settings are a singleton record.
   Id id = 1;
   late String themeMode;
+  late String? userLanguageCode;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
       ..id = 1
-      ..themeMode = settings.themeMode.name;
+      ..themeMode = settings.themeMode.name
+      ..userLanguageCode = settings.languageCode;
   }
 
   @ignore
   Settings get domain =>
-      Settings(id: id, themeMode: ThemeMode.values.byName(themeMode));
+      Settings(
+        id: id,
+        themeMode: ThemeMode.values.byName(themeMode),
+        languageCode: userLanguageCode,
+      );
 }

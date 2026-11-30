@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/model.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:result_dart/result_dart.dart';
@@ -50,12 +51,12 @@ abstract class ModelEditFormState<M extends Model, F extends ModelEditForm<M>> e
               children: [
                 TextButton(
                   onPressed: isSaving ? null :() => Navigator.pop(context), 
-                  child: const Text("Cancel")
+                  child: Text(AppLocalizations.of(context)!.cancel)
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton(
                   onPressed: isSaving ? null : _save, 
-                  child: const Text("Save")
+                  child: Text(AppLocalizations.of(context)!.save)
                 )
               ],
             )
@@ -91,7 +92,9 @@ abstract class ModelEditFormState<M extends Model, F extends ModelEditForm<M>> e
         saveResult.fold(
           (successModel) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Saved succesed")),
+              SnackBar(
+              content: Text(AppLocalizations.of(context)!.savedSuccessfully),
+            ),
             );
             Navigator.pop(context, successModel);
           },

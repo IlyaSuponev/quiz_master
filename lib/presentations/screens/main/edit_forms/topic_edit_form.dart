@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/question_card.dart';
@@ -58,12 +59,14 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
   }
 
   @override
-  Widget body(BuildContext context) => Column(
+  Widget body(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
       children: [
         TextFormField(
           controller: _titleController,
-          decoration: const InputDecoration(labelText: "Title of topic"),
-          validator: (val) => val == null || val.isEmpty ? "Enter topic title, it's can't be empty" : null,
+          decoration: InputDecoration(labelText: l10n.titleOfTopic),
+          validator: (val) => val == null || val.isEmpty ? l10n.enterTopicTitle : null,
           maxLines: null,
           minLines: 1,
           keyboardType: TextInputType.multiline
@@ -71,7 +74,7 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
         const SizedBox(height: 16),
         TextFormField(
           controller: _descriptionController,
-          decoration: const InputDecoration(labelText: "Description of topic"),
+          decoration: InputDecoration(labelText: l10n.descriptionOfTopic),
           maxLines: null,
           minLines: 4,
           keyboardType: TextInputType.multiline,
@@ -80,12 +83,12 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
         const Divider(),
         const SizedBox(height: 12),
         _buildQuestionSection(
-          label: "Easy question",
+          label: l10n.easyQuestion,
           question: easyQuestion,
           isEasy: true
         ),
         _buildQuestionSection(
-          label: "Hard question",
+          label: l10n.hardQuestion,
           question: hardQuestion,
           isEasy: false
         ),
@@ -101,23 +104,25 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
           },
           style: ElevatedButton.styleFrom(backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
           icon: const Icon(Icons.add_box),
-          label: const Text("Create new question"),
+          label: Text(l10n.addNewQuestion),
         ),
       ],
     );
+  }
 
   @override
   ResultDart<Topic, String> buildModel() {
+    final l10n = AppLocalizations.of(context)!;
     if (_titleController.text.trim().isEmpty) {
-      return failureOf("Title of topic can't be empty");
+      return failureOf(l10n.topicTitleRequired);
     }
     final easy = easyQuestion;
     final hard = hardQuestion;
     if (easy == null) {
-      return failureOf("Can't save topic with no choosen easy question");
+      return failureOf(l10n.missingEasyQuestion);
     }
     if (hard == null) {
-      return failureOf("Can't save topic with no choosen hard question");
+      return failureOf(l10n.missingHardQuestion);
     }
     final model = widget.model;
     if (model != null) {
@@ -147,7 +152,9 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
           child: Scaffold(
-            appBar: AppBar(title: const Text("Choose question")),
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context)!.chooseQuestion),
+            ),
             body: ModelCardList<Question>(
               repo: widget.questionRepo,
               cardFabric: (question) => QuestionCard(
@@ -195,7 +202,7 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  question?.text ?? "Question is not choosen",
+                  question?.text ?? AppLocalizations.of(context)!.questionIsNotChosen,
                   style: TextStyle(
                     color: question == null ? Colors.black54 : Colors.teal.shade900,
                     fontStyle: question == null ? FontStyle.italic : FontStyle.normal,
@@ -213,7 +220,7 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
           child: OutlinedButton.icon(
             onPressed: () => _questionPickerDialog(isEasy),
             icon: const Icon(Icons.storage),
-            label: const Text("Choose question"),
+            label: Text(AppLocalizations.of(context)!.chooseQuestionButton),
           ),
         ),
         const SizedBox(height: 20),

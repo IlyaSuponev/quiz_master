@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/question_card.dart';
 import 'package:quiz_master/presentations/components/delete_dialog.dart';
@@ -14,6 +15,7 @@ class QuestionListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = IsarQuestionRepository(db: IsarDatabase.instance);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: titleBar(
@@ -27,7 +29,7 @@ class QuestionListScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => QuestionEditForm.create(repo: repo))
               );
             },
-            tooltip: "Add question",
+            tooltip: l10n.addQuestion,
             icon: const Icon(Icons.add)
           ),
         ]

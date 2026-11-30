@@ -25,6 +25,25 @@ void main() {
 
       controller.dispose();
     });
+    test('persists the selected language without changing the theme', () async {
+      final repository = _InMemorySettingsRepository();
+      final controller = SettingsController(
+        repository: repository,
+        initialSettings: const Settings.system(),
+      );
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+
+      final result = await controller.setLanguageCode('ru');
+
+      expect(result.isSuccess(), isTrue);
+      expect(repository.savedSettings?.languageCode, 'ru');
+      expect(controller.settings.locale, const Locale('ru'));
+      expect(controller.settings.themeMode, ThemeMode.system);
+      expect(notifications, 1);
+
+      controller.dispose();
+    });
   });
 }
 

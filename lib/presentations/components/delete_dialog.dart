@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/model.dart';
+import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 
 void showDeleteConfirmationDialog<M extends Model>(
@@ -8,17 +12,23 @@ void showDeleteConfirmationDialog<M extends Model>(
     M model,
     String Function(M) toName,
   ) {
-    final itemName = model.runtimeType.toString().toLowerCase();
+    final l10n = AppLocalizations.of(context)!;
+    final itemType = switch (model) {
+      Quiz() => l10n.quizItem,
+      Topic() => l10n.topicItem,
+      Question() => l10n.questionItem,
+      _ => model.runtimeType.toString().toLowerCase(),
+    };
     showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text("Deleting"),
-          content: Text("You are sure that you whant to delete $itemName:\n'${toName(model)}'?"),
+          title: Text(l10n.deleting),
+          content: Text(l10n.deleteConfirmation(itemType, toName(model))),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text("Cancel"),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -26,7 +36,7 @@ void showDeleteConfirmationDialog<M extends Model>(
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text("Delete"),
+              child: Text(l10n.delete),
             ),
           ],
         );
@@ -39,7 +49,7 @@ void showDeleteConfirmationDialog<M extends Model>(
           (isDeleted) {
             if (isDeleted && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Item success deleted')),
+                SnackBar(content: Text(l10n.itemDeleted)),
               );
             }
           },
@@ -47,7 +57,11 @@ void showDeleteConfirmationDialog<M extends Model>(
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Delete error: ${exception.toString().replaceAll('Exception: ', '')}'),
+                  content: Text(
+                    l10n.deleteError(
+                      exception.toString().replaceAll('Exception: ', ''),
+                    ),
+                  ),
                   backgroundColor: Colors.red,
                   duration: const Duration(seconds: 4),
                 ),

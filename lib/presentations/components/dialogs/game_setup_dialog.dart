@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 
 class GameSetupDialog extends StatefulWidget {
   final Quiz quiz;
@@ -18,13 +19,21 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
   final _easyPointsController = TextEditingController(text: "1");
   final _hardPointsController = TextEditingController(text: "2");
   
-  // Список контроллеров для имен команд (изначально 2 команды)
-  final List<TextEditingController> _teamControllers = [
-    TextEditingController(text: _teamName(1)),
-    TextEditingController(text: _teamName(2)),
-  ];
+  late final List<TextEditingController> _teamControllers;
+  bool _teamControllersInitialized = false;
 
-  static String _teamName(int idx) => "Team $idx";
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_teamControllersInitialized) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    _teamControllers = [
+      TextEditingController(text: l10n.teamName(1)),
+      TextEditingController(text: l10n.teamName(2)),
+    ];
+    _teamControllersInitialized = true;
+  }
 
   @override
   void dispose() {
@@ -38,9 +47,10 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       title: Text(
-        "Setup game session: ${widget.quiz.title}",
+        l10n.setupGameSession(widget.quiz.title),
         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
       ),
       content: ConstrainedBox(
@@ -59,24 +69,34 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _easyPointsController,
-                        decoration: const InputDecoration(
-                          labelText: "Easy question score points",
+                        decoration: InputDecoration(
+                          labelText: l10n.easyQuestionPoints,
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
-                        validator: (v) => v == null || int.tryParse(v) == null ? "Enter number more than zero" : null,
+                        validator: (v) {
+                          final value = int.tryParse(v ?? '');
+                          return value == null || value <= 0
+                              ? l10n.enterPositiveNumber
+                              : null;
+                        },
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: TextFormField(
                         controller: _hardPointsController,
-                        decoration: const InputDecoration(
-                          labelText: "Hard question score points",
+                        decoration: InputDecoration(
+                          labelText: l10n.hardQuestionPoints,
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
-                        validator: (v) => v == null || int.tryParse(v) == null ? "Enter number more than zero" : null,
+                        validator: (v) {
+                          final value = int.tryParse(v ?? '');
+                          return value == null || value <= 0
+                              ? l10n.enterPositiveNumber
+                              : null;
+                        },
                       ),
                     ),
                   ],
@@ -87,20 +107,22 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      "Teams:", 
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    Text(
+                      l10n.teams,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     TextButton.icon(
                       onPressed: () {
                         setState(() {
                           _teamControllers.add(
-                            TextEditingController(text: _teamName(_teamControllers.length + 1)),
+                            TextEditingController(
+                              text: l10n.teamName(_teamControllers.length + 1),
+                            ),
                           );
                         });
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text("Add team"),
+                      label: Text(l10n.addTeam),
                     ),
                   ],
                 ),
@@ -119,10 +141,10 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                           child: TextFormField(
                             controller: controller,
                             decoration: InputDecoration(
-                              labelText: "Name of team ${index + 1}",
+                              labelText: l10n.teamNameLabel(index + 1),
                               border: const OutlineInputBorder(),
                             ),
-                            validator: (v) => v == null || v.trim().isEmpty ? "Name can't be empty" : null,
+                            validator: (v) => v == null || v.trim().isEmpty ? l10n.teamNameRequired : null,
                           ),
                         ),
                         // Разрешаем удалять команды, только если их больше двух
@@ -148,7 +170,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Cancel"),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -169,7 +191,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
             backgroundColor: Colors.teal,
             foregroundColor: Colors.white,
           ),
-          child: const Text("Start"),
+          child: Text(l10n.start),
         ),
       ],
     );

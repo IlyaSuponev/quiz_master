@@ -1,0 +1,698 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ru.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ru'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QuizMaster'**
+  String get appTitle;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @systemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get systemDefault;
+
+  /// No description provided for @followDeviceAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your device appearance'**
+  String get followDeviceAppearance;
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get darkTheme;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @systemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get systemLanguage;
+
+  /// No description provided for @englishLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get englishLanguage;
+
+  /// No description provided for @russianLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian'**
+  String get russianLanguage;
+
+  /// No description provided for @couldNotSaveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings: {error}'**
+  String couldNotSaveSettings(Object error);
+
+  /// No description provided for @quizList.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz list'**
+  String get quizList;
+
+  /// No description provided for @topicList.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic list'**
+  String get topicList;
+
+  /// No description provided for @questionList.
+  ///
+  /// In en, this message translates to:
+  /// **'Question list'**
+  String get questionList;
+
+  /// No description provided for @addQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Add quiz'**
+  String get addQuiz;
+
+  /// No description provided for @addTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Add topic'**
+  String get addTopic;
+
+  /// No description provided for @addQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get addQuestion;
+
+  /// No description provided for @gameStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the game: {error}'**
+  String gameStartError(Object error);
+
+  /// No description provided for @addNewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new question'**
+  String get addNewQuestion;
+
+  /// No description provided for @addNewTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new topic'**
+  String get addNewTopic;
+
+  /// No description provided for @chooseQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose question'**
+  String get chooseQuestion;
+
+  /// No description provided for @chooseTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose topic'**
+  String get chooseTopic;
+
+  /// No description provided for @chooseFromPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from pool'**
+  String get chooseFromPool;
+
+  /// No description provided for @titleOfTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Title of topic'**
+  String get titleOfTopic;
+
+  /// No description provided for @descriptionOfTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Description of topic'**
+  String get descriptionOfTopic;
+
+  /// No description provided for @easyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy question'**
+  String get easyQuestion;
+
+  /// No description provided for @hardQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard question'**
+  String get hardQuestion;
+
+  /// No description provided for @questionIsNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Question is not chosen'**
+  String get questionIsNotChosen;
+
+  /// No description provided for @chooseQuestionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose question'**
+  String get chooseQuestionButton;
+
+  /// No description provided for @titleOfQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Title of quiz'**
+  String get titleOfQuiz;
+
+  /// No description provided for @descriptionOfQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Description of quiz'**
+  String get descriptionOfQuiz;
+
+  /// No description provided for @attachedTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached topics:'**
+  String get attachedTopics;
+
+  /// No description provided for @noTopicsAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'No topics attached yet. Choose from the pool or create a new one.'**
+  String get noTopicsAttached;
+
+  /// No description provided for @titleOfQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Text of question'**
+  String get titleOfQuestion;
+
+  /// No description provided for @answerOfQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer of question'**
+  String get answerOfQuestion;
+
+  /// No description provided for @enterQuestionText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter question text; it can\'t be empty'**
+  String get enterQuestionText;
+
+  /// No description provided for @enterQuestionAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the answer; it can\'t be empty'**
+  String get enterQuestionAnswer;
+
+  /// No description provided for @questionTextRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Question text can\'t be empty'**
+  String get questionTextRequired;
+
+  /// No description provided for @questionAnswerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Question answer can\'t be empty'**
+  String get questionAnswerRequired;
+
+  /// No description provided for @enterQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter quiz title; it can\'t be empty'**
+  String get enterQuizTitle;
+
+  /// No description provided for @quizTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz title can\'t be empty'**
+  String get quizTitleRequired;
+
+  /// No description provided for @enterTopicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter topic title; it can\'t be empty'**
+  String get enterTopicTitle;
+
+  /// No description provided for @topicTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic title can\'t be empty'**
+  String get topicTitleRequired;
+
+  /// No description provided for @missingEasyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t save a topic without an easy question'**
+  String get missingEasyQuestion;
+
+  /// No description provided for @missingHardQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t save a topic without a hard question'**
+  String get missingHardQuestion;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @savedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved successfully'**
+  String get savedSuccessfully;
+
+  /// No description provided for @setupGameSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up game session: {quizTitle}'**
+  String setupGameSession(Object quizTitle);
+
+  /// No description provided for @easyQuestionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy question points'**
+  String get easyQuestionPoints;
+
+  /// No description provided for @hardQuestionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard question points'**
+  String get hardQuestionPoints;
+
+  /// No description provided for @enterPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than zero'**
+  String get enterPositiveNumber;
+
+  /// No description provided for @teams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams:'**
+  String get teams;
+
+  /// No description provided for @addTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Add team'**
+  String get addTeam;
+
+  /// No description provided for @teamName.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}'**
+  String teamName(int number);
+
+  /// No description provided for @teamNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of team {number}'**
+  String teamNameLabel(int number);
+
+  /// No description provided for @teamNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Team name can\'t be empty'**
+  String get teamNameRequired;
+
+  /// No description provided for @projectorOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Projector ON'**
+  String get projectorOn;
+
+  /// No description provided for @projectorOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Projector OFF'**
+  String get projectorOff;
+
+  /// No description provided for @couldNotActivateProjector.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t activate projector: {error}'**
+  String couldNotActivateProjector(Object error);
+
+  /// No description provided for @gameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game \'{quizTitle}\''**
+  String gameTitle(Object quizTitle);
+
+  /// No description provided for @announceWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce winner'**
+  String get announceWinner;
+
+  /// No description provided for @couldNotAnnounceWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not announce the winner: {error}'**
+  String couldNotAnnounceWinner(Object error);
+
+  /// No description provided for @closeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Close question'**
+  String get closeQuestion;
+
+  /// No description provided for @gameLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Game loading'**
+  String get gameLoading;
+
+  /// No description provided for @gameLoadingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Game loading error'**
+  String get gameLoadingError;
+
+  /// No description provided for @noGameFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No game found to start'**
+  String get noGameFound;
+
+  /// No description provided for @noTopicsInQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'No topics in this quiz'**
+  String get noTopicsInQuiz;
+
+  /// No description provided for @questionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question:'**
+  String get questionLabel;
+
+  /// No description provided for @answerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer:'**
+  String get answerLabel;
+
+  /// No description provided for @activeQuestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{topic} • {difficulty} question'**
+  String activeQuestionTitle(Object topic, Object difficulty);
+
+  /// No description provided for @activeQuestionWithPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{difficulty} question ({points}🏆)'**
+  String activeQuestionWithPoints(Object difficulty, int points);
+
+  /// No description provided for @scoresOfTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores of teams'**
+  String get scoresOfTeams;
+
+  /// No description provided for @easy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get easy;
+
+  /// No description provided for @hard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get hard;
+
+  /// No description provided for @loadingGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading game...'**
+  String get loadingGame;
+
+  /// No description provided for @winner.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner'**
+  String get winner;
+
+  /// No description provided for @tie.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a tie!'**
+  String get tie;
+
+  /// No description provided for @noWinnerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No winner available'**
+  String get noWinnerAvailable;
+
+  /// No description provided for @points.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String points(int count);
+
+  /// No description provided for @cannotLoadElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t load elements'**
+  String get cannotLoadElements;
+
+  /// No description provided for @emptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'List of elements is empty'**
+  String get emptyList;
+
+  /// No description provided for @databaseError.
+  ///
+  /// In en, this message translates to:
+  /// **'Database error:\n{error}'**
+  String databaseError(Object error);
+
+  /// No description provided for @answerForQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {answer}'**
+  String answerForQuestion(Object answer);
+
+  /// No description provided for @quizItem.
+  ///
+  /// In en, this message translates to:
+  /// **'quiz'**
+  String get quizItem;
+
+  /// No description provided for @topicItem.
+  ///
+  /// In en, this message translates to:
+  /// **'topic'**
+  String get topicItem;
+
+  /// No description provided for @questionItem.
+  ///
+  /// In en, this message translates to:
+  /// **'question'**
+  String get questionItem;
+
+  /// No description provided for @deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting'**
+  String get deleting;
+
+  /// No description provided for @deleteConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {itemType}:\n\'{itemName}\'?'**
+  String deleteConfirmation(Object itemType, Object itemName);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Item deleted successfully'**
+  String get itemDeleted;
+
+  /// No description provided for @deleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete error: {error}'**
+  String deleteError(Object error);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ru'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ru':
+      return AppLocalizationsRu();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

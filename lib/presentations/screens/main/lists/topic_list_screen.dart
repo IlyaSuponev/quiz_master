@@ -3,6 +3,7 @@ import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/delete_dialog.dart';
@@ -15,6 +16,7 @@ class TopicListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = IsarTopicRepository(db: IsarDatabase.instance);
+    final l10n = AppLocalizations.of(context)!;
     final qRepo = IsarQuestionRepository(db: IsarDatabase.instance);
 
     return Scaffold(
@@ -31,7 +33,7 @@ class TopicListScreen extends StatelessWidget {
                 )
               );
             },
-            tooltip: "Add topic",
+            tooltip: l10n.addTopic,
             icon: const Icon(Icons.add)
           ),
         ]

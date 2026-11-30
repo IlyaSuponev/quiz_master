@@ -4,6 +4,7 @@ import 'package:quiz_master/data/repositories/isar_game_session_repository.dart'
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
 import 'package:quiz_master/presentations/components/dialogs/game_setup_dialog.dart';
@@ -22,6 +23,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final repo = IsarQuizRepository(db: IsarDatabase.instance);
     final sessionRepo = IsarGameSessionRepository(db: IsarDatabase.instance);
 
@@ -37,7 +39,7 @@ class HomeScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => const QuizListScreen())
               );
             },
-            tooltip: "Quiz list",
+            tooltip: l10n.quizList,
             icon: const Icon(Icons.quiz)
           ),
           IconButton(
@@ -48,7 +50,7 @@ class HomeScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => const TopicListScreen())
               );
             },
-            tooltip: "Topic list",
+            tooltip: l10n.topicList,
             icon: const Icon(Icons.topic)
           ),
           IconButton(
@@ -61,7 +63,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               );
             },
-            tooltip: "Settings",
+            tooltip: l10n.settings,
             icon: const Icon(Icons.settings),
           ),
           IconButton(
@@ -72,7 +74,7 @@ class HomeScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => const QuestionListScreen())
               );
             },
-            tooltip: "Question list",
+            tooltip: l10n.questionList,
             icon: const Icon(Icons.question_answer)
           ),
         ]
@@ -114,7 +116,7 @@ class HomeScreen extends StatelessWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text("Ошибка старта сессии: $exception"),
+                            content: Text(l10n.gameStartError(exception.toString())),
                             backgroundColor: Colors.red,
                           ),
                         );

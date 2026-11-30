@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
@@ -59,12 +60,14 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   }
 
   @override
-  Widget body(BuildContext context) => Column(
+  Widget body(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
       children: [
         TextFormField(
           controller: _titleController,
-          decoration: const InputDecoration(labelText: "Title of quiz"),
-          validator: (val) => val == null || val.isEmpty ? "Enter quiz title, it's can't be empty" : null,
+          decoration: InputDecoration(labelText: l10n.titleOfQuiz),
+          validator: (val) => val == null || val.isEmpty ? l10n.enterQuizTitle : null,
           maxLines: null,
           minLines: 1,
           keyboardType: TextInputType.multiline
@@ -72,7 +75,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         const SizedBox(height: 16),
         TextFormField(
           controller: _descriptionController,
-          decoration: const InputDecoration(labelText: "Description of quiz"),
+          decoration: InputDecoration(labelText: l10n.descriptionOfQuiz),
           maxLines: null,
           minLines: 4,
           keyboardType: TextInputType.multiline,
@@ -81,17 +84,17 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         const Divider(),
         const SizedBox(height: 12),
         
-        const Text(
-          "Attached Topics:",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Text(
+          l10n.attachedTopics,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         if (_topics.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              "No topics attached yet. Choose from pool or create a new one.",
-              style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+              l10n.noTopicsAttached,
+              style: const TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
             ),
           )
         else
@@ -121,7 +124,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
               child: OutlinedButton.icon(
                 onPressed: _topicPickerDialog, // Вызов вашего метода
                 icon: const Icon(Icons.storage),
-                label: const Text("Choose from pool"),
+                label: Text(l10n.chooseFromPool),
               ),
             ),
             const SizedBox(width: 12),
@@ -145,18 +148,20 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
                 ),
                 icon: const Icon(Icons.add_box),
                 // ИСПРАВЛЕНО: Текст изменен на Create new topic
-                label: const Text("Create new topic"),
+                label: Text(l10n.addNewTopic),
               ),
             ),
           ],
         ),
       ],
     );
+  }
 
   @override
   ResultDart<Quiz, String> buildModel() {
+    final l10n = AppLocalizations.of(context)!;
     if (_titleController.text.trim().isEmpty) {
-      return failureOf("Title of quiz can't be empty");
+      return failureOf(l10n.quizTitleRequired);
     }
     final model = widget.model;
     if (model != null) {
@@ -184,7 +189,9 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
           child: Scaffold(
-            appBar: AppBar(title: const Text("Choose topic")),
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context)!.chooseTopic),
+            ),
             body: ModelCardList<Topic>(
               repo: widget.topicRepo,
               cardFabric: (topic) => TopicCard.info(

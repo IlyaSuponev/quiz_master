@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   uuid: ^4.6.0
   isar_community: ^3.3.2
   isar_community_flutter_libs: ^3.3.2
