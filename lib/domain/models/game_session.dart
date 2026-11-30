@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
@@ -110,7 +111,75 @@ class Team {
   );
 }
 
+class GameSessionUndoSnapshot {
+  final int? activeTopicId;
+  final List<Team> teams;
+  final Map<int, TopicMetadata> topicsMetadataById;
+  final GameStatus status;
+
+  const GameSessionUndoSnapshot({
+    required this.activeTopicId,
+    required this.teams,
+    required this.topicsMetadataById,
+    required this.status,
+  });
+
+  factory GameSessionUndoSnapshot.capture(GameSession session) =>
+      GameSessionUndoSnapshot(
+        activeTopicId: session.activeTopic?.id,
+        teams: List.unmodifiable(session.teams),
+        topicsMetadataById: Map.unmodifiable({
+          for (final entry in session.topicsMetadata.entries)
+            entry.key.id: entry.value,
+        }),
+        status: session.status,
+      );
+
+  factory GameSessionUndoSnapshot.fromJson(Map<String, dynamic> json) {
+    final topicsMetadataJson =
+        json['topicsMetadata'] as Map<String, dynamic>? ?? const {};
+    return GameSessionUndoSnapshot(
+      activeTopicId: json['activeTopicId'] as int?,
+      teams: List.unmodifiable(
+        (json['teams'] as List<dynamic>? ?? const []).map((team) {
+          final data = team as Map<String, dynamic>;
+          return Team(name: data['name'] as String, score: data['score'] as int);
+        }),
+      ),
+      topicsMetadataById: Map.unmodifiable({
+        for (final entry in topicsMetadataJson.entries)
+          int.parse(entry.key): TopicMetadata(
+            easyQuestionMetadata: QuestionMetadata.values.byName(
+              (entry.value as Map<String, dynamic>)['easy'] as String,
+            ),
+            hardQuestionMetadata: QuestionMetadata.values.byName(
+              (entry.value as Map<String, dynamic>)['hard'] as String,
+            ),
+          ),
+      }),
+      status: GameStatus.values.byName(json['status'] as String),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'activeTopicId': activeTopicId,
+    'teams': teams
+        .map((team) => {'name': team.name, 'score': team.score})
+        .toList(),
+    'topicsMetadata': {
+      for (final entry in topicsMetadataById.entries)
+        entry.key.toString(): {
+          'easy': entry.value.easyQuestionMetadata.name,
+          'hard': entry.value.hardQuestionMetadata.name,
+        },
+    },
+    'status': status.name,
+  };
+}
+
 class GameSession extends Model {
+  static const maxUndoHistoryLength = 20;
+
   final Quiz quiz;
   final Topic? activeTopic;
   final int scorePointsForEasy;
@@ -118,6 +187,8 @@ class GameSession extends Model {
   final List<Team> teams;
   final Map<Topic, TopicMetadata> topicsMetadata;
   final GameStatus status;
+  final List<GameSessionUndoSnapshot> undoHistory;
+  final List<GameSessionUndoSnapshot> redoHistory;
 
   const GameSession({
     required this.quiz,
@@ -126,7 +197,9 @@ class GameSession extends Model {
     required this.scorePointsForHard,
     required this.teams,
     required this.topicsMetadata,
-    required this.status
+    required this.status,
+    this.undoHistory = const [],
+    this.redoHistory = const [],
   }): super(id: 1);
 
   GameSession.start({
@@ -137,6 +210,8 @@ class GameSession extends Model {
   }): activeTopic = null, 
       status = GameStatus.inGame,
       topicsMetadata = {},
+      undoHistory = const [],
+      redoHistory = const [],
       teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
 
   GameSession copy({
@@ -146,7 +221,9 @@ class GameSession extends Model {
     int? scorePointsForHard,
     List<Team>? teams,
     Map<Topic, TopicMetadata>? topicsMetadata,
-    GameStatus? status
+    GameStatus? status,
+    List<GameSessionUndoSnapshot>? undoHistory,
+    List<GameSessionUndoSnapshot>? redoHistory,
   }) => GameSession(
     quiz: quiz ?? this.quiz, 
     activeTopic: activeTopicGenerator == null ? activeTopic : activeTopicGenerator(),
@@ -154,8 +231,77 @@ class GameSession extends Model {
     scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
     teams: teams ?? this.teams,
     topicsMetadata: topicsMetadata ?? this.topicsMetadata,
-    status: status ?? this.status
+    status: status ?? this.status,
+    undoHistory: undoHistory ?? this.undoHistory,
+    redoHistory: redoHistory ?? this.redoHistory,
   );
+
+  bool get canUndo => undoHistory.isNotEmpty;
+  bool get canRedo => redoHistory.isNotEmpty;
+
+  GameSession withUndoSnapshot() {
+    final history = [...undoHistory, GameSessionUndoSnapshot.capture(this)];
+    if (history.length > maxUndoHistoryLength) {
+      history.removeAt(0);
+    }
+    return copy(
+      undoHistory: List.unmodifiable(history),
+      redoHistory: const [],
+    );
+  }
+
+  GameSession undoLastAction() {
+    if (!canUndo) return this;
+
+    final currentSnapshot = GameSessionUndoSnapshot.capture(this);
+    final redo = [...redoHistory, currentSnapshot];
+    if (redo.length > maxUndoHistoryLength) redo.removeAt(0);
+
+    return _restoreSnapshot(
+      undoHistory.last,
+      undoHistory: undoHistory.sublist(0, undoHistory.length - 1),
+      redoHistory: redo,
+    );
+  }
+
+  GameSession redoLastAction() {
+    if (!canRedo) return this;
+
+    final undo = [...undoHistory, GameSessionUndoSnapshot.capture(this)];
+    if (undo.length > maxUndoHistoryLength) undo.removeAt(0);
+
+    return _restoreSnapshot(
+      redoHistory.last,
+      undoHistory: undo,
+      redoHistory: redoHistory.sublist(0, redoHistory.length - 1),
+    );
+  }
+
+  GameSession _restoreSnapshot(
+    GameSessionUndoSnapshot snapshot, {
+    required List<GameSessionUndoSnapshot> undoHistory,
+    required List<GameSessionUndoSnapshot> redoHistory,
+  }) {
+    final restoredTopicsMetadata = <Topic, TopicMetadata>{};
+    for (final topic in quiz.topics) {
+      final metadata = snapshot.topicsMetadataById[topic.id];
+      if (metadata != null) restoredTopicsMetadata[topic] = metadata;
+    }
+    final restoredActiveTopic = snapshot.activeTopicId == null
+        ? null
+        : quiz.topics.firstWhereOrNull(
+            (topic) => topic.id == snapshot.activeTopicId,
+          );
+
+    return copy(
+      activeTopicGenerator: () => restoredActiveTopic,
+      teams: snapshot.teams,
+      topicsMetadata: restoredTopicsMetadata,
+      status: snapshot.status,
+      undoHistory: List.unmodifiable(undoHistory),
+      redoHistory: List.unmodifiable(redoHistory),
+    );
+  }
 
   GameSession switchTopicMetadata({
     required Topic topic,

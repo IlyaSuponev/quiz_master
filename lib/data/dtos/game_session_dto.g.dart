@@ -22,30 +22,40 @@ const GameSessionDtoSchema = CollectionSchema(
       name: r'activeTopicId',
       type: IsarType.long,
     ),
-    r'scorePointsForEasy': PropertySchema(
+    r'redoHistoryJson': PropertySchema(
       id: 1,
+      name: r'redoHistoryJson',
+      type: IsarType.string,
+    ),
+    r'scorePointsForEasy': PropertySchema(
+      id: 2,
       name: r'scorePointsForEasy',
       type: IsarType.long,
     ),
     r'scorePointsForHard': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'scorePointsForHard',
       type: IsarType.long,
     ),
-    r'status': PropertySchema(id: 3, name: r'status', type: IsarType.string),
+    r'status': PropertySchema(id: 4, name: r'status', type: IsarType.string),
     r'teams': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'teams',
       type: IsarType.objectList,
 
       target: r'TeamDto',
     ),
     r'topicsMetadata': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'topicsMetadata',
       type: IsarType.objectList,
 
       target: r'TopicMetadataKeyValueDto',
+    ),
+    r'undoHistoryJson': PropertySchema(
+      id: 7,
+      name: r'undoHistoryJson',
+      type: IsarType.string,
     ),
   },
 
@@ -81,6 +91,12 @@ int _gameSessionDtoEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.redoHistoryJson;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.status.length * 3;
   bytesCount += 3 + object.teams.length * 3;
   {
@@ -102,6 +118,12 @@ int _gameSessionDtoEstimateSize(
       );
     }
   }
+  {
+    final value = object.undoHistoryJson;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -112,21 +134,23 @@ void _gameSessionDtoSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeLong(offsets[0], object.activeTopicId);
-  writer.writeLong(offsets[1], object.scorePointsForEasy);
-  writer.writeLong(offsets[2], object.scorePointsForHard);
-  writer.writeString(offsets[3], object.status);
+  writer.writeString(offsets[1], object.redoHistoryJson);
+  writer.writeLong(offsets[2], object.scorePointsForEasy);
+  writer.writeLong(offsets[3], object.scorePointsForHard);
+  writer.writeString(offsets[4], object.status);
   writer.writeObjectList<TeamDto>(
-    offsets[4],
+    offsets[5],
     allOffsets,
     TeamDtoSchema.serialize,
     object.teams,
   );
   writer.writeObjectList<TopicMetadataKeyValueDto>(
-    offsets[5],
+    offsets[6],
     allOffsets,
     TopicMetadataKeyValueDtoSchema.serialize,
     object.topicsMetadata,
   );
+  writer.writeString(offsets[7], object.undoHistoryJson);
 }
 
 GameSessionDto _gameSessionDtoDeserialize(
@@ -138,12 +162,13 @@ GameSessionDto _gameSessionDtoDeserialize(
   final object = GameSessionDto();
   object.activeTopicId = reader.readLong(offsets[0]);
   object.id = id;
-  object.scorePointsForEasy = reader.readLong(offsets[1]);
-  object.scorePointsForHard = reader.readLong(offsets[2]);
-  object.status = reader.readString(offsets[3]);
+  object.redoHistoryJson = reader.readStringOrNull(offsets[1]);
+  object.scorePointsForEasy = reader.readLong(offsets[2]);
+  object.scorePointsForHard = reader.readLong(offsets[3]);
+  object.status = reader.readString(offsets[4]);
   object.teams =
       reader.readObjectList<TeamDto>(
-        offsets[4],
+        offsets[5],
         TeamDtoSchema.deserialize,
         allOffsets,
         TeamDto(),
@@ -151,12 +176,13 @@ GameSessionDto _gameSessionDtoDeserialize(
       [];
   object.topicsMetadata =
       reader.readObjectList<TopicMetadataKeyValueDto>(
-        offsets[5],
+        offsets[6],
         TopicMetadataKeyValueDtoSchema.deserialize,
         allOffsets,
         TopicMetadataKeyValueDto(),
       ) ??
       [];
+  object.undoHistoryJson = reader.readStringOrNull(offsets[7]);
   return object;
 }
 
@@ -170,12 +196,14 @@ P _gameSessionDtoDeserializeProp<P>(
     case 0:
       return (reader.readLong(offset)) as P;
     case 1:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
       return (reader.readLong(offset)) as P;
     case 3:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 4:
+      return (reader.readString(offset)) as P;
+    case 5:
       return (reader.readObjectList<TeamDto>(
                 offset,
                 TeamDtoSchema.deserialize,
@@ -184,7 +212,7 @@ P _gameSessionDtoDeserializeProp<P>(
               ) ??
               [])
           as P;
-    case 5:
+    case 6:
       return (reader.readObjectList<TopicMetadataKeyValueDto>(
                 offset,
                 TopicMetadataKeyValueDtoSchema.deserialize,
@@ -193,6 +221,8 @@ P _gameSessionDtoDeserializeProp<P>(
               ) ??
               [])
           as P;
+    case 7:
+      return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -407,6 +437,165 @@ extension GameSessionDtoQueryFilter
           upper: upper,
           includeUpper: includeUpper,
         ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'redoHistoryJson'),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'redoHistoryJson'),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'redoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'redoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'redoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'redoHistoryJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'redoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'redoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'redoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'redoHistoryJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'redoHistoryJson', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  redoHistoryJsonIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'redoHistoryJson', value: ''),
       );
     });
   }
@@ -767,6 +956,165 @@ extension GameSessionDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'undoHistoryJson'),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'undoHistoryJson'),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'undoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'undoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'undoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'undoHistoryJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'undoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'undoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'undoHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'undoHistoryJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'undoHistoryJson', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  undoHistoryJsonIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'undoHistoryJson', value: ''),
+      );
+    });
+  }
 }
 
 extension GameSessionDtoQueryObject
@@ -821,6 +1169,20 @@ extension GameSessionDtoQuerySortBy
   }
 
   QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByRedoHistoryJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'redoHistoryJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByRedoHistoryJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'redoHistoryJson', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
   sortByScorePointsForEasy() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scorePointsForEasy', Sort.asc);
@@ -860,6 +1222,20 @@ extension GameSessionDtoQuerySortBy
       return query.addSortBy(r'status', Sort.desc);
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByUndoHistoryJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'undoHistoryJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByUndoHistoryJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'undoHistoryJson', Sort.desc);
+    });
+  }
 }
 
 extension GameSessionDtoQuerySortThenBy
@@ -887,6 +1263,20 @@ extension GameSessionDtoQuerySortThenBy
   QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByRedoHistoryJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'redoHistoryJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByRedoHistoryJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'redoHistoryJson', Sort.desc);
     });
   }
 
@@ -930,6 +1320,20 @@ extension GameSessionDtoQuerySortThenBy
       return query.addSortBy(r'status', Sort.desc);
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByUndoHistoryJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'undoHistoryJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByUndoHistoryJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'undoHistoryJson', Sort.desc);
+    });
+  }
 }
 
 extension GameSessionDtoQueryWhereDistinct
@@ -938,6 +1342,16 @@ extension GameSessionDtoQueryWhereDistinct
   distinctByActiveTopicId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'activeTopicId');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
+  distinctByRedoHistoryJson({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'redoHistoryJson',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
@@ -962,6 +1376,16 @@ extension GameSessionDtoQueryWhereDistinct
       return query.addDistinctBy(r'status', caseSensitive: caseSensitive);
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
+  distinctByUndoHistoryJson({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'undoHistoryJson',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
 }
 
 extension GameSessionDtoQueryProperty
@@ -975,6 +1399,13 @@ extension GameSessionDtoQueryProperty
   QueryBuilder<GameSessionDto, int, QQueryOperations> activeTopicIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'activeTopicId');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, String?, QQueryOperations>
+  redoHistoryJsonProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'redoHistoryJson');
     });
   }
 
@@ -1009,6 +1440,13 @@ extension GameSessionDtoQueryProperty
   topicsMetadataProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'topicsMetadata');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, String?, QQueryOperations>
+  undoHistoryJsonProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'undoHistoryJson');
     });
   }
 }

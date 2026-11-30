@@ -259,6 +259,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get undoLastAction => 'Undo last action (Ctrl+Z)';
+
+  @override
+  String get actionUndone => 'Last action undone';
+
+  @override
+  String couldNotUndoAction(Object error) {
+    return 'Could not undo the action: $error';
+  }
+
+  @override
+  String get redoLastAction => 'Redo last undone action (Ctrl+Y)';
+
+  @override
+  String get actionRedone => 'Action redone';
+
+  @override
+  String couldNotRedoAction(Object error) {
+    return 'Could not redo the action: $error';
+  }
+
+  @override
   String get closeQuestion => 'Close question';
 
   @override

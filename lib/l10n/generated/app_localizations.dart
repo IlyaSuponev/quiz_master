@@ -542,6 +542,42 @@ abstract class AppLocalizations {
   /// **'Could not announce the winner: {error}'**
   String couldNotAnnounceWinner(Object error);
 
+  /// No description provided for @undoLastAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last action (Ctrl+Z)'**
+  String get undoLastAction;
+
+  /// No description provided for @actionUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Last action undone'**
+  String get actionUndone;
+
+  /// No description provided for @couldNotUndoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the action: {error}'**
+  String couldNotUndoAction(Object error);
+
+  /// No description provided for @redoLastAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo last undone action (Ctrl+Y)'**
+  String get redoLastAction;
+
+  /// No description provided for @actionRedone.
+  ///
+  /// In en, this message translates to:
+  /// **'Action redone'**
+  String get actionRedone;
+
+  /// No description provided for @couldNotRedoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not redo the action: {error}'**
+  String couldNotRedoAction(Object error);
+
   /// No description provided for @closeQuestion.
   ///
   /// In en, this message translates to:

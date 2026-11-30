@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
@@ -76,6 +78,139 @@ void main() {
       );
 
       expect(session.winners.map((team) => team.name), ['Team A', 'Team B']);
+    });
+
+    test('undo restores score and the question completed with that score', () {
+      final initial = sessionWith(metadata: {topicA: TopicMetadata.init()});
+      final activeMetadata = TopicMetadata(
+        easyQuestionMetadata: QuestionMetadata.active,
+        hardQuestionMetadata: QuestionMetadata.inGame,
+      );
+      final activeSession = initial
+          .withUndoSnapshot()
+          .copy(activeTopicGenerator: () => topicA)
+          .switchTopicMetadata(topic: topicA, meta: activeMetadata);
+      final scoredSession = activeSession.withUndoSnapshot().copy(
+        activeTopicGenerator: () => null,
+        teams: [
+          activeSession.teams.first.copy(score: 6),
+          activeSession.teams.last,
+        ],
+        topicsMetadata: {topicA: activeMetadata.approveActive()},
+      );
+
+      final restored = scoredSession.undoLastAction();
+
+      expect(restored.teams.first.score, 5);
+      expect(restored.activeTopic?.id, topicA.id);
+      expect(
+        restored.topicsMetadata[topicA]?.easyQuestionMetadata,
+        QuestionMetadata.active,
+      );
+      expect(restored.canUndo, isTrue);
+
+      final restoredBeforeActivation = restored.undoLastAction();
+      expect(restoredBeforeActivation.activeTopic, isNull);
+      expect(restoredBeforeActivation.teams.first.score, 5);
+      expect(
+        restoredBeforeActivation.topicsMetadata[topicA]?.easyQuestionMetadata,
+        QuestionMetadata.inGame,
+      );
+      expect(restoredBeforeActivation.canUndo, isFalse);
+      expect(restoredBeforeActivation.canRedo, isTrue);
+
+      final redoneActivation = restoredBeforeActivation.redoLastAction();
+      expect(redoneActivation.activeTopic?.id, topicA.id);
+      expect(redoneActivation.teams.first.score, 5);
+
+      final redoneScore = redoneActivation.redoLastAction();
+      expect(redoneScore.activeTopic, isNull);
+      expect(redoneScore.teams.first.score, 6);
+      expect(
+        redoneScore.topicsMetadata[topicA]?.easyQuestionMetadata,
+        QuestionMetadata.approved,
+      );
+      expect(redoneScore.canRedo, isFalse);
+      expect(redoneScore.canUndo, isTrue);
+    });
+
+    test('a new action after undo clears the redo history', () {
+      final initial = sessionWith(metadata: const {});
+      final changed = initial.withUndoSnapshot().copy(
+        teams: [initial.teams.first.copy(score: 15)],
+      );
+      final undone = changed.undoLastAction();
+      expect(undone.canRedo, isTrue);
+
+      final nextAction = undone.withUndoSnapshot().copy(
+        teams: [undone.teams.first.copy(score: 20)],
+      );
+
+      expect(nextAction.canRedo, isFalse);
+      expect(nextAction.canUndo, isTrue);
+    });
+
+    test('undo restores the game status after announcing winners', () {
+      final session = sessionWith(
+        metadata: {topicA: completedTopic, topicB: completedTopic},
+      );
+      final finished = session.withUndoSnapshot().copy(
+        status: GameStatus.finish,
+      );
+
+      final restored = finished.undoLastAction();
+
+      expect(restored.status, GameStatus.inGame);
+      expect(restored.canAnnounceWinner, isTrue);
+    });
+
+    test('undo snapshots survive JSON serialization', () {
+      final session = sessionWith(
+        metadata: {
+          topicA: TopicMetadata(
+            easyQuestionMetadata: QuestionMetadata.active,
+            hardQuestionMetadata: QuestionMetadata.approved,
+          ),
+        },
+      ).copy(activeTopicGenerator: () => topicA);
+      final snapshot = GameSessionUndoSnapshot.capture(session);
+      final decoded =
+          jsonDecode(jsonEncode(snapshot.toJson())) as Map<String, dynamic>;
+
+      final restored = GameSessionUndoSnapshot.fromJson(decoded);
+
+      expect(restored.activeTopicId, topicA.id);
+      expect(restored.teams.map((team) => team.score), [5, 10]);
+      expect(
+        restored.topicsMetadataById[topicA.id]?.easyQuestionMetadata,
+        QuestionMetadata.active,
+      );
+      expect(
+        restored.topicsMetadataById[topicA.id]?.hardQuestionMetadata,
+        QuestionMetadata.approved,
+      );
+      expect(restored.status, GameStatus.inGame);
+    });
+
+    test('keeps only the most recent 20 undo snapshots', () {
+      var session = sessionWith(metadata: const {});
+      for (
+        var score = 1;
+        score <= GameSession.maxUndoHistoryLength + 3;
+        score++
+      ) {
+        session = session.withUndoSnapshot().copy(
+          teams: [Team(name: 'Team A', score: score)],
+        );
+      }
+
+      expect(session.undoHistory, hasLength(GameSession.maxUndoHistoryLength));
+      for (var i = 0; i < GameSession.maxUndoHistoryLength; i++) {
+        session = session.undoLastAction();
+      }
+
+      expect(session.canUndo, isFalse);
+      expect(session.teams.single.score, 3);
     });
   });
 }

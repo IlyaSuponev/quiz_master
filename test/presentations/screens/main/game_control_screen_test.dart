@@ -1,0 +1,99 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
+import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/presentations/apps/app_localization_config.dart';
+import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
+import 'package:result_dart/result_dart.dart';
+
+void main() {
+  testWidgets('Ctrl+Z undoes and Ctrl+Y or Ctrl+Shift+Z redoes', (
+    tester,
+  ) async {
+    final beforeChange = const GameSessionUndoSnapshot(
+      activeTopicId: null,
+      teams: [Team(name: 'Team A', score: 0)],
+      topicsMetadataById: {},
+      status: GameStatus.inGame,
+    );
+    final repository = _InMemoryGameSessionRepository(
+      GameSession(
+        quiz: Quiz.empty(title: 'Quiz'),
+        activeTopic: null,
+        scorePointsForEasy: 5,
+        scorePointsForHard: 10,
+        teams: const [Team(name: 'Team A', score: 1)],
+        topicsMetadata: const {},
+        status: GameStatus.inGame,
+        undoHistory: [beforeChange],
+      ),
+    );
+    addTearDown(repository.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationDelegates,
+        home: GameControlScreen(repo: repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _pressShortcut(tester, LogicalKeyboardKey.keyZ);
+    await tester.pumpAndSettle();
+    expect(repository.session.teams.single.score, 0);
+    expect(repository.session.canRedo, isTrue);
+
+    await _pressShortcut(tester, LogicalKeyboardKey.keyY);
+    await tester.pumpAndSettle();
+    expect(repository.session.teams.single.score, 1);
+    expect(repository.session.canRedo, isFalse);
+
+    await _pressShortcut(tester, LogicalKeyboardKey.keyZ);
+    await tester.pumpAndSettle();
+    await _pressShortcut(tester, LogicalKeyboardKey.keyZ, shift: true);
+    await tester.pumpAndSettle();
+    expect(repository.session.teams.single.score, 1);
+  });
+}
+
+Future<void> _pressShortcut(
+  WidgetTester tester,
+  LogicalKeyboardKey key, {
+  bool shift = false,
+}) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyDownEvent(key);
+  await tester.sendKeyUpEvent(key);
+  if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+}
+
+class _InMemoryGameSessionRepository extends IsarGameSessionRepository {
+  _InMemoryGameSessionRepository(this.session)
+    : super(db: IsarDatabase.instance);
+
+  GameSession session;
+  final _updates = StreamController<GameSession>.broadcast();
+
+  @override
+  Stream<Result<List<GameSession>>> watch() async* {
+    yield Success([session]);
+    yield* _updates.stream.map((updated) => Success([updated]));
+  }
+
+  @override
+  Future<Result<GameSession>> update(GameSession model) async {
+    session = model;
+    _updates.add(model);
+    return Success(model);
+  }
+
+  Future<void> dispose() => _updates.close();
+}

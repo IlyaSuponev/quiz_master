@@ -259,6 +259,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get undoLastAction => 'Отменить последнее действие (Ctrl+Z)';
+
+  @override
+  String get actionUndone => 'Последнее действие отменено';
+
+  @override
+  String couldNotUndoAction(Object error) {
+    return 'Не удалось отменить действие: $error';
+  }
+
+  @override
+  String get redoLastAction => 'Повторить отменённое действие (Ctrl+Y)';
+
+  @override
+  String get actionRedone => 'Действие повторено';
+
+  @override
+  String couldNotRedoAction(Object error) {
+    return 'Не удалось повторить действие: $error';
+  }
+
+  @override
   String get closeQuestion => 'Закрыть вопрос';
 
   @override
