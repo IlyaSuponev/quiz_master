@@ -18,6 +18,11 @@
   "selectQuizzesToExport": "Выберите викторины для экспорта",
   "selectAll": "Выбрать всё",
   "importComplete": "Импорт завершён",
+  "reviewImport": "Проверка импорта",
+  "importPreviewHint": "Выберите викторины для импорта. Совпадения названий или текстов — это предупреждения, а не доказательство дубликата.",
+  "importPreviewCounts": "Темы: {topics}; вопросы: {questions}; изображения: {images}; видео: {videos}",
+  "importSelectedQuizzes": "Импортировать выбранное",
+  "noImportableQuizzes": "В выбранных файлах не найдено викторин для импорта.",
   "close": "Закрыть",
   "exportedQuizCount": "Викторин сохранено: {count}",
   "transferError": "Ошибка переноса данных: {error}",
@@ -32,6 +37,8 @@
   "comparePossibleCopies": "Сравнить возможные копии",
   "possibleCopyStillExists": "Совпадение по названию или тексту осталось. Предупреждение о возможной копии сохраняется.",
   "possibleCopyResolved": "Названия или тексты различаются. Предупреждение о возможной копии снято.",
+  "valuesDiffer": "Различается",
+  "identicalQuestionsMerged": "Одинаковые вопросы объединены в один общий вопрос.",
   "firstCopy": "Первый вариант",
   "secondCopy": "Второй вариант",
   "editFirstCopy": "Изменить первый",
@@ -143,5 +150,6 @@
   "@exportedQuizCount": { "placeholders": { "count": { "type": "int" } } },
   "@transferError": { "placeholders": { "error": {} } },
   "@exportedQuizCountWithMissingMedia": { "placeholders": { "count": { "type": "int" }, "missing": { "type": "int" } } },
+  "@importPreviewCounts": { "placeholders": { "topics": { "type": "int" }, "questions": { "type": "int" }, "images": { "type": "int" }, "videos": { "type": "int" } } },
   "@possibleCopyBadge": { "placeholders": { "count": { "type": "int" } } }
 }

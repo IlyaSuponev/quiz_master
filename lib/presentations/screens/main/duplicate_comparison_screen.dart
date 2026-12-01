@@ -11,7 +11,23 @@ typedef DuplicateComparisonMatchChecker = bool Function(
   Object first,
   Object second,
 );
-typedef DuplicateComparisonEditAction = Future<Object?> Function();
+typedef DuplicateComparisonEditAction =
+    Future<DuplicateComparisonEditResult?> Function(
+      Object first,
+      Object second,
+    );
+
+class DuplicateComparisonEditResult {
+  const DuplicateComparisonEditResult({
+    required this.firstModel,
+    required this.secondModel,
+    this.merged = false,
+  });
+
+  final Object firstModel;
+  final Object secondModel;
+  final bool merged;
+}
 
 class DuplicateComparisonField {
   const DuplicateComparisonField({
@@ -51,8 +67,8 @@ class DuplicateComparisonScreen extends StatefulWidget {
     required Quiz second,
     required String noTopics,
     required String noAttachment,
-    required Future<Quiz?> Function() onEditFirst,
-    required Future<Quiz?> Function() onEditSecond,
+    required Future<Quiz?> Function(Quiz current) onEditFirst,
+    required Future<Quiz?> Function(Quiz current) onEditSecond,
   }) => DuplicateComparisonScreen._(
     title: 'quiz',
     firstModel: first,
@@ -63,16 +79,32 @@ class DuplicateComparisonScreen extends StatefulWidget {
     hasMatchingKey: (first, second) =>
         normalizeDuplicateKey((first as Quiz).title) ==
         normalizeDuplicateKey((second as Quiz).title),
-    onEditFirst: onEditFirst,
-    onEditSecond: onEditSecond,
+    onEditFirst: (firstModel, secondModel) async {
+      final updated = await onEditFirst(firstModel as Quiz);
+      return updated == null
+          ? null
+          : DuplicateComparisonEditResult(
+              firstModel: updated,
+              secondModel: secondModel,
+            );
+    },
+    onEditSecond: (firstModel, secondModel) async {
+      final updated = await onEditSecond(secondModel as Quiz);
+      return updated == null
+          ? null
+          : DuplicateComparisonEditResult(
+              firstModel: firstModel,
+              secondModel: updated,
+            );
+    },
   );
 
   static DuplicateComparisonScreen topics({
     required Topic first,
     required Topic second,
     required String noAttachment,
-    required Future<Topic?> Function() onEditFirst,
-    required Future<Topic?> Function() onEditSecond,
+    required Future<Topic?> Function(Topic current) onEditFirst,
+    required Future<Topic?> Function(Topic current) onEditSecond,
   }) => DuplicateComparisonScreen._(
     title: 'topic',
     firstModel: first,
@@ -83,16 +115,34 @@ class DuplicateComparisonScreen extends StatefulWidget {
     hasMatchingKey: (first, second) =>
         normalizeDuplicateKey((first as Topic).title) ==
         normalizeDuplicateKey((second as Topic).title),
-    onEditFirst: onEditFirst,
-    onEditSecond: onEditSecond,
+    onEditFirst: (firstModel, secondModel) async {
+      final updated = await onEditFirst(firstModel as Topic);
+      return updated == null
+          ? null
+          : DuplicateComparisonEditResult(
+              firstModel: updated,
+              secondModel: secondModel,
+            );
+    },
+    onEditSecond: (firstModel, secondModel) async {
+      final updated = await onEditSecond(secondModel as Topic);
+      return updated == null
+          ? null
+          : DuplicateComparisonEditResult(
+              firstModel: firstModel,
+              secondModel: updated,
+            );
+    },
   );
 
   static DuplicateComparisonScreen questions({
     required Question first,
     required Question second,
     required String noAttachment,
-    required Future<Question?> Function() onEditFirst,
-    required Future<Question?> Function() onEditSecond,
+    required Future<Question?> Function(Question current) onEditFirst,
+    required Future<Question?> Function(Question current) onEditSecond,
+    required Future<Question?> Function(Question survivor, Question duplicate)
+    mergeIfDuplicate,
   }) => DuplicateComparisonScreen._(
     title: 'question',
     firstModel: first,
@@ -103,8 +153,40 @@ class DuplicateComparisonScreen extends StatefulWidget {
     hasMatchingKey: (first, second) =>
         normalizeDuplicateKey((first as Question).text) ==
         normalizeDuplicateKey((second as Question).text),
-    onEditFirst: onEditFirst,
-    onEditSecond: onEditSecond,
+    onEditFirst: (firstModel, secondModel) async {
+      final first = firstModel as Question;
+      final second = secondModel as Question;
+      final updated = await onEditFirst(first);
+      if (updated == null) return null;
+      final canonical = await mergeIfDuplicate(second, updated);
+      return canonical == null
+          ? DuplicateComparisonEditResult(
+              firstModel: updated,
+              secondModel: second,
+            )
+          : DuplicateComparisonEditResult(
+              firstModel: canonical,
+              secondModel: canonical,
+              merged: true,
+            );
+    },
+    onEditSecond: (firstModel, secondModel) async {
+      final first = firstModel as Question;
+      final second = secondModel as Question;
+      final updated = await onEditSecond(second);
+      if (updated == null) return null;
+      final canonical = await mergeIfDuplicate(first, updated);
+      return canonical == null
+          ? DuplicateComparisonEditResult(
+              firstModel: first,
+              secondModel: updated,
+            )
+          : DuplicateComparisonEditResult(
+              firstModel: canonical,
+              secondModel: canonical,
+              merged: true,
+            );
+    },
   );
 
   static List<DuplicateComparisonField> _quizFields(
@@ -209,6 +291,7 @@ class _DuplicateComparisonScreenState extends State<DuplicateComparisonScreen> {
   late Object _firstModel;
   late Object _secondModel;
   bool _isEditing = false;
+  bool _identicalQuestionsMerged = false;
 
   @override
   void initState() {
@@ -221,17 +304,15 @@ class _DuplicateComparisonScreenState extends State<DuplicateComparisonScreen> {
     if (_isEditing) return;
     setState(() => _isEditing = true);
     try {
-      final updatedModel = await (first
-          ? widget.onEditFirst()
-          : widget.onEditSecond());
+      final result = await (first
+          ? widget.onEditFirst(_firstModel, _secondModel)
+          : widget.onEditSecond(_firstModel, _secondModel));
       if (!mounted) return;
       setState(() {
-        if (updatedModel != null) {
-          if (first) {
-            _firstModel = updatedModel;
-          } else {
-            _secondModel = updatedModel;
-          }
+        if (result != null) {
+          _firstModel = result.firstModel;
+          _secondModel = result.secondModel;
+          _identicalQuestionsMerged = result.merged;
         }
         _isEditing = false;
       });
@@ -323,7 +404,9 @@ class _DuplicateComparisonScreenState extends State<DuplicateComparisonScreen> {
               : colorScheme.onPrimaryContainer,
         ),
         title: Text(
-          stillMatches
+          _identicalQuestionsMerged
+              ? l10n.identicalQuestionsMerged
+              : stillMatches
               ? l10n.possibleCopyStillExists
               : l10n.possibleCopyResolved,
         ),
@@ -379,7 +462,23 @@ class _DuplicateComparisonScreenState extends State<DuplicateComparisonScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                if (differs)
+                  Chip(
+                    avatar: const Icon(Icons.compare_arrows, size: 16),
+                    label: Text(l10n.valuesDiffer),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                  ),
+              ],
+            ),
             const SizedBox(height: 8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

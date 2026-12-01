@@ -1,9 +1,14 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
 import 'package:quiz_master/data/dtos/topic_dto.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
@@ -102,6 +107,97 @@ class IsarQuestionRepository extends ModelRepository<Question> {
         error is Exception ? error : Exception(error.toString()),
       );
     }
+  }
+
+  Future<Result<bool>> mergeIfIdenticalQuestions(
+    Question survivor,
+    Question duplicate,
+  ) async {
+    if (survivor.id == duplicate.id) return successOf(false);
+
+    try {
+      if (await _questionContentKey(survivor) !=
+          await _questionContentKey(duplicate)) {
+        return successOf(false);
+      }
+
+      String? duplicateVideoId;
+      final result = await db.execute<bool>((isar) async {
+        final survivorDto = await isar.questionDtos.get(survivor.id);
+        final duplicateDto = await isar.questionDtos.get(duplicate.id);
+        if (survivorDto == null || duplicateDto == null) {
+          throw Exception('A question to merge no longer exists.');
+        }
+        duplicateVideoId = duplicateDto.visualAttachment?.videoFileId;
+
+        final easyTopics = await isar.topicDtos
+            .filter()
+            .easyQuestion((question) => question.idEqualTo(duplicate.id))
+            .findAll();
+        final hardTopics = await isar.topicDtos
+            .filter()
+            .hardQuestion((question) => question.idEqualTo(duplicate.id))
+            .findAll();
+
+        return isar.writeTxn(() async {
+          for (final topic in easyTopics) {
+            topic.easyQuestion.value = survivorDto;
+            await topic.easyQuestion.save();
+          }
+          for (final topic in hardTopics) {
+            topic.hardQuestion.value = survivorDto;
+            await topic.hardQuestion.save();
+          }
+          await isar.questionDtos.delete(duplicate.id);
+          return true;
+        });
+      });
+
+      if (result.isSuccess() &&
+          result.getOrThrow() &&
+          duplicateVideoId != null) {
+        final questionsResult = await readAll();
+        final isUnused = questionsResult.fold(
+          (questions) => !questions.any(
+            (question) => question.media?.videoFileId == duplicateVideoId,
+          ),
+          (_) => false,
+        );
+        if (isUnused) await _tryDeleteVideo(duplicateVideoId);
+      }
+      return result;
+    } catch (error) {
+      return failureOf(
+        error is Exception ? error : Exception(error.toString()),
+      );
+    }
+  }
+
+  Future<String> _questionContentKey(Question question) async {
+    final media = question.media;
+    String? mediaHash;
+    if (media != null) {
+      if (media.type == QuestionMediaType.image) {
+        mediaHash = sha256.convert(media.imageBytes!).toString();
+      } else {
+        final path =
+            media.sourcePath ??
+            await _videoStorage.resolveVideo(media.videoFileId!);
+        mediaHash = (await sha256.bind(File(path).openRead()).first).toString();
+      }
+    }
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              normalizeDuplicateKey(question.text),
+              normalizeDuplicateKey(question.answer),
+              media?.type.name,
+              mediaHash,
+            ]),
+          ),
+        )
+        .toString();
   }
 
   @override

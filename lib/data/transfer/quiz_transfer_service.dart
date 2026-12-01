@@ -73,6 +73,79 @@ class QuizImportReport {
   final List<String> errors;
 }
 
+class QuizPackagePreview {
+  const QuizPackagePreview({
+    required this.packageIndex,
+    required this.fileName,
+    required this.quizzes,
+    this.error,
+  });
+
+  final int packageIndex;
+  final String fileName;
+  final List<QuizImportPreview> quizzes;
+  final String? error;
+}
+
+class QuizImportPreview {
+  const QuizImportPreview({
+    required this.packageIndex,
+    required this.quizIndex,
+    required this.title,
+    required this.description,
+    required this.topics,
+    required this.conflicts,
+  });
+
+  final int packageIndex;
+  final int quizIndex;
+  final String title;
+  final String description;
+  final List<QuizImportTopicPreview> topics;
+  final List<QuizImportConflict> conflicts;
+
+  int get questionCount => topics.length * 2;
+  int get imageCount => topics.fold(0, (n, topic) => n + topic.imageCount);
+  int get videoCount => topics.fold(0, (n, topic) => n + topic.videoCount);
+}
+
+class QuizImportTopicPreview {
+  const QuizImportTopicPreview({
+    required this.title,
+    required this.description,
+    required this.easyQuestion,
+    required this.hardQuestion,
+  });
+
+  final String title;
+  final String description;
+  final QuizImportQuestionPreview easyQuestion;
+  final QuizImportQuestionPreview hardQuestion;
+
+  int get imageCount => [
+    easyQuestion,
+    hardQuestion,
+  ].where((question) => question.mediaType == QuestionMediaType.image).length;
+  int get videoCount => [
+    easyQuestion,
+    hardQuestion,
+  ].where((question) => question.mediaType == QuestionMediaType.video).length;
+}
+
+class QuizImportQuestionPreview {
+  const QuizImportQuestionPreview({
+    required this.text,
+    required this.answer,
+    required this.mediaType,
+    required this.mediaFileName,
+  });
+
+  final String text;
+  final String answer;
+  final QuestionMediaType? mediaType;
+  final String? mediaFileName;
+}
+
 class QuizTransferService {
   QuizTransferService({
     required this.db,
@@ -93,6 +166,162 @@ class QuizTransferService {
   final IsarQuizRepository quizRepository;
   final IsarTopicRepository topicRepository;
   final IsarQuestionRepository questionRepository;
+
+  Future<List<QuizPackagePreview>> previewPackages(
+    List<Uint8List> packageBytes, {
+    List<String>? fileNames,
+  }) async {
+    final existingQuizzes = _unwrap(await quizRepository.readAll());
+    final existingTopics = _unwrap(await topicRepository.readAll());
+    final existingQuestions = _unwrap(await questionRepository.readAll());
+    final incoming = <_IncomingQuizPreviewDraft>[];
+    final errors = <int, String>{};
+
+    for (
+      var packageIndex = 0;
+      packageIndex < packageBytes.length;
+      packageIndex++
+    ) {
+      DecodedQuizPackage? decoded;
+      try {
+        decoded = await codec.decode(packageBytes[packageIndex]);
+        for (
+          var quizIndex = 0;
+          quizIndex < decoded.quizzes.length;
+          quizIndex++
+        ) {
+          final quiz = decoded.quizzes[quizIndex];
+          incoming.add(
+            _IncomingQuizPreviewDraft(
+              packageIndex: packageIndex,
+              quizIndex: quizIndex,
+              title: quiz.title,
+              description: quiz.description,
+              topics: [
+                for (final topic in quiz.topics)
+                  QuizImportTopicPreview(
+                    title: topic.title,
+                    description: topic.description,
+                    easyQuestion: _questionPreview(topic.easyQuestion),
+                    hardQuestion: _questionPreview(topic.hardQuestion),
+                  ),
+              ],
+            ),
+          );
+        }
+      } catch (error) {
+        errors[packageIndex] = error.toString();
+      } finally {
+        await decoded?.dispose();
+      }
+    }
+
+    final incomingTopics = incoming.expand((entry) => entry.topics);
+    final incomingQuestions = incomingTopics.expand(
+      (topic) => [topic.easyQuestion, topic.hardQuestion],
+    );
+    final conflictsByQuiz = <(int, int), List<QuizImportConflict>>{};
+    for (final entry in incoming) {
+      final conflicts = <QuizImportConflict>[];
+      final seen = <String>{};
+      for (final existing in existingQuizzes) {
+        if (normalizeDuplicateKey(existing.title) ==
+            normalizeDuplicateKey(entry.title)) {
+          _addConflict('quiz', entry.title, existing.title, conflicts, seen);
+        }
+      }
+      for (final other in incoming) {
+        if (!identical(other, entry) &&
+            normalizeDuplicateKey(other.title) ==
+                normalizeDuplicateKey(entry.title)) {
+          _addConflict('quiz', entry.title, other.title, conflicts, seen);
+        }
+      }
+
+      for (final topic in entry.topics) {
+        for (final existing in existingTopics) {
+          if (normalizeDuplicateKey(existing.title) ==
+              normalizeDuplicateKey(topic.title)) {
+            _addConflict('topic', topic.title, existing.title, conflicts, seen);
+          }
+        }
+        for (final other in incomingTopics) {
+          if (!identical(other, topic) &&
+              normalizeDuplicateKey(other.title) ==
+                  normalizeDuplicateKey(topic.title)) {
+            _addConflict('topic', topic.title, other.title, conflicts, seen);
+          }
+        }
+
+        for (final question in [topic.easyQuestion, topic.hardQuestion]) {
+          for (final existing in existingQuestions) {
+            if (normalizeDuplicateKey(existing.text) ==
+                normalizeDuplicateKey(question.text)) {
+              _addConflict(
+                'question',
+                question.text,
+                existing.text,
+                conflicts,
+                seen,
+              );
+            }
+          }
+          for (final other in incomingQuestions) {
+            if (!identical(other, question) &&
+                normalizeDuplicateKey(other.text) ==
+                    normalizeDuplicateKey(question.text)) {
+              _addConflict(
+                'question',
+                question.text,
+                other.text,
+                conflicts,
+                seen,
+              );
+            }
+          }
+        }
+      }
+      conflictsByQuiz[(entry.packageIndex, entry.quizIndex)] =
+          List.unmodifiable(conflicts);
+    }
+
+    final previewsByPackage = <int, List<QuizImportPreview>>{};
+    for (final entry in incoming) {
+      previewsByPackage
+          .putIfAbsent(entry.packageIndex, () => [])
+          .add(
+            QuizImportPreview(
+              packageIndex: entry.packageIndex,
+              quizIndex: entry.quizIndex,
+              title: entry.title,
+              description: entry.description,
+              topics: List.unmodifiable(entry.topics),
+              conflicts:
+                  conflictsByQuiz[(entry.packageIndex, entry.quizIndex)]!,
+            ),
+          );
+    }
+
+    return List.unmodifiable([
+      for (var index = 0; index < packageBytes.length; index++)
+        QuizPackagePreview(
+          packageIndex: index,
+          fileName: fileNames != null && index < fileNames.length
+              ? fileNames[index]
+              : 'Package ${index + 1}',
+          quizzes: List.unmodifiable(previewsByPackage[index] ?? const []),
+          error: errors[index],
+        ),
+    ]);
+  }
+
+  QuizImportQuestionPreview _questionPreview(Question question) =>
+      QuizImportQuestionPreview(
+        text: question.text,
+        answer: question.answer,
+        mediaType: question.media?.type,
+        mediaFileName: question.media?.fileName,
+      );
 
   Future<QuizExportResult> exportQuizzes(
     List<Quiz> quizzes, {
@@ -150,17 +379,44 @@ class QuizTransferService {
     return missing;
   }
 
-  Future<QuizImportReport> importPackages(List<Uint8List> packageBytes) async {
+  Future<QuizImportReport> importPackages(
+    List<Uint8List> packageBytes, {
+    Map<int, Set<int>>? selectedQuizIndices,
+  }) async {
     var importedQuizCount = 0;
     var skippedExactDuplicateCount = 0;
     final conflicts = <QuizImportConflict>[];
     final errors = <String>[];
 
     for (var index = 0; index < packageBytes.length; index++) {
+      if (selectedQuizIndices != null &&
+          (selectedQuizIndices[index]?.isEmpty ?? true)) {
+        continue;
+      }
       DecodedQuizPackage? decoded;
       try {
         decoded = await codec.decode(packageBytes[index]);
-        final result = await _importPackage(decoded.quizzes, conflicts);
+        final selected = selectedQuizIndices?[index];
+        final quizzes = selected == null
+            ? decoded.quizzes
+            : [
+                for (
+                  var quizIndex = 0;
+                  quizIndex < decoded.quizzes.length;
+                  quizIndex++
+                )
+                  if (selected.contains(quizIndex)) decoded.quizzes[quizIndex],
+              ];
+        final invalidIndices = selected?.where(
+          (quizIndex) => quizIndex < 0 || quizIndex >= decoded!.quizzes.length,
+        );
+        if (invalidIndices != null && invalidIndices.isNotEmpty) {
+          errors.add(
+            'Package ${index + 1}: selected quiz index is out of range.',
+          );
+          continue;
+        }
+        final result = await _importPackage(quizzes, conflicts);
         importedQuizCount += result.imported;
         skippedExactDuplicateCount += result.skipped;
       } catch (error) {
@@ -442,4 +698,20 @@ class QuizTransferService {
 
   T _unwrap<T extends Object>(Result<T> result) =>
       result.fold<T>((value) => value, (error) => throw error);
+}
+
+class _IncomingQuizPreviewDraft {
+  const _IncomingQuizPreviewDraft({
+    required this.packageIndex,
+    required this.quizIndex,
+    required this.title,
+    required this.description,
+    required this.topics,
+  });
+
+  final int packageIndex;
+  final int quizIndex;
+  final String title;
+  final String description;
+  final List<QuizImportTopicPreview> topics;
 }

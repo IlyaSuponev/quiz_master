@@ -206,6 +206,36 @@ abstract class AppLocalizations {
   /// **'Import complete'**
   String get importComplete;
 
+  /// No description provided for @reviewImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Review import'**
+  String get reviewImport;
+
+  /// No description provided for @importPreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the quizzes to import. Matching names or text are warnings, not proof of identical data.'**
+  String get importPreviewHint;
+
+  /// No description provided for @importPreviewCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics: {topics}; questions: {questions}; images: {images}; videos: {videos}'**
+  String importPreviewCounts(int topics, int questions, int images, int videos);
+
+  /// No description provided for @importSelectedQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Import selected'**
+  String get importSelectedQuizzes;
+
+  /// No description provided for @noImportableQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid quizzes were found in the selected files.'**
+  String get noImportableQuizzes;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
@@ -289,6 +319,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The title/text no longer matches. The possible-copy warning is resolved.'**
   String get possibleCopyResolved;
+
+  /// No description provided for @valuesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Different'**
+  String get valuesDiffer;
+
+  /// No description provided for @identicalQuestionsMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'The identical questions were merged into one shared question.'**
+  String get identicalQuestionsMerged;
 
   /// No description provided for @firstCopy.
   ///

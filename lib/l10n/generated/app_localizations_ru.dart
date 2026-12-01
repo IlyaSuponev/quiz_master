@@ -66,6 +66,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importComplete => 'Импорт завершён';
 
   @override
+  String get reviewImport => 'Проверка импорта';
+
+  @override
+  String get importPreviewHint =>
+      'Выберите викторины для импорта. Совпадения названий или текстов — это предупреждения, а не доказательство дубликата.';
+
+  @override
+  String importPreviewCounts(
+    int topics,
+    int questions,
+    int images,
+    int videos,
+  ) {
+    return 'Темы: $topics; вопросы: $questions; изображения: $images; видео: $videos';
+  }
+
+  @override
+  String get importSelectedQuizzes => 'Импортировать выбранное';
+
+  @override
+  String get noImportableQuizzes =>
+      'В выбранных файлах не найдено викторин для импорта.';
+
+  @override
   String get close => 'Закрыть';
 
   @override
@@ -123,6 +147,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get possibleCopyResolved =>
       'Названия или тексты различаются. Предупреждение о возможной копии снято.';
+
+  @override
+  String get valuesDiffer => 'Различается';
+
+  @override
+  String get identicalQuestionsMerged =>
+      'Одинаковые вопросы объединены в один общий вопрос.';
 
   @override
   String get firstCopy => 'Первый вариант';

@@ -16,6 +16,7 @@ import 'package:quiz_master/presentations/components/delete_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/duplicate_comparison_screen.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/quiz_edit_form.dart';
+import 'package:quiz_master/presentations/screens/main/lists/import_preview_dialog.dart';
 
 class QuizListScreen extends StatefulWidget {
   const QuizListScreen({super.key});
@@ -155,8 +156,10 @@ class _QuizListScreenState extends State<QuizListScreen> {
           second: other,
           noTopics: l10n.noTopicsForComparison,
           noAttachment: l10n.noAttachment,
-          onEditFirst: () => _editQuiz(quiz, repo, topicRepo, questionRepo),
-          onEditSecond: () => _editQuiz(other, repo, topicRepo, questionRepo),
+          onEditFirst: (current) =>
+              _editQuiz(current, repo, topicRepo, questionRepo),
+          onEditSecond: (current) =>
+              _editQuiz(current, repo, topicRepo, questionRepo),
         ),
       ),
     );
@@ -283,9 +286,29 @@ class _QuizListScreenState extends State<QuizListScreen> {
       for (final file in files) {
         packageBytes.add(await file.readAsBytes());
       }
-      final report = await QuizTransferService(db: _db)
-          .importPackages(packageBytes);
+      final service = QuizTransferService(db: _db);
+      final previews = await service.previewPackages(
+        packageBytes,
+        fileNames: files.map((file) => file.name).toList(),
+      );
       if (!mounted) return;
+
+      final selectedQuizIndices = await showDialog<Map<int, Set<int>>>(
+        context: context,
+        builder: (context) => ImportPreviewDialog(packages: previews),
+      );
+      if (selectedQuizIndices == null || !mounted) return;
+
+      final report = await service.importPackages(
+        packageBytes,
+        selectedQuizIndices: selectedQuizIndices,
+      );
+      if (!mounted) return;
+      final previewErrors = previews
+          .where((preview) => preview.error != null)
+          .map((preview) => '${preview.fileName}: ${preview.error}')
+          .toList();
+      final allErrors = [...previewErrors, ...report.errors];
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
@@ -318,9 +341,9 @@ class _QuizListScreenState extends State<QuizListScreen> {
                         ),
                       ),
                   ],
-                  if (report.errors.isNotEmpty) ...[
+                  if (allErrors.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    Text(l10n.importErrors(report.errors.join('\n'))),
+                    Text(l10n.importErrors(allErrors.join('\n'))),
                   ],
                 ],
               ),

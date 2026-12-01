@@ -111,8 +111,26 @@ class QuestionListScreen extends StatelessWidget {
           first: question,
           second: other,
           noAttachment: l10n.noAttachment,
-          onEditFirst: () => _editQuestion(context, repo, question),
-          onEditSecond: () => _editQuestion(context, repo, other),
+          onEditFirst: (current) => _editQuestion(context, repo, current),
+          onEditSecond: (current) => _editQuestion(context, repo, current),
+          mergeIfDuplicate: (survivor, duplicate) async {
+            final result = await repo.mergeIfIdenticalQuestions(
+              survivor,
+              duplicate,
+            );
+            return result.fold((merged) => merged ? survivor : null, (error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context)!
+                        .databaseError(error.toString()),
+                  ),
+                  backgroundColor: Colors.red,
+                ),
+              );
+              return null;
+            });
+          },
         ),
       ),
     );

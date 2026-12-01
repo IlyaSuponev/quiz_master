@@ -66,6 +66,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importComplete => 'Import complete';
 
   @override
+  String get reviewImport => 'Review import';
+
+  @override
+  String get importPreviewHint =>
+      'Choose the quizzes to import. Matching names or text are warnings, not proof of identical data.';
+
+  @override
+  String importPreviewCounts(
+    int topics,
+    int questions,
+    int images,
+    int videos,
+  ) {
+    return 'Topics: $topics; questions: $questions; images: $images; videos: $videos';
+  }
+
+  @override
+  String get importSelectedQuizzes => 'Import selected';
+
+  @override
+  String get noImportableQuizzes =>
+      'No valid quizzes were found in the selected files.';
+
+  @override
   String get close => 'Close';
 
   @override
@@ -123,6 +147,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get possibleCopyResolved =>
       'The title/text no longer matches. The possible-copy warning is resolved.';
+
+  @override
+  String get valuesDiffer => 'Different';
+
+  @override
+  String get identicalQuestionsMerged =>
+      'The identical questions were merged into one shared question.';
 
   @override
   String get firstCopy => 'First item';

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
@@ -10,6 +11,7 @@ import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
+import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
@@ -69,6 +71,158 @@ void main() {
     await database.close();
     if (await root.exists()) await root.delete(recursive: true);
   });
+
+  test('previews packages and imports only selected quizzes', () async {
+    final existingResult = await quizRepository.create(
+      Quiz.empty(title: 'Shared title'),
+    );
+    existingResult.fold((quiz) => quiz, (error) => throw error);
+
+    final videoSource = File('${sourceDirectory.path}/preview.mp4');
+    await videoSource.writeAsBytes([11, 22, 33], flush: true);
+    final duplicateByTitle = Quiz.empty(
+      title: ' shared   TITLE ',
+      description: 'Different content',
+    );
+    final selectedQuiz = Quiz(
+      title: 'Selected quiz',
+      description: 'Package details',
+      topics: {
+        Topic(
+          title: 'Media topic',
+          description: 'Topic description',
+          easyQuestion: Question(
+            text: 'Image question',
+            answer: 'Image answer',
+            media: QuestionMedia.image(
+              fileName: 'image.png',
+              bytes: Uint8List.fromList([1, 2, 3]),
+            ),
+          ),
+          hardQuestion: Question(
+            text: 'Video question',
+            answer: 'Video answer',
+            media: QuestionMedia.videoSource(
+              fileName: 'preview.mp4',
+              sourcePath: videoSource.path,
+            ),
+          ),
+        ),
+      },
+    );
+    final codec = QuizPackageCodec(videoStorage: videoStorage);
+    final packageBytes = await codec.encode([duplicateByTitle, selectedQuiz]);
+    final service = QuizTransferService(
+      db: database,
+      videoStorage: videoStorage,
+    );
+    final previews = await service.previewPackages(
+      [
+        packageBytes,
+        Uint8List.fromList([0, 1, 2]),
+      ],
+      fileNames: ['bundle.quizmaster', 'broken.quizmaster'],
+    );
+
+    expect(previews, hasLength(2));
+    expect(previews.first.quizzes, hasLength(2));
+    expect(previews.first.quizzes.first.conflicts, hasLength(1));
+    expect(previews.first.quizzes.first.conflicts.single.kind, 'quiz');
+    expect(previews.first.quizzes[1].topics.single.title, 'Media topic');
+    expect(previews.first.quizzes[1].questionCount, 2);
+    expect(previews.first.quizzes[1].imageCount, 1);
+    expect(previews.first.quizzes[1].videoCount, 1);
+    expect(previews.last.error, isNotNull);
+
+    final report = await service.importPackages(
+      [packageBytes],
+      selectedQuizIndices: {
+        0: {1},
+      },
+    );
+    expect(report.importedQuizCount, 1);
+    expect(report.errors, isEmpty);
+
+    final importedQuizzesResult = await quizRepository.readAll();
+    final importedQuizzes = importedQuizzesResult.fold(
+      (quizzes) => quizzes,
+      (error) => throw error,
+    );
+    expect(importedQuizzes.map((quiz) => quiz.title), [
+      'Shared title',
+      'Selected quiz',
+    ]);
+    final importedVideo =
+        importedQuizzes.last.topics.single.hardQuestion.media!;
+    expect(
+      await File(await videoStorage.resolveVideo(importedVideo.videoFileId!))
+          .readAsBytes(),
+      [11, 22, 33],
+    );
+  });
+
+  test(
+    'merges an edited duplicate question and repoints all topic links',
+    () async {
+      final firstResult = await questionRepository.create(
+        Question(text: 'Q2', answer: 'A3'),
+      );
+      final secondResult = await questionRepository.create(
+        Question(text: 'Q2', answer: 'A2'),
+      );
+      final first = firstResult.fold(
+        (question) => question,
+        (error) => throw error,
+      );
+      final second = secondResult.fold(
+        (question) => question,
+        (error) => throw error,
+      );
+
+      final topicResult = await topicRepository.create(
+        Topic(title: 'Shared topic', easyQuestion: first, hardQuestion: second),
+      );
+      topicResult.fold((topic) => topic, (error) => throw error);
+
+      expect(
+        (await questionRepository.mergeIfIdenticalQuestions(
+          second,
+          first,
+        )).getOrThrow(),
+        isFalse,
+      );
+
+      final updatedResult = await questionRepository.update(
+        first.copy(answer: 'A2'),
+      );
+      final updatedFirst = updatedResult.fold(
+        (question) => question,
+        (error) => throw error,
+      );
+
+      final mergeResult = await questionRepository.mergeIfIdenticalQuestions(
+        second,
+        updatedFirst,
+      );
+      expect(mergeResult.getOrThrow(), isTrue);
+
+      final questionsResult = await questionRepository.readAll();
+      final questions = questionsResult.fold(
+        (items) => items,
+        (error) => throw error,
+      );
+      expect(questions, hasLength(1));
+      expect(questions.single.id, second.id);
+
+      final topicsResult = await topicRepository.readAll();
+      final topics = topicsResult.fold(
+        (items) => items,
+        (error) => throw error,
+      );
+      expect(topics.single.easyQuestion.id, second.id);
+      expect(topics.single.hardQuestion.id, second.id);
+    },
+  );
 
   test('question video is persisted and remains exportable', () async {
     final sourceVideo = File('${sourceDirectory.path}/original.mp4');

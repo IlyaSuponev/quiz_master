@@ -31,8 +31,9 @@ void main() {
         first: first,
         second: second,
         noAttachment: 'No attachment',
-        onEditFirst: () async => first.copy(text: 'Edited question'),
-        onEditSecond: () async => null,
+        onEditFirst: (current) async => current.copy(text: 'Edited question'),
+        onEditSecond: (current) async => null,
+        mergeIfDuplicate: (survivor, duplicate) async => null,
       ),
     );
 
@@ -42,6 +43,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text('Different'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Edit first'),
       200,
@@ -51,6 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Edited question'), findsWidgets);
+    expect(find.text('Different'), findsNWidgets(2));
     expect(
       find.text(
         'The title/text no longer matches. The possible-copy warning is resolved.',
@@ -58,6 +61,42 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'shows merge confirmation when editing makes questions identical',
+    (tester) async {
+      final first = Question(id: 1, text: 'Same question', answer: 'A');
+      final second = Question(id: 2, text: 'Same question', answer: 'B');
+
+      await pumpComparison(
+        tester,
+        DuplicateComparisonScreen.questions(
+          first: first,
+          second: second,
+          noAttachment: 'No attachment',
+          onEditFirst: (current) async => current.copy(answer: 'B'),
+          onEditSecond: (current) async => current,
+          mergeIfDuplicate: (survivor, duplicate) async => survivor,
+        ),
+      );
+
+      await tester.scrollUntilVisible(
+        find.text('Edit first'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Edit first'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'The identical questions were merged into one shared question.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('B'), findsNWidgets(2));
+    },
+  );
 
   testWidgets('retains warning when edited topic still matches', (
     tester,
@@ -71,8 +110,9 @@ void main() {
         first: first,
         second: second,
         noAttachment: 'No attachment',
-        onEditFirst: () async => first.copy(description: 'Changed description'),
-        onEditSecond: () async => null,
+        onEditFirst: (current) async =>
+            current.copy(description: 'Changed description'),
+        onEditSecond: (current) async => null,
       ),
     );
 
@@ -106,8 +146,9 @@ void main() {
         second: second,
         noTopics: 'No topics',
         noAttachment: 'No attachment',
-        onEditFirst: () async => first.copy(description: 'Updated description'),
-        onEditSecond: () async => null,
+        onEditFirst: (current) async =>
+            current.copy(description: 'Updated description'),
+        onEditSecond: (current) async => null,
       ),
     );
 
@@ -141,8 +182,8 @@ void main() {
         second: second,
         noTopics: 'No topics',
         noAttachment: 'No attachment',
-        onEditFirst: () async => null,
-        onEditSecond: () async => null,
+        onEditFirst: (current) async => null,
+        onEditSecond: (current) async => null,
       ),
     );
 

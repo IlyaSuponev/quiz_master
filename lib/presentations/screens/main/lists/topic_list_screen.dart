@@ -119,8 +119,10 @@ class TopicListScreen extends StatelessWidget {
           first: topic,
           second: other,
           noAttachment: l10n.noAttachment,
-          onEditFirst: () => _editTopic(context, repo, questionRepo, topic),
-          onEditSecond: () => _editTopic(context, repo, questionRepo, other),
+          onEditFirst: (current) =>
+              _editTopic(context, repo, questionRepo, current),
+          onEditSecond: (current) =>
+              _editTopic(context, repo, questionRepo, current),
         ),
       ),
     );

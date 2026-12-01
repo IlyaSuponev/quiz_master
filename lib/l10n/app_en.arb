@@ -19,6 +19,11 @@
   "selectQuizzesToExport": "Select quizzes to export",
   "selectAll": "Select all",
   "importComplete": "Import complete",
+  "reviewImport": "Review import",
+  "importPreviewHint": "Choose the quizzes to import. Matching names or text are warnings, not proof of identical data.",
+  "importPreviewCounts": "Topics: {topics}; questions: {questions}; images: {images}; videos: {videos}",
+  "importSelectedQuizzes": "Import selected",
+  "noImportableQuizzes": "No valid quizzes were found in the selected files.",
   "close": "Close",
   "exportedQuizCount": "Quizzes saved: {count}",
   "transferError": "Data transfer error: {error}",
@@ -33,6 +38,8 @@
   "comparePossibleCopies": "Compare possible copies",
   "possibleCopyStillExists": "These items still match by title/text. The possible-copy warning remains.",
   "possibleCopyResolved": "The title/text no longer matches. The possible-copy warning is resolved.",
+  "valuesDiffer": "Different",
+  "identicalQuestionsMerged": "The identical questions were merged into one shared question.",
   "firstCopy": "First item",
   "secondCopy": "Second item",
   "editFirstCopy": "Edit first",
@@ -162,5 +169,6 @@
   "@exportedQuizCount": { "placeholders": { "count": { "type": "int" } } },
   "@transferError": { "placeholders": { "error": {} } },
   "@exportedQuizCountWithMissingMedia": { "placeholders": { "count": { "type": "int" }, "missing": { "type": "int" } } },
+  "@importPreviewCounts": { "placeholders": { "topics": { "type": "int" }, "questions": { "type": "int" }, "images": { "type": "int" }, "videos": { "type": "int" } } },
   "@possibleCopyBadge": { "placeholders": { "count": { "type": "int" } } }
 }
