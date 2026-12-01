@@ -176,6 +176,162 @@ abstract class AppLocalizations {
   /// **'Quiz list'**
   String get quizList;
 
+  /// No description provided for @importQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Import quizzes'**
+  String get importQuizzes;
+
+  /// No description provided for @exportQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export quizzes'**
+  String get exportQuizzes;
+
+  /// No description provided for @selectQuizzesToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Select quizzes to export'**
+  String get selectQuizzesToExport;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete'**
+  String get importComplete;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @exportedQuizCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes saved: {count}'**
+  String exportedQuizCount(int count);
+
+  /// No description provided for @transferError.
+  ///
+  /// In en, this message translates to:
+  /// **'Data transfer error: {error}'**
+  String transferError(Object error);
+
+  /// No description provided for @missingVideoExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos unavailable'**
+  String get missingVideoExportTitle;
+
+  /// No description provided for @missingVideoExportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some video files are missing. Continue exporting without those attachments? The original quizzes will not be changed.'**
+  String get missingVideoExportMessage;
+
+  /// No description provided for @exportWithoutMissingVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Export without videos'**
+  String get exportWithoutMissingVideos;
+
+  /// No description provided for @exportedQuizCountWithMissingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes saved: {count}; missing videos omitted: {missing}'**
+  String exportedQuizCountWithMissingMedia(int count, int missing);
+
+  /// No description provided for @importSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes added: {imported}; exact duplicates skipped: {skipped}'**
+  String importSummary(int imported, int skipped);
+
+  /// No description provided for @possibleConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches to review: {count}'**
+  String possibleConflicts(int count);
+
+  /// No description provided for @importErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Import errors: {errors}'**
+  String importErrors(Object errors);
+
+  /// No description provided for @possibleCopyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible copy ({count})'**
+  String possibleCopyBadge(int count);
+
+  /// No description provided for @comparePossibleCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare possible copies'**
+  String get comparePossibleCopies;
+
+  /// No description provided for @possibleCopyStillExists.
+  ///
+  /// In en, this message translates to:
+  /// **'These items still match by title/text. The possible-copy warning remains.'**
+  String get possibleCopyStillExists;
+
+  /// No description provided for @possibleCopyResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'The title/text no longer matches. The possible-copy warning is resolved.'**
+  String get possibleCopyResolved;
+
+  /// No description provided for @firstCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'First item'**
+  String get firstCopy;
+
+  /// No description provided for @secondCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Second item'**
+  String get secondCopy;
+
+  /// No description provided for @editFirstCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit first'**
+  String get editFirstCopy;
+
+  /// No description provided for @editSecondCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit second'**
+  String get editSecondCopy;
+
+  /// No description provided for @topicsAndQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics and questions'**
+  String get topicsAndQuestions;
+
+  /// No description provided for @questionMediaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Media attachment'**
+  String get questionMediaLabel;
+
+  /// No description provided for @noTopicsForComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'No topics'**
+  String get noTopicsForComparison;
+
   /// No description provided for @topicList.
   ///
   /// In en, this message translates to:

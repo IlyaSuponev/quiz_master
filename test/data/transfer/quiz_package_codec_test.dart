@@ -1,0 +1,167 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quiz_master/data/storage/video_file_storage.dart';
+import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
+import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/topic.dart';
+
+void main() {
+  late Directory testDirectory;
+  late File videoFile;
+  late QuizPackageCodec codec;
+
+  setUp(() async {
+    testDirectory = await Directory.systemTemp.createTemp(
+      'quizmaster-codec-test-',
+    );
+    videoFile = File('${testDirectory.path}/clip.mp4');
+    await videoFile.writeAsBytes([1, 2, 3, 4, 5]);
+    final storage = VideoFileStorage(
+      supportDirectoryProvider: () async => testDirectory,
+    );
+    codec = QuizPackageCodec(videoStorage: storage);
+  });
+
+  tearDown(() async {
+    if (await testDirectory.exists()) {
+      await testDirectory.delete(recursive: true);
+    }
+  });
+
+  test(
+    'round-trips multiple quizzes including image and video media',
+    () async {
+      final quizzes = [
+        Quiz(
+          id: 10,
+          title: 'Science',
+          description: 'Quiz description',
+          topics: {
+            Topic(
+              id: 20,
+              title: 'Space',
+              description: 'Planets',
+              easyQuestion: Question(
+                id: 30,
+                text: 'Image question',
+                answer: 'Answer 1',
+                media: QuestionMedia.image(
+                  fileName: 'diagram.png',
+                  bytes: Uint8List.fromList([0, 10, 20, 255]),
+                ),
+              ),
+              hardQuestion: Question(
+                id: 31,
+                text: 'Video question',
+                answer: 'Answer 2',
+                media: QuestionMedia.videoSource(
+                  fileName: 'clip.mp4',
+                  sourcePath: videoFile.path,
+                ),
+              ),
+            ),
+          },
+        ),
+        Quiz.empty(title: 'Second quiz', description: 'Another description'),
+      ];
+
+      final packageBytes = await codec.encode(quizzes);
+      final decoded = await codec.decode(packageBytes);
+      addTearDown(decoded.dispose);
+
+      expect(decoded.quizzes, hasLength(2));
+      final decodedQuiz = decoded.quizzes.first;
+      expect(decodedQuiz.title, 'Science');
+      final decodedTopic = decodedQuiz.topics.single;
+      expect(decodedTopic.title, 'Space');
+      expect(decodedTopic.easyQuestion.media?.imageBytes, [0, 10, 20, 255]);
+      final video = decodedTopic.hardQuestion.media!;
+      expect(video.type, QuestionMediaType.video);
+      expect(await File(video.sourcePath!).readAsBytes(), [1, 2, 3, 4, 5]);
+    },
+  );
+
+  test('omits a missing video only when explicitly requested', () async {
+    final quiz = Quiz(
+      title: 'Missing video',
+      topics: {
+        Topic(
+          title: 'Topic',
+          easyQuestion: Question(
+            text: 'Question with missing video',
+            answer: 'Answer',
+            media: QuestionMedia.videoSource(
+              fileName: 'missing.mp4',
+              sourcePath: '${testDirectory.path}/missing.mp4',
+            ),
+          ),
+          hardQuestion: Question(text: 'Hard', answer: 'Answer'),
+        ),
+      },
+    );
+
+    final bytes = await codec.encode(
+      [quiz],
+      omittedVideoReferences: {'${testDirectory.path}/missing.mp4'},
+    );
+    final decoded = await codec.decode(bytes);
+    addTearDown(decoded.dispose);
+
+    expect(decoded.quizzes.single.topics.single.easyQuestion.media, isNull);
+  });
+
+  test('rejects media extensions that cannot be imported', () async {
+    final quiz = Quiz(
+      title: 'Invalid media',
+      topics: {
+        Topic(
+          title: 'Topic',
+          easyQuestion: Question(
+            text: 'Question',
+            answer: 'Answer',
+            media: QuestionMedia.image(
+              fileName: 'attachment.bin',
+              bytes: Uint8List.fromList([1, 2, 3]),
+            ),
+          ),
+          hardQuestion: Question(text: 'Hard', answer: 'Answer'),
+        ),
+      },
+    );
+
+    await expectLater(codec.encode([quiz]), throwsFormatException);
+  });
+
+  test('rejects unsupported package versions', () async {
+    final archive = Archive()
+      ..add(
+        ArchiveFile.string(
+          'manifest.json',
+          '{"format":"quizmaster","formatVersion":99,"quizCount":1}',
+        ),
+      )
+      ..add(ArchiveFile.string('quizzes.json', '{"quizzes":[]}'));
+    final bytes = ZipEncoder().encodeBytes(archive);
+
+    expect(() => codec.decode(bytes), throwsA(isA<FormatException>()));
+  });
+
+  test('rejects paths outside the package media directory', () async {
+    final archive = Archive()
+      ..add(
+        ArchiveFile.string(
+          'manifest.json',
+          '{"format":"quizmaster","formatVersion":1,"quizCount":1}',
+        ),
+      )
+      ..add(ArchiveFile.string('quizzes.json', '{"quizzes":[]}'))
+      ..add(ArchiveFile.string('../outside.txt', 'unsafe'));
+    final bytes = ZipEncoder().encodeBytes(archive);
+
+    expect(() => codec.decode(bytes), throwsA(isA<FormatException>()));
+  });
+}

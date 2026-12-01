@@ -1,0 +1,445 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_question_repository.dart';
+import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
+import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
+import 'package:quiz_master/data/storage/video_file_storage.dart';
+import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
+import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/domain/services/duplicate_detector.dart';
+import 'package:result_dart/result_dart.dart';
+
+class MissingVideoAttachment {
+  const MissingVideoAttachment({
+    required this.quizTitle,
+    required this.topicTitle,
+    required this.questionText,
+    required this.fileName,
+    required this.reference,
+  });
+
+  final String quizTitle;
+  final String topicTitle;
+  final String questionText;
+  final String fileName;
+  final String reference;
+}
+
+class MissingVideoAttachmentsException implements Exception {
+  const MissingVideoAttachmentsException(this.attachments);
+
+  final List<MissingVideoAttachment> attachments;
+
+  @override
+  String toString() => 'Missing ${attachments.length} video attachment(s).';
+}
+
+class QuizExportResult {
+  const QuizExportResult({required this.bytes, required this.omittedVideos});
+
+  final Uint8List bytes;
+  final List<MissingVideoAttachment> omittedVideos;
+}
+
+class QuizImportConflict {
+  const QuizImportConflict({
+    required this.kind,
+    required this.incomingName,
+    required this.existingName,
+  });
+
+  final String kind;
+  final String incomingName;
+  final String existingName;
+}
+
+class QuizImportReport {
+  const QuizImportReport({
+    required this.importedQuizCount,
+    required this.skippedExactDuplicateCount,
+    required this.conflicts,
+    required this.errors,
+  });
+
+  final int importedQuizCount;
+  final int skippedExactDuplicateCount;
+  final List<QuizImportConflict> conflicts;
+  final List<String> errors;
+}
+
+class QuizTransferService {
+  QuizTransferService({
+    required this.db,
+    QuizPackageCodec? codec,
+    VideoFileStorage? videoStorage,
+  }) : codec = codec ?? QuizPackageCodec(videoStorage: videoStorage),
+       videoStorage = videoStorage ?? VideoFileStorage.instance,
+       quizRepository = IsarQuizRepository(db: db),
+       topicRepository = IsarTopicRepository(db: db),
+       questionRepository = IsarQuestionRepository(
+         db: db,
+         videoStorage: videoStorage,
+       );
+
+  final IsarDatabase db;
+  final QuizPackageCodec codec;
+  final VideoFileStorage videoStorage;
+  final IsarQuizRepository quizRepository;
+  final IsarTopicRepository topicRepository;
+  final IsarQuestionRepository questionRepository;
+
+  Future<QuizExportResult> exportQuizzes(
+    List<Quiz> quizzes, {
+    bool omitMissingVideos = false,
+  }) async {
+    final missingVideos = await _findMissingVideos(quizzes);
+    if (missingVideos.isNotEmpty && !omitMissingVideos) {
+      throw MissingVideoAttachmentsException(missingVideos);
+    }
+
+    final bytes = await codec.encode(
+      quizzes,
+      omittedVideoReferences: {
+        for (final video in missingVideos) video.reference,
+      },
+    );
+    return QuizExportResult(bytes: bytes, omittedVideos: missingVideos);
+  }
+
+  Future<List<MissingVideoAttachment>> _findMissingVideos(
+    List<Quiz> quizzes,
+  ) async {
+    final missing = <MissingVideoAttachment>[];
+    for (final quiz in quizzes) {
+      for (final topic in quiz.topics) {
+        for (final question in [topic.easyQuestion, topic.hardQuestion]) {
+          final media = question.media;
+          if (media?.type != QuestionMediaType.video) continue;
+          final reference = media!.sourcePath ?? media.videoFileId ?? '';
+          var exists = false;
+          try {
+            final path =
+                media.sourcePath ??
+                await videoStorage.resolveVideo(media.videoFileId!);
+            exists = await File(path).exists();
+          } on FileSystemException {
+            exists = false;
+          } on FormatException {
+            exists = false;
+          }
+          if (!exists) {
+            missing.add(
+              MissingVideoAttachment(
+                quizTitle: quiz.title,
+                topicTitle: topic.title,
+                questionText: question.text,
+                fileName: media.fileName,
+                reference: reference,
+              ),
+            );
+          }
+        }
+      }
+    }
+    return missing;
+  }
+
+  Future<QuizImportReport> importPackages(List<Uint8List> packageBytes) async {
+    var importedQuizCount = 0;
+    var skippedExactDuplicateCount = 0;
+    final conflicts = <QuizImportConflict>[];
+    final errors = <String>[];
+
+    for (var index = 0; index < packageBytes.length; index++) {
+      DecodedQuizPackage? decoded;
+      try {
+        decoded = await codec.decode(packageBytes[index]);
+        final result = await _importPackage(decoded.quizzes, conflicts);
+        importedQuizCount += result.imported;
+        skippedExactDuplicateCount += result.skipped;
+      } catch (error) {
+        errors.add('Package ${index + 1}: $error');
+      } finally {
+        await decoded?.dispose();
+      }
+    }
+
+    return QuizImportReport(
+      importedQuizCount: importedQuizCount,
+      skippedExactDuplicateCount: skippedExactDuplicateCount,
+      conflicts: List.unmodifiable(conflicts),
+      errors: List.unmodifiable(errors),
+    );
+  }
+
+  Future<({int imported, int skipped})> _importPackage(
+    List<Quiz> incomingQuizzes,
+    List<QuizImportConflict> conflicts,
+  ) async {
+    final existingQuizzes = _unwrap(await quizRepository.readAll());
+    final existingTopics = _unwrap(await topicRepository.readAll());
+    final existingQuestions = _unwrap(await questionRepository.readAll());
+
+    final questionByContent = <String, Question>{};
+    for (final question in existingQuestions) {
+      questionByContent.putIfAbsent(
+        await _questionKey(question),
+        () => question,
+      );
+    }
+    final topicByContent = <String, Topic>{};
+    for (final topic in existingTopics) {
+      topicByContent.putIfAbsent(await _topicKey(topic), () => topic);
+    }
+    final quizKeys = <String>{};
+    for (final quiz in existingQuizzes) {
+      quizKeys.add(await _quizKey(quiz));
+    }
+
+    final createdQuestions = <Question>[];
+    final createdTopics = <Topic>[];
+    final createdQuizzes = <Quiz>[];
+    var imported = 0;
+    var skipped = 0;
+    final seenConflictKeys = <String>{};
+
+    try {
+      for (final incomingQuiz in incomingQuizzes) {
+        final quizKey = await _quizKey(incomingQuiz);
+        if (quizKeys.contains(quizKey)) {
+          skipped++;
+          continue;
+        }
+        _recordQuizTitleConflicts(
+          incomingQuiz,
+          [...existingQuizzes, ...createdQuizzes],
+          conflicts,
+          seenConflictKeys,
+        );
+
+        final importedTopics = <Topic>{};
+        for (final incomingTopic in incomingQuiz.topics) {
+          final easyQuestion = await _findOrCreateQuestion(
+            incomingTopic.easyQuestion,
+            questionByContent,
+            createdQuestions,
+            [...existingQuestions, ...createdQuestions],
+            conflicts,
+            seenConflictKeys,
+          );
+          final hardQuestion = await _findOrCreateQuestion(
+            incomingTopic.hardQuestion,
+            questionByContent,
+            createdQuestions,
+            [...existingQuestions, ...createdQuestions],
+            conflicts,
+            seenConflictKeys,
+          );
+          final resolvedTopic = incomingTopic.copy(
+            id: 0,
+            easyQuestion: easyQuestion,
+            hardQuestion: hardQuestion,
+          );
+          final topicKey = await _topicKey(resolvedTopic);
+          final existingTopic = topicByContent[topicKey];
+          late final Topic savedTopic;
+          if (existingTopic == null) {
+            _recordTopicTitleConflicts(
+              resolvedTopic,
+              [...existingTopics, ...createdTopics],
+              conflicts,
+              seenConflictKeys,
+            );
+            savedTopic = _unwrap(await topicRepository.create(resolvedTopic));
+            createdTopics.add(savedTopic);
+            topicByContent[topicKey] = savedTopic;
+          } else {
+            savedTopic = existingTopic;
+          }
+          importedTopics.add(savedTopic);
+        }
+
+        final quizToSave = incomingQuiz.copy(id: 0, topics: importedTopics);
+        final savedQuiz = _unwrap(await quizRepository.create(quizToSave));
+        createdQuizzes.add(savedQuiz);
+        quizKeys.add(quizKey);
+        imported++;
+      }
+    } catch (_) {
+      for (final quiz in createdQuizzes.reversed) {
+        await quizRepository.delete(quiz);
+      }
+      for (final topic in createdTopics.reversed) {
+        await topicRepository.delete(topic);
+      }
+      for (final question in createdQuestions.reversed) {
+        await questionRepository.delete(question);
+      }
+      rethrow;
+    }
+
+    return (imported: imported, skipped: skipped);
+  }
+
+  Future<Question> _findOrCreateQuestion(
+    Question incoming,
+    Map<String, Question> questionByContent,
+    List<Question> createdQuestions,
+    List<Question> allCandidates,
+    List<QuizImportConflict> conflicts,
+    Set<String> seenConflictKeys,
+  ) async {
+    final key = await _questionKey(incoming);
+    final existing = questionByContent[key];
+    if (existing != null) return existing;
+
+    _recordQuestionTextConflicts(
+      incoming,
+      allCandidates,
+      conflicts,
+      seenConflictKeys,
+    );
+    final savedQuestion = _unwrap(await questionRepository.create(incoming));
+    createdQuestions.add(savedQuestion);
+    questionByContent[key] = savedQuestion;
+    return savedQuestion;
+  }
+
+  void _recordQuizTitleConflicts(
+    Quiz incoming,
+    Iterable<Quiz> existing,
+    List<QuizImportConflict> conflicts,
+    Set<String> seen,
+  ) {
+    for (final item in existing) {
+      if (normalizeDuplicateKey(item.title) !=
+          normalizeDuplicateKey(incoming.title)) {
+        continue;
+      }
+      _addConflict('quiz', incoming.title, item.title, conflicts, seen);
+    }
+  }
+
+  void _recordTopicTitleConflicts(
+    Topic incoming,
+    Iterable<Topic> existing,
+    List<QuizImportConflict> conflicts,
+    Set<String> seen,
+  ) {
+    for (final item in existing) {
+      if (normalizeDuplicateKey(item.title) !=
+          normalizeDuplicateKey(incoming.title)) {
+        continue;
+      }
+      _addConflict('topic', incoming.title, item.title, conflicts, seen);
+    }
+  }
+
+  void _recordQuestionTextConflicts(
+    Question incoming,
+    Iterable<Question> existing,
+    List<QuizImportConflict> conflicts,
+    Set<String> seen,
+  ) {
+    for (final item in existing) {
+      if (normalizeDuplicateKey(item.text) !=
+          normalizeDuplicateKey(incoming.text)) {
+        continue;
+      }
+      _addConflict('question', incoming.text, item.text, conflicts, seen);
+    }
+  }
+
+  void _addConflict(
+    String kind,
+    String incomingName,
+    String existingName,
+    List<QuizImportConflict> conflicts,
+    Set<String> seen,
+  ) {
+    final key =
+        '$kind\u0000${normalizeDuplicateKey(incomingName)}\u0000'
+        '${normalizeDuplicateKey(existingName)}';
+    if (seen.add(key)) {
+      conflicts.add(
+        QuizImportConflict(
+          kind: kind,
+          incomingName: incomingName,
+          existingName: existingName,
+        ),
+      );
+    }
+  }
+
+  Future<String> _questionKey(Question question) async {
+    final media = question.media;
+    String? mediaHash;
+    if (media != null) {
+      if (media.type == QuestionMediaType.image) {
+        mediaHash = sha256.convert(media.imageBytes!).toString();
+      } else {
+        final path =
+            media.sourcePath ??
+            await videoStorage.resolveVideo(media.videoFileId!);
+        mediaHash = (await sha256.bind(File(path).openRead()).first).toString();
+      }
+    }
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              normalizeDuplicateKey(question.text),
+              normalizeDuplicateKey(question.answer),
+              media?.type.name,
+              mediaHash,
+            ]),
+          ),
+        )
+        .toString();
+  }
+
+  Future<String> _topicKey(Topic topic) async {
+    final easyKey = await _questionKey(topic.easyQuestion);
+    final hardKey = await _questionKey(topic.hardQuestion);
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              normalizeDuplicateKey(topic.title),
+              normalizeDuplicateKey(topic.description),
+              easyKey,
+              hardKey,
+            ]),
+          ),
+        )
+        .toString();
+  }
+
+  Future<String> _quizKey(Quiz quiz) async {
+    final topicKeys = <String>[];
+    for (final topic in quiz.topics) {
+      topicKeys.add(await _topicKey(topic));
+    }
+    topicKeys.sort();
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              normalizeDuplicateKey(quiz.title),
+              normalizeDuplicateKey(quiz.description),
+              topicKeys,
+            ]),
+          ),
+        )
+        .toString();
+  }
+
+  T _unwrap<T extends Object>(Result<T> result) =>
+      result.fold<T>((value) => value, (error) => throw error);
+}

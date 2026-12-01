@@ -51,6 +51,101 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quizList => 'Список викторин';
 
   @override
+  String get importQuizzes => 'Импортировать викторины';
+
+  @override
+  String get exportQuizzes => 'Экспортировать викторины';
+
+  @override
+  String get selectQuizzesToExport => 'Выберите викторины для экспорта';
+
+  @override
+  String get selectAll => 'Выбрать всё';
+
+  @override
+  String get importComplete => 'Импорт завершён';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String exportedQuizCount(int count) {
+    return 'Викторин сохранено: $count';
+  }
+
+  @override
+  String transferError(Object error) {
+    return 'Ошибка переноса данных: $error';
+  }
+
+  @override
+  String get missingVideoExportTitle => 'Видео недоступны';
+
+  @override
+  String get missingVideoExportMessage =>
+      'Некоторые видеофайлы отсутствуют. Продолжить экспорт без этих вложений? Исходные викторины не изменятся.';
+
+  @override
+  String get exportWithoutMissingVideos => 'Экспортировать без видео';
+
+  @override
+  String exportedQuizCountWithMissingMedia(int count, int missing) {
+    return 'Викторин сохранено: $count; отсутствующих видео пропущено: $missing';
+  }
+
+  @override
+  String importSummary(int imported, int skipped) {
+    return 'Добавлено викторин: $imported; точных дублей пропущено: $skipped';
+  }
+
+  @override
+  String possibleConflicts(int count) {
+    return 'Совпадения для проверки: $count';
+  }
+
+  @override
+  String importErrors(Object errors) {
+    return 'Ошибки импорта: $errors';
+  }
+
+  @override
+  String possibleCopyBadge(int count) {
+    return 'Возможная копия ($count)';
+  }
+
+  @override
+  String get comparePossibleCopies => 'Сравнить возможные копии';
+
+  @override
+  String get possibleCopyStillExists =>
+      'Совпадение по названию или тексту осталось. Предупреждение о возможной копии сохраняется.';
+
+  @override
+  String get possibleCopyResolved =>
+      'Названия или тексты различаются. Предупреждение о возможной копии снято.';
+
+  @override
+  String get firstCopy => 'Первый вариант';
+
+  @override
+  String get secondCopy => 'Второй вариант';
+
+  @override
+  String get editFirstCopy => 'Изменить первый';
+
+  @override
+  String get editSecondCopy => 'Изменить второй';
+
+  @override
+  String get topicsAndQuestions => 'Темы и вопросы';
+
+  @override
+  String get questionMediaLabel => 'Медиа-вложение';
+
+  @override
+  String get noTopicsForComparison => 'Тем нет';
+
+  @override
   String get topicList => 'Список тем';
 
   @override

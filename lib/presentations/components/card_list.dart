@@ -9,11 +9,13 @@ import 'package:result_dart/result_dart.dart';
 class ModelCardList<M extends Model> extends StatefulWidget {
   final ModelRepository<M> repo;
   final ModelCard<M> Function(M) cardFabric;
+  final Widget Function(M, List<M>)? cardFabricWithItems;
 
   const ModelCardList({
     super.key,
     required this.repo,
     required this.cardFabric,
+    this.cardFabricWithItems,
   });
 
   @override
@@ -31,7 +33,7 @@ class _ModelCardListState<M extends Model> extends State<ModelCardList<M>> {
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
-    stream: stream, 
+    stream: stream,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
         return const Center(child: CircularProgressIndicator());
@@ -44,21 +46,23 @@ class _ModelCardListState<M extends Model> extends State<ModelCardList<M>> {
       return snapshot.data!.fold(
         (items) {
           if (items.isEmpty) {
-            return Center(
-              child: Text(AppLocalizations.of(context)!.emptyList),
-            );
+            return Center(child: Text(AppLocalizations.of(context)!.emptyList));
           }
           return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+            padding: const EdgeInsets.symmetric(
+              vertical: 8.0,
+              horizontal: 12.0,
+            ),
             itemCount: items.length,
             scrollDirection: Axis.vertical,
-            scrollCacheExtent: const ScrollCacheExtent.pixels(250), 
+            scrollCacheExtent: const ScrollCacheExtent.pixels(250),
             itemBuilder: (context, index) {
               final item = items[index];
-              return widget.cardFabric(item);
+              return widget.cardFabricWithItems?.call(item, items) ??
+                  widget.cardFabric(item);
             },
           );
-        }, 
+        },
         (exception) => Center(
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -68,17 +72,16 @@ class _ModelCardListState<M extends Model> extends State<ModelCardList<M>> {
                 const Icon(Icons.error_outline, color: Colors.red),
                 const SizedBox(height: 16.0),
                 Text(
-                  AppLocalizations.of(context)!.databaseError(
-                    exception.toString(),
-                  ),
+                  AppLocalizations.of(context)!
+                      .databaseError(exception.toString()),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.red),
-                )
+                ),
               ],
             ),
           ),
-        )
+        ),
       );
-    }
+    },
   );
 }

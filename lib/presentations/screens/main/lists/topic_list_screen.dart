@@ -3,11 +3,13 @@ import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/delete_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
+import 'package:quiz_master/presentations/screens/main/duplicate_comparison_screen.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_form.dart';
 
 class TopicListScreen extends StatelessWidget {
@@ -27,38 +29,99 @@ class TopicListScreen extends StatelessWidget {
             onPressed: () {
               debugPrint("Click adding new topic");
               Navigator.push(
-                context, 
+                context,
                 MaterialPageRoute(
-                  builder: (context) => TopicEditForm.create(repo: repo, questionRepo: qRepo)
-                )
+                  builder: (context) =>
+                      TopicEditForm.create(repo: repo, questionRepo: qRepo),
+                ),
               );
             },
             tooltip: l10n.addTopic,
-            icon: const Icon(Icons.add)
+            icon: const Icon(Icons.add),
           ),
-        ]
+        ],
       ),
       body: ModelCardList<Topic>(
         repo: repo,
-        cardFabric: (topic) {
+        cardFabric: (topic) => TopicCard.info(
+          key: ValueKey(topic.id),
+          model: topic,
+          onTap: (topic) => _editTopic(context, repo, qRepo, topic),
+          onDelete: (topic) => showDeleteConfirmationDialog(
+            context,
+            repo,
+            topic,
+            (t) => t.title,
+          ),
+        ),
+        cardFabricWithItems: (topic, allTopics) {
+          final matches = DuplicateDetector.topicsWithSameTitle(
+            topic,
+            allTopics,
+          );
           return TopicCard.info(
             key: ValueKey(topic.id),
             model: topic,
-            onTap: (topic) {
-              debugPrint("Choose to edit topic: '${topic.title}'");
-              Navigator.push(
-                context, 
-                MaterialPageRoute(
-                  builder: (context) => TopicEditForm.edit(repo: repo, questionRepo: qRepo, model: topic)
-                )
-              );
-            },
-            onDelete: (topic) {
-              debugPrint("Delete topic: '${topic.title}'");
-              showDeleteConfirmationDialog(context, repo, topic, (t) => t.title);
-            },
+            duplicateCount: matches.length,
+            onCompareDuplicates: matches.isEmpty
+                ? null
+                : () => _compareTopic(context, topic, matches, repo, qRepo),
+            onTap: (topic) => _editTopic(context, repo, qRepo, topic),
+            onDelete: (topic) => showDeleteConfirmationDialog(
+              context,
+              repo,
+              topic,
+              (t) => t.title,
+            ),
           );
         },
+      ),
+    );
+  }
+
+  Future<Topic?> _editTopic(
+    BuildContext context,
+    IsarTopicRepository repo,
+    IsarQuestionRepository questionRepo,
+    Topic topic,
+  ) {
+    return Navigator.push<Topic>(
+      context,
+      MaterialPageRoute<Topic>(
+        builder: (context) => TopicEditForm.edit(
+          repo: repo,
+          questionRepo: questionRepo,
+          model: topic,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _compareTopic(
+    BuildContext context,
+    Topic topic,
+    List<Topic> matches,
+    IsarTopicRepository repo,
+    IsarQuestionRepository questionRepo,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final other = await selectDuplicatePeer<Topic>(
+      context: context,
+      title: l10n.possibleCopyBadge(matches.length),
+      candidates: matches,
+      labelOf: (candidate) => '${candidate.title}\n${candidate.description}',
+    );
+    if (other == null || !context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DuplicateComparisonScreen.topics(
+          first: topic,
+          second: other,
+          noAttachment: l10n.noAttachment,
+          onEditFirst: () => _editTopic(context, repo, questionRepo, topic),
+          onEditSecond: () => _editTopic(context, repo, questionRepo, other),
+        ),
       ),
     );
   }

@@ -51,6 +51,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizList => 'Quiz list';
 
   @override
+  String get importQuizzes => 'Import quizzes';
+
+  @override
+  String get exportQuizzes => 'Export quizzes';
+
+  @override
+  String get selectQuizzesToExport => 'Select quizzes to export';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get importComplete => 'Import complete';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String exportedQuizCount(int count) {
+    return 'Quizzes saved: $count';
+  }
+
+  @override
+  String transferError(Object error) {
+    return 'Data transfer error: $error';
+  }
+
+  @override
+  String get missingVideoExportTitle => 'Videos unavailable';
+
+  @override
+  String get missingVideoExportMessage =>
+      'Some video files are missing. Continue exporting without those attachments? The original quizzes will not be changed.';
+
+  @override
+  String get exportWithoutMissingVideos => 'Export without videos';
+
+  @override
+  String exportedQuizCountWithMissingMedia(int count, int missing) {
+    return 'Quizzes saved: $count; missing videos omitted: $missing';
+  }
+
+  @override
+  String importSummary(int imported, int skipped) {
+    return 'Quizzes added: $imported; exact duplicates skipped: $skipped';
+  }
+
+  @override
+  String possibleConflicts(int count) {
+    return 'Matches to review: $count';
+  }
+
+  @override
+  String importErrors(Object errors) {
+    return 'Import errors: $errors';
+  }
+
+  @override
+  String possibleCopyBadge(int count) {
+    return 'Possible copy ($count)';
+  }
+
+  @override
+  String get comparePossibleCopies => 'Compare possible copies';
+
+  @override
+  String get possibleCopyStillExists =>
+      'These items still match by title/text. The possible-copy warning remains.';
+
+  @override
+  String get possibleCopyResolved =>
+      'The title/text no longer matches. The possible-copy warning is resolved.';
+
+  @override
+  String get firstCopy => 'First item';
+
+  @override
+  String get secondCopy => 'Second item';
+
+  @override
+  String get editFirstCopy => 'Edit first';
+
+  @override
+  String get editSecondCopy => 'Edit second';
+
+  @override
+  String get topicsAndQuestions => 'Topics and questions';
+
+  @override
+  String get questionMediaLabel => 'Media attachment';
+
+  @override
+  String get noTopicsForComparison => 'No topics';
+
+  @override
   String get topicList => 'Topic list';
 
   @override

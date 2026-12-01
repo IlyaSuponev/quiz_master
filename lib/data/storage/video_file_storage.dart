@@ -7,9 +7,13 @@ class VideoFileStorage {
   VideoFileStorage({
     Uuid? uuid,
     Future<Directory> Function()? supportDirectoryProvider,
+    Future<String?> Function()? legacyMediaDirectoryProvider,
   }) : _uuid = uuid ?? const Uuid(),
        _supportDirectoryProvider =
-           supportDirectoryProvider ?? getApplicationSupportDirectory;
+           supportDirectoryProvider ?? getApplicationSupportDirectory,
+       _legacyMediaDirectoryProvider =
+           legacyMediaDirectoryProvider ??
+           VideoFileStorage._defaultLegacyMediaDirectory;
 
   static final VideoFileStorage instance = VideoFileStorage();
 
@@ -24,6 +28,7 @@ class VideoFileStorage {
 
   final Uuid _uuid;
   final Future<Directory> Function() _supportDirectoryProvider;
+  final Future<String?> Function() _legacyMediaDirectoryProvider;
 
   Future<String> importVideo({
     required String sourcePath,
@@ -56,16 +61,44 @@ class VideoFileStorage {
       throw const FormatException('Invalid video asset ID');
     }
     final file = File(_join((await _mediaDirectory()).path, fileId));
-    if (!await file.exists()) {
-      throw FileSystemException('Video file is missing', file.path);
+    final legacyDirectory = await _legacyMediaDirectoryProvider();
+    final legacyFile = legacyDirectory == null
+        ? null
+        : File(_join(legacyDirectory, fileId));
+
+    if (await file.exists()) {
+      if (legacyFile != null) await _tryDeleteLegacyFile(legacyFile);
+      return file.path;
     }
-    return file.path;
+
+    if (legacyFile != null && await legacyFile.exists()) {
+      try {
+        await legacyFile.copy(file.path);
+        if (await file.exists() &&
+            await file.length() == await legacyFile.length()) {
+          await _tryDeleteLegacyFile(legacyFile);
+          return file.path;
+        }
+      } on FileSystemException {
+        // If copying is not possible, allow read-only use from the old location.
+      }
+      if (await file.exists()) await file.delete();
+      return legacyFile.path;
+    }
+
+    throw FileSystemException('Video file is missing', file.path);
   }
 
   Future<void> deleteVideo(String fileId) async {
     if (!_isValidFileId(fileId)) return;
     final file = File(_join((await _mediaDirectory()).path, fileId));
     if (await file.exists()) await file.delete();
+
+    final legacyDirectory = await _legacyMediaDirectoryProvider();
+    if (legacyDirectory != null) {
+      final legacyFile = File(_join(legacyDirectory, fileId));
+      if (await legacyFile.exists()) await legacyFile.delete();
+    }
   }
 
   Future<Directory> _mediaDirectory() async {
@@ -83,6 +116,34 @@ class VideoFileStorage {
       RegExp(r'^[0-9a-fA-F-]{36}\.(avi|m4v|mkv|mov|mp4|webm)$')
           .hasMatch(fileId);
 
-  String _join(String parent, String child) =>
+  static String _join(String parent, String child) =>
       '$parent${Platform.pathSeparator}$child';
+
+  Future<void> _tryDeleteLegacyFile(File legacyFile) async {
+    try {
+      if (await legacyFile.exists()) await legacyFile.delete();
+    } on FileSystemException {
+      // The current copy remains usable; a later resolve retries cleanup.
+    }
+  }
+
+  static Future<String?> _defaultLegacyMediaDirectory() async {
+    if (!Platform.isLinux) return null;
+
+    final configuredDataHome = Platform.environment['XDG_DATA_HOME'];
+    final home = Platform.environment['HOME'];
+    final dataHome = configuredDataHome != null && configuredDataHome.isNotEmpty
+        ? configuredDataHome
+        : home == null || home.isEmpty
+        ? null
+        : _join(home, '.local${Platform.pathSeparator}share');
+    if (dataHome == null) return null;
+
+    // Video support was first released while the Linux application ID was
+    // com.example.quiz_master. Preserve those managed files after the ID change.
+    return _join(
+      _join(_join(dataHome, 'com.example.quiz_master'), 'quiz_master'),
+      'media',
+    );
+  }
 }
