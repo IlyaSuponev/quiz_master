@@ -51,6 +51,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quizList => 'Список викторин';
 
   @override
+  String get search => 'Поиск по названию, тексту или ответу';
+
+  @override
+  String get clearSearch => 'Очистить поиск';
+
+  @override
+  String get noSearchResults => 'По заданным условиям ничего не найдено.';
+
+  @override
+  String get filters => 'Фильтры';
+
+  @override
+  String get allItems => 'Все';
+
+  @override
+  String get possibleCopiesFilter => 'Возможные копии';
+
+  @override
+  String get withMediaFilter => 'С медиа';
+
+  @override
+  String get withoutMediaFilter => 'Без медиа';
+
+  @override
   String get importQuizzes => 'Импортировать викторины';
 
   @override

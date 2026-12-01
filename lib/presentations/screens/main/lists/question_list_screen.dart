@@ -40,6 +40,28 @@ class QuestionListScreen extends StatelessWidget {
       ),
       body: ModelCardList<Question>(
         repo: repo,
+        searchText: (question) => '${question.text} ${question.answer}',
+        filters: [
+          ModelCardListFilter(
+            label: l10n.allItems,
+            matches: (question, _) => true,
+          ),
+          ModelCardListFilter(
+            label: l10n.possibleCopiesFilter,
+            matches: (question, all) => DuplicateDetector.questionsWithSameText(
+              question,
+              all,
+            ).isNotEmpty,
+          ),
+          ModelCardListFilter(
+            label: l10n.withMediaFilter,
+            matches: (question, _) => question.media != null,
+          ),
+          ModelCardListFilter(
+            label: l10n.withoutMediaFilter,
+            matches: (question, _) => question.media == null,
+          ),
+        ],
         cardFabric: (question) => QuestionCard(
           key: ValueKey(question.id),
           model: question,
@@ -101,7 +123,8 @@ class QuestionListScreen extends StatelessWidget {
       context: context,
       title: l10n.possibleCopyBadge(matches.length),
       candidates: matches,
-      labelOf: (candidate) => candidate.text,
+      labelOf: (candidate) =>
+          '${candidate.text}\n${l10n.answerOfQuestion}: ${candidate.answer}',
     );
     if (other == null || !context.mounted) return;
     await Navigator.push(

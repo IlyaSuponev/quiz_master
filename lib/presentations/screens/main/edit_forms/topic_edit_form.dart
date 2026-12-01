@@ -14,19 +14,20 @@ class TopicEditForm extends ModelEditForm<Topic> {
   final ModelRepository<Question> questionRepo;
 
   const TopicEditForm.create({
-    super.key, 
-    required super.repo, 
-    required this.questionRepo
+    super.key,
+    required super.repo,
+    required this.questionRepo,
   }) : super.create();
   const TopicEditForm.edit({
-    super.key, 
-    required super.repo, 
-    required super.model, 
-    required this.questionRepo
+    super.key,
+    required super.repo,
+    required super.model,
+    required this.questionRepo,
   }) : super.edit();
 
   @override
-  ModelEditFormState<Topic, TopicEditForm> createState() => _TopicEditFormState();
+  ModelEditFormState<Topic, TopicEditForm> createState() =>
+      _TopicEditFormState();
 }
 
 class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
@@ -34,16 +35,13 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
   late final TextEditingController _descriptionController;
   late Question? easyQuestion;
   late Question? hardQuestion;
-  
-  
+
   @override
   void initState() {
-     super.initState();
-    _titleController = TextEditingController(
-      text: widget.model?.title ?? ""
-    );
+    super.initState();
+    _titleController = TextEditingController(text: widget.model?.title ?? "");
     _descriptionController = TextEditingController(
-      text: widget.model?.description ?? ""
+      text: widget.model?.description ?? "",
     );
     easyQuestion = widget.model?.easyQuestion;
     hardQuestion = widget.model?.hardQuestion;
@@ -66,10 +64,11 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
         TextFormField(
           controller: _titleController,
           decoration: InputDecoration(labelText: l10n.titleOfTopic),
-          validator: (val) => val == null || val.isEmpty ? l10n.enterTopicTitle : null,
+          validator: (val) =>
+              val == null || val.isEmpty ? l10n.enterTopicTitle : null,
           maxLines: null,
           minLines: 1,
-          keyboardType: TextInputType.multiline
+          keyboardType: TextInputType.multiline,
         ),
         const SizedBox(height: 16),
         TextFormField(
@@ -85,12 +84,12 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
         _buildQuestionSection(
           label: l10n.easyQuestion,
           question: easyQuestion,
-          isEasy: true
+          isEasy: true,
         ),
         _buildQuestionSection(
           label: l10n.hardQuestion,
           question: hardQuestion,
-          isEasy: false
+          isEasy: false,
         ),
         const SizedBox(height: 24),
         ElevatedButton.icon(
@@ -98,11 +97,15 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => QuestionEditForm.create(repo: widget.questionRepo),
+                builder: (context) =>
+                    QuestionEditForm.create(repo: widget.questionRepo),
               ),
             );
           },
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.teal.shade700,
+            foregroundColor: Colors.white,
+          ),
           icon: const Icon(Icons.add_box),
           label: Text(l10n.addNewQuestion),
         ),
@@ -131,17 +134,18 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
           title: _titleController.text,
           description: _descriptionController.text,
           easyQuestion: easy,
-          hardQuestion: hard
-        )
+          hardQuestion: hard,
+        ),
       );
     }
     return successOf(
-      Topic( // id = 0 as default
+      Topic(
+        // id = 0 as default
         title: _titleController.text,
         description: _descriptionController.text,
         easyQuestion: easy,
-        hardQuestion: hard
-      )
+        hardQuestion: hard,
+      ),
     );
   }
 
@@ -157,10 +161,11 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
             ),
             body: ModelCardList<Question>(
               repo: widget.questionRepo,
+              searchText: (question) => '${question.text} ${question.answer}',
               cardFabric: (question) => QuestionCard(
                 model: question,
-                onTap: (question) { 
-                   Navigator.pop(context, question);
+                onTap: (question) {
+                  Navigator.pop(context, question);
                 },
               ),
             ),
@@ -180,17 +185,28 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
     });
   }
 
-  Widget _buildQuestionSection({required String label, required Question? question, required bool isEasy}) {
+  Widget _buildQuestionSection({
+    required String label,
+    required Question? question,
+    required bool isEasy,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: question == null ? Colors.grey.shade100 : Colors.teal.shade50,
-            border: Border.all(color: question == null ? Colors.grey.shade300 : Colors.teal),
+            color: question == null
+                ? Colors.grey.shade100
+                : Colors.teal.shade50,
+            border: Border.all(
+              color: question == null ? Colors.grey.shade300 : Colors.teal,
+            ),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -202,10 +218,15 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  question?.text ?? AppLocalizations.of(context)!.questionIsNotChosen,
+                  question?.text ??
+                      AppLocalizations.of(context)!.questionIsNotChosen,
                   style: TextStyle(
-                    color: question == null ? Colors.black54 : Colors.teal.shade900,
-                    fontStyle: question == null ? FontStyle.italic : FontStyle.normal,
+                    color: question == null
+                        ? Colors.black54
+                        : Colors.teal.shade900,
+                    fontStyle: question == null
+                        ? FontStyle.italic
+                        : FontStyle.normal,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

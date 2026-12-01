@@ -43,6 +43,25 @@ class TopicListScreen extends StatelessWidget {
       ),
       body: ModelCardList<Topic>(
         repo: repo,
+        searchText: (topic) => [
+          topic.title,
+          topic.description,
+          topic.easyQuestion.text,
+          topic.easyQuestion.answer,
+          topic.hardQuestion.text,
+          topic.hardQuestion.answer,
+        ].join(' '),
+        filters: [
+          ModelCardListFilter(
+            label: l10n.allItems,
+            matches: (topic, _) => true,
+          ),
+          ModelCardListFilter(
+            label: l10n.possibleCopiesFilter,
+            matches: (topic, all) =>
+                DuplicateDetector.topicsWithSameTitle(topic, all).isNotEmpty,
+          ),
+        ],
         cardFabric: (topic) => TopicCard.info(
           key: ValueKey(topic.id),
           model: topic,
@@ -109,7 +128,9 @@ class TopicListScreen extends StatelessWidget {
       context: context,
       title: l10n.possibleCopyBadge(matches.length),
       candidates: matches,
-      labelOf: (candidate) => '${candidate.title}\n${candidate.description}',
+      labelOf: (candidate) =>
+          '${candidate.title}\n${candidate.description}\n'
+          '${candidate.easyQuestion.text}\n${candidate.hardQuestion.text}',
     );
     if (other == null || !context.mounted) return;
     await Navigator.push(

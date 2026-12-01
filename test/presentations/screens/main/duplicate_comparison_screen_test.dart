@@ -19,6 +19,43 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('searches candidates in the possible-copy picker', (
+    tester,
+  ) async {
+    final first = Question(id: 1, text: 'Question one', answer: 'A');
+    final second = Question(id: 2, text: 'Question two', answer: 'B');
+    Question? selected;
+
+    await pumpComparison(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              selected = await selectDuplicatePeer<Question>(
+                context: context,
+                title: 'Choose duplicate',
+                candidates: [first, second],
+                labelOf: (question) => question.text,
+              );
+            },
+            child: const Text('Open picker'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open picker'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'two');
+    await tester.pumpAndSettle();
+    expect(find.text('Question one'), findsNothing);
+    expect(find.text('Question two'), findsOneWidget);
+    await tester.tap(find.text('Question two'));
+    await tester.pumpAndSettle();
+    expect(selected?.id, second.id);
+  });
+
   testWidgets('refreshes question comparison and clears match status', (
     tester,
   ) async {

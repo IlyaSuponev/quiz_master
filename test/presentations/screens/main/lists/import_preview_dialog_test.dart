@@ -86,7 +86,17 @@ void main() {
     await tester.tap(find.text('Open preview'));
     await tester.pumpAndSettle();
     expect(find.text('Matches to review: 1'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Video question');
+    await tester.pumpAndSettle();
+    expect(find.text('Keep this quiz'), findsNothing);
+    expect(find.text('Skip this quiz'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Skip this quiz'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Topic preview'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Topic preview'));
     await tester.pumpAndSettle();

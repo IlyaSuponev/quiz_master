@@ -16,6 +16,14 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
     for (final package in widget.packages)
       for (final quiz in package.quizzes) _key(quiz),
   };
+  var _query = '';
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   List<QuizImportPreview> get _allQuizzes => [
     for (final package in widget.packages) ...package.quizzes,
@@ -28,6 +36,12 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final quizzes = _allQuizzes;
+    final normalizedQuery = _query.trim().toLowerCase();
+    final visiblePackages = widget.packages.where((package) {
+      return normalizedQuery.isEmpty ||
+          package.fileName.toLowerCase().contains(normalizedQuery) ||
+          package.quizzes.any(_matchesQuiz);
+    }).toList();
     final allSelected =
         quizzes.isNotEmpty && _selected.length == quizzes.length;
     return AlertDialog(
@@ -39,6 +53,25 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.importPreviewHint),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: l10n.search,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: normalizedQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.clearSearch,
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
+              ),
+            ),
             const SizedBox(height: 8),
             CheckboxListTile(
               value: allSelected,
@@ -61,7 +94,12 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
             Expanded(
               child: ListView(
                 children: [
-                  for (final package in widget.packages)
+                  if (visiblePackages.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(l10n.noSearchResults),
+                    ),
+                  for (final package in visiblePackages)
                     _packageTile(context, l10n, package),
                 ],
               ),
@@ -143,7 +181,8 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
       children: [
-        for (final quiz in package.quizzes) _quizTile(context, l10n, quiz),
+        for (final quiz in package.quizzes)
+          if (_matchesQuiz(quiz)) _quizTile(context, l10n, quiz),
       ],
     );
   }
@@ -217,6 +256,28 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
           ),
       ],
     );
+  }
+
+  bool _matchesQuiz(QuizImportPreview quiz) {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return true;
+    final searchableText = [
+      quiz.title,
+      quiz.description,
+      for (final topic in quiz.topics) ...[
+        topic.title,
+        topic.description,
+        topic.easyQuestion.text,
+        topic.easyQuestion.answer,
+        topic.easyQuestion.mediaFileName ?? '',
+        topic.hardQuestion.text,
+        topic.hardQuestion.answer,
+        topic.hardQuestion.mediaFileName ?? '',
+      ],
+      for (final conflict in quiz.conflicts)
+        '${conflict.incomingName} ${conflict.existingName}',
+    ].join(' ').toLowerCase();
+    return searchableText.contains(query);
   }
 
   String _localizedConflictKind(AppLocalizations l10n, String kind) =>

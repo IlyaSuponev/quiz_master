@@ -51,6 +51,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizList => 'Quiz list';
 
   @override
+  String get search => 'Search by name, text, or answer';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get noSearchResults => 'No items match your search or filter.';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get allItems => 'All items';
+
+  @override
+  String get possibleCopiesFilter => 'Possible copies';
+
+  @override
+  String get withMediaFilter => 'With media';
+
+  @override
+  String get withoutMediaFilter => 'Without media';
+
+  @override
   String get importQuizzes => 'Import quizzes';
 
   @override

@@ -176,6 +176,54 @@ abstract class AppLocalizations {
   /// **'Quiz list'**
   String get quizList;
 
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, text, or answer'**
+  String get search;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match your search or filter.'**
+  String get noSearchResults;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @allItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get allItems;
+
+  /// No description provided for @possibleCopiesFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible copies'**
+  String get possibleCopiesFilter;
+
+  /// No description provided for @withMediaFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'With media'**
+  String get withMediaFilter;
+
+  /// No description provided for @withoutMediaFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Without media'**
+  String get withoutMediaFilter;
+
   /// No description provided for @importQuizzes.
   ///
   /// In en, this message translates to:

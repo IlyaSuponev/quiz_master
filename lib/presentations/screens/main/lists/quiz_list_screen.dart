@@ -69,6 +69,15 @@ class _QuizListScreenState extends State<QuizListScreen> {
       ),
       body: ModelCardList<Quiz>(
         repo: repo,
+        searchText: (quiz) => '${quiz.title} ${quiz.description}',
+        filters: [
+          ModelCardListFilter(label: l10n.allItems, matches: (quiz, _) => true),
+          ModelCardListFilter(
+            label: l10n.possibleCopiesFilter,
+            matches: (quiz, all) =>
+                DuplicateDetector.quizzesWithSameTitle(quiz, all).isNotEmpty,
+          ),
+        ],
         cardFabric: (quiz) => QuizCard.demo(
           key: ValueKey(quiz.id),
           model: quiz,
@@ -464,46 +473,87 @@ class _ExportQuizSelectionDialogState
   late final Set<int> _selectedIds = widget.quizzes
       .map((quiz) => quiz.id)
       .toSet();
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final query = _searchController.text.trim().toLowerCase();
+    final visibleQuizzes = widget.quizzes
+        .where(
+          (quiz) =>
+              '${quiz.title} ${quiz.description}'.toLowerCase().contains(query),
+        )
+        .toList();
     return AlertDialog(
       title: Text(l10n.selectQuizzesToExport),
       content: SizedBox(
         width: 460,
         height: 420,
-        child: ListView(
+        child: Column(
           children: [
-            CheckboxListTile(
-              value: _selectedIds.length == widget.quizzes.length,
-              title: Text(l10n.selectAll),
-              controlAffinity: ListTileControlAffinity.leading,
-              onChanged: (selected) => setState(() {
-                _selectedIds
-                  ..clear()
-                  ..addAll(
-                    selected == true
-                        ? widget.quizzes.map((quiz) => quiz.id)
-                        : const <int>[],
-                  );
-              }),
-            ),
-            const Divider(),
-            for (final quiz in widget.quizzes)
-              CheckboxListTile(
-                value: _selectedIds.contains(quiz.id),
-                title: Text(quiz.title),
-                subtitle: Text(quiz.description, maxLines: 2),
-                controlAffinity: ListTileControlAffinity.leading,
-                onChanged: (selected) => setState(() {
-                  if (selected == true) {
-                    _selectedIds.add(quiz.id);
-                  } else {
-                    _selectedIds.remove(quiz.id);
-                  }
-                }),
+            TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: l10n.search,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.clearSearch,
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
               ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView(
+                children: [
+                  CheckboxListTile(
+                    value: _selectedIds.length == widget.quizzes.length,
+                    title: Text(l10n.selectAll),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: (selected) => setState(() {
+                      _selectedIds
+                        ..clear()
+                        ..addAll(
+                          selected == true
+                              ? widget.quizzes.map((quiz) => quiz.id)
+                              : const <int>[],
+                        );
+                    }),
+                  ),
+                  const Divider(),
+                  if (visibleQuizzes.isEmpty)
+                    ListTile(title: Text(l10n.noSearchResults)),
+                  for (final quiz in visibleQuizzes)
+                    CheckboxListTile(
+                      value: _selectedIds.contains(quiz.id),
+                      title: Text(quiz.title),
+                      subtitle: Text(quiz.description, maxLines: 2),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (selected) => setState(() {
+                        if (selected == true) {
+                          _selectedIds.add(quiz.id);
+                        } else {
+                          _selectedIds.remove(quiz.id);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

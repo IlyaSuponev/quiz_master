@@ -504,15 +504,55 @@ Future<T?> selectDuplicatePeer<T>({
   if (candidates.length == 1) return candidates.single;
   return showDialog<T>(
     context: context,
-    builder: (context) => SimpleDialog(
-      title: Text(title),
-      children: [
-        for (final candidate in candidates)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, candidate),
-            child: Text(labelOf(candidate)),
-          ),
-      ],
-    ),
+    builder: (context) {
+      var query = '';
+      return StatefulBuilder(
+        builder: (context, setState) {
+          final l10n = AppLocalizations.of(context)!;
+          final visibleCandidates = candidates
+              .where(
+                (candidate) =>
+                    labelOf(candidate)
+                        .toLowerCase()
+                        .contains(query.trim().toLowerCase()),
+              )
+              .toList();
+          return AlertDialog(
+            title: Text(title),
+            content: SizedBox(
+              width: 480,
+              height: 420,
+              child: Column(
+                children: [
+                  TextField(
+                    autofocus: true,
+                    onChanged: (value) => setState(() => query = value),
+                    decoration: InputDecoration(
+                      hintText: l10n.search,
+                      prefixIcon: const Icon(Icons.search),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: visibleCandidates.isEmpty
+                        ? Center(child: Text(l10n.noSearchResults))
+                        : ListView(
+                            children: [
+                              for (final candidate in visibleCandidates)
+                                ListTile(
+                                  title: Text(labelOf(candidate)),
+                                  onTap: () =>
+                                      Navigator.pop(context, candidate),
+                                ),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
   );
 }
