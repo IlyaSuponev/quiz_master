@@ -11,6 +11,7 @@ import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:result_dart/result_dart.dart';
@@ -178,7 +179,7 @@ class QuizTransferService {
     VideoFileStorage? videoStorage,
   }) : codec = codec ?? QuizPackageCodec(videoStorage: videoStorage),
        videoStorage = videoStorage ?? VideoFileStorage.instance,
-       quizRepository = IsarQuizRepository(db: db),
+       quizRepository = IsarQuizRepository(db: db, videoStorage: videoStorage),
        topicRepository = IsarTopicRepository(db: db),
        questionRepository = IsarQuestionRepository(
          db: db,
@@ -371,6 +372,36 @@ class QuizTransferService {
   ) async {
     final missing = <MissingMediaAttachment>[];
     for (final quiz in quizzes) {
+      for (final soundtrack in [
+        quiz.startSoundtrack,
+        quiz.questionSoundtrack,
+      ]) {
+        if (soundtrack == null) continue;
+        final reference = soundtrack.sourcePath ?? soundtrack.fileId ?? '';
+        var exists = false;
+        try {
+          final path =
+              soundtrack.sourcePath ??
+              await videoStorage.resolveAudio(soundtrack.fileId!);
+          exists = await File(path).exists();
+        } on FileSystemException {
+          exists = false;
+        } on FormatException {
+          exists = false;
+        }
+        if (!exists) {
+          missing.add(
+            MissingMediaAttachment(
+              mediaType: QuestionMediaType.audio,
+              quizTitle: quiz.title,
+              topicTitle: 'Soundtrack',
+              questionText: soundtrack.fileName,
+              fileName: soundtrack.fileName,
+              reference: reference,
+            ),
+          );
+        }
+      }
       for (final topic in quiz.topics) {
         for (final question in [topic.easyQuestion, topic.hardQuestion]) {
           final media = question.media;
@@ -753,6 +784,14 @@ class QuizTransferService {
         .toString();
   }
 
+  Future<String?> _soundtrackKey(QuizSoundtrack? soundtrack) async {
+    if (soundtrack == null) return null;
+    final path =
+        soundtrack.sourcePath ??
+        await videoStorage.resolveAudio(soundtrack.fileId!);
+    return (await sha256.bind(File(path).openRead()).first).toString();
+  }
+
   Future<String> _quizKey(Quiz quiz) async {
     final topicKeys = <String>[];
     for (final topic in quiz.topics) {
@@ -765,6 +804,8 @@ class QuizTransferService {
             jsonEncode([
               normalizeDuplicateKey(quiz.title),
               normalizeDuplicateKey(quiz.description),
+              await _soundtrackKey(quiz.startSoundtrack),
+              await _soundtrackKey(quiz.questionSoundtrack),
               topicKeys,
             ]),
           ),

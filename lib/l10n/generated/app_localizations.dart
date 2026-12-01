@@ -614,6 +614,24 @@ abstract class AppLocalizations {
   /// **'Add audio'**
   String get attachAudio;
 
+  /// No description provided for @startSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sound'**
+  String get startSound;
+
+  /// No description provided for @questionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Question sound'**
+  String get questionSound;
+
+  /// No description provided for @playStartSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play start sound'**
+  String get playStartSound;
+
   /// No description provided for @playAudio.
   ///
   /// In en, this message translates to:

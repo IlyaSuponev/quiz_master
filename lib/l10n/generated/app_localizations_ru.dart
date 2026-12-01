@@ -299,6 +299,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attachAudio => 'Добавить аудио';
 
   @override
+  String get startSound => 'Звук начала';
+
+  @override
+  String get questionSound => 'Звук выбора вопроса';
+
+  @override
+  String get playStartSound => 'Воспроизвести звук начала';
+
+  @override
   String get playAudio => 'Воспроизвести аудио';
 
   @override

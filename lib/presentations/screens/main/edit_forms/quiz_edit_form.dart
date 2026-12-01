@@ -1,6 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
@@ -37,6 +39,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late Set<Topic> _topics;
+  QuizSoundtrack? _startSoundtrack;
+  QuizSoundtrack? _questionSoundtrack;
 
   @override
   void initState() {
@@ -46,6 +50,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
       text: widget.model?.description ?? "",
     );
     _topics = widget.model?.topics ?? {};
+    _startSoundtrack = widget.model?.startSoundtrack;
+    _questionSoundtrack = widget.model?.questionSoundtrack;
   }
 
   @override
@@ -78,6 +84,22 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           maxLines: null,
           minLines: 4,
           keyboardType: TextInputType.multiline,
+        ),
+        const SizedBox(height: 20),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.startSound,
+          soundtrack: _startSoundtrack,
+          onPick: () => _pickSoundtrack(start: true),
+          onRemove: () => setState(() => _startSoundtrack = null),
+        ),
+        const SizedBox(height: 8),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.questionSound,
+          soundtrack: _questionSoundtrack,
+          onPick: () => _pickSoundtrack(start: false),
+          onRemove: () => setState(() => _questionSoundtrack = null),
         ),
         const SizedBox(height: 24),
         const Divider(),
@@ -180,6 +202,10 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           title: _titleController.text,
           description: _descriptionController.text,
           topics: _topics,
+          startSoundtrack: _startSoundtrack,
+          questionSoundtrack: _questionSoundtrack,
+          clearStartSoundtrack: _startSoundtrack == null,
+          clearQuestionSoundtrack: _questionSoundtrack == null,
         ),
       );
     }
@@ -189,8 +215,87 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         title: _titleController.text,
         description: _descriptionController.text,
         topics: _topics,
+        startSoundtrack: _startSoundtrack,
+        questionSoundtrack: _questionSoundtrack,
       ),
     );
+  }
+
+  Widget _buildSoundtrackControl(
+    BuildContext context, {
+    required String label,
+    required QuizSoundtrack? soundtrack,
+    required VoidCallback onPick,
+    required VoidCallback onRemove,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: onPick,
+            icon: const Icon(Icons.audio_file_outlined),
+            label: Text(
+              soundtrack == null
+                  ? label
+                  : l10n.attachedFile(soundtrack.fileName),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        if (soundtrack != null)
+          IconButton(
+            tooltip: l10n.removeAttachment,
+            onPressed: onRemove,
+            icon: const Icon(Icons.delete_outline),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _pickSoundtrack({required bool start}) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const [
+          'aac',
+          'flac',
+          'm4a',
+          'mp3',
+          'oga',
+          'ogg',
+          'opus',
+          'wav',
+        ],
+      );
+      if (file == null) return;
+      final sourcePath = file.path;
+      if (sourcePath == null) {
+        _showSelectionError(l10n.mediaUnavailable);
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        final soundtrack = QuizSoundtrack(
+          fileName: file.name,
+          sourcePath: sourcePath,
+        );
+        if (start) {
+          _startSoundtrack = soundtrack;
+        } else {
+          _questionSoundtrack = soundtrack;
+        }
+      });
+    } catch (error) {
+      _showSelectionError(l10n.mediaSelectionError(error.toString()));
+    }
+  }
+
+  void _showSelectionError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _topicPickerDialog() {

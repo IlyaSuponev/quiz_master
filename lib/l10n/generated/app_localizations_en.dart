@@ -299,6 +299,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachAudio => 'Add audio';
 
   @override
+  String get startSound => 'Start sound';
+
+  @override
+  String get questionSound => 'Question sound';
+
+  @override
+  String get playStartSound => 'Play start sound';
+
+  @override
   String get playAudio => 'Play audio';
 
   @override
