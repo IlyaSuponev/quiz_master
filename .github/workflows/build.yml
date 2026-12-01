@@ -154,6 +154,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Extract changelog section
+        id: changelog
+        uses: connect0459/extract-changelog-entry@v1
+        with:
+          ref-name: ${{ github.ref_name }}
+          changelog-path: CHANGELOG.md
+          output-path: release-notes.md
+
       - name: Download Windows installer
         uses: actions/download-artifact@v4
         with:
@@ -172,4 +183,5 @@ jobs:
           files: |
             release-assets/QuizMaster-Setup-x64.exe
             release-assets/quiz-master_*_amd64.deb
+          body_path: ${{ steps.changelog.outputs.release-notes-path }}
           generate_release_notes: true
