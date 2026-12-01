@@ -65,12 +65,30 @@ class QuizImportReport {
     required this.skippedExactDuplicateCount,
     required this.conflicts,
     required this.errors,
+    this.cancelled = false,
   });
 
   final int importedQuizCount;
   final int skippedExactDuplicateCount;
   final List<QuizImportConflict> conflicts;
   final List<String> errors;
+  final bool cancelled;
+}
+
+class QuizImportCancellationToken {
+  bool _isCancelled = false;
+
+  bool get isCancelled => _isCancelled;
+
+  void cancel() => _isCancelled = true;
+
+  void throwIfCancelled() {
+    if (_isCancelled) throw const _QuizImportCancelledException();
+  }
+}
+
+class _QuizImportCancelledException implements Exception {
+  const _QuizImportCancelledException();
 }
 
 class QuizPackagePreview {
@@ -382,13 +400,20 @@ class QuizTransferService {
   Future<QuizImportReport> importPackages(
     List<Uint8List> packageBytes, {
     Map<int, Set<int>>? selectedQuizIndices,
+    QuizImportCancellationToken? cancellationToken,
+    void Function(int packageIndex, int completed, int total)? onProgress,
   }) async {
     var importedQuizCount = 0;
     var skippedExactDuplicateCount = 0;
+    var cancelled = false;
     final conflicts = <QuizImportConflict>[];
     final errors = <String>[];
 
     for (var index = 0; index < packageBytes.length; index++) {
+      if (cancellationToken?.isCancelled ?? false) {
+        cancelled = true;
+        break;
+      }
       if (selectedQuizIndices != null &&
           (selectedQuizIndices[index]?.isEmpty ?? true)) {
         continue;
@@ -396,6 +421,7 @@ class QuizTransferService {
       DecodedQuizPackage? decoded;
       try {
         decoded = await codec.decode(packageBytes[index]);
+        cancellationToken?.throwIfCancelled();
         final selected = selectedQuizIndices?[index];
         final quizzes = selected == null
             ? decoded.quizzes
@@ -416,9 +442,19 @@ class QuizTransferService {
           );
           continue;
         }
-        final result = await _importPackage(quizzes, conflicts);
+        final result = await _importPackage(
+          quizzes,
+          conflicts,
+          cancellationToken: cancellationToken,
+          onProgress: onProgress == null
+              ? null
+              : (completed, total) => onProgress(index, completed, total),
+        );
         importedQuizCount += result.imported;
         skippedExactDuplicateCount += result.skipped;
+      } on _QuizImportCancelledException {
+        cancelled = true;
+        break;
       } catch (error) {
         errors.add('Package ${index + 1}: $error');
       } finally {
@@ -431,13 +467,16 @@ class QuizTransferService {
       skippedExactDuplicateCount: skippedExactDuplicateCount,
       conflicts: List.unmodifiable(conflicts),
       errors: List.unmodifiable(errors),
+      cancelled: cancelled,
     );
   }
 
   Future<({int imported, int skipped})> _importPackage(
     List<Quiz> incomingQuizzes,
-    List<QuizImportConflict> conflicts,
-  ) async {
+    List<QuizImportConflict> conflicts, {
+    QuizImportCancellationToken? cancellationToken,
+    void Function(int completed, int total)? onProgress,
+  }) async {
     final existingQuizzes = _unwrap(await quizRepository.readAll());
     final existingTopics = _unwrap(await topicRepository.readAll());
     final existingQuestions = _unwrap(await questionRepository.readAll());
@@ -466,10 +505,15 @@ class QuizTransferService {
     final seenConflictKeys = <String>{};
 
     try {
+      var completed = 0;
       for (final incomingQuiz in incomingQuizzes) {
+        cancellationToken?.throwIfCancelled();
         final quizKey = await _quizKey(incomingQuiz);
         if (quizKeys.contains(quizKey)) {
           skipped++;
+          completed++;
+          onProgress?.call(completed, incomingQuizzes.length);
+          cancellationToken?.throwIfCancelled();
           continue;
         }
         _recordQuizTitleConflicts(
@@ -526,6 +570,9 @@ class QuizTransferService {
         createdQuizzes.add(savedQuiz);
         quizKeys.add(quizKey);
         imported++;
+        completed++;
+        onProgress?.call(completed, incomingQuizzes.length);
+        cancellationToken?.throwIfCancelled();
       }
     } catch (_) {
       for (final quiz in createdQuizzes.reversed) {

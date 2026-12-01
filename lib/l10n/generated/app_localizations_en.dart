@@ -66,6 +66,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importComplete => 'Import complete';
 
   @override
+  String get importInProgress => 'Importing quizzes…';
+
+  @override
+  String get cancellingImport => 'Cancelling…';
+
+  @override
+  String get importCancelled =>
+      'Import was cancelled. Completed packages were kept; the package being imported was rolled back.';
+
+  @override
   String get reviewImport => 'Review import';
 
   @override

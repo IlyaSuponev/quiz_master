@@ -161,6 +161,33 @@ void main() {
     );
   });
 
+  test('cancels import and rolls back the package in progress', () async {
+    final packageBytes = await QuizPackageCodec(videoStorage: videoStorage)
+        .encode([
+          Quiz.empty(title: 'First quiz'),
+          Quiz.empty(title: 'Second quiz'),
+        ]);
+    final cancellationToken = QuizImportCancellationToken();
+    final service = QuizTransferService(
+      db: database,
+      videoStorage: videoStorage,
+    );
+
+    final report = await service.importPackages(
+      [packageBytes],
+      cancellationToken: cancellationToken,
+      onProgress: (packageIndex, completed, total) {
+        if (completed == 1) cancellationToken.cancel();
+      },
+    );
+
+    expect(report.cancelled, isTrue);
+    expect(report.importedQuizCount, 0);
+    expect(report.errors, isEmpty);
+    final savedQuizzes = (await quizRepository.readAll()).getOrThrow();
+    expect(savedQuizzes, isEmpty);
+  });
+
   test(
     'merges an edited duplicate question and repoints all topic links',
     () async {

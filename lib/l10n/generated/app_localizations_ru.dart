@@ -66,6 +66,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importComplete => 'Импорт завершён';
 
   @override
+  String get importInProgress => 'Импорт викторин…';
+
+  @override
+  String get cancellingImport => 'Отмена…';
+
+  @override
+  String get importCancelled =>
+      'Импорт отменён. Уже завершённые пакеты сохранены, а обрабатывавшийся пакет отменён.';
+
+  @override
   String get reviewImport => 'Проверка импорта';
 
   @override

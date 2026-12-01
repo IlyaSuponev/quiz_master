@@ -299,10 +299,24 @@ class _QuizListScreenState extends State<QuizListScreen> {
       );
       if (selectedQuizIndices == null || !mounted) return;
 
-      final report = await service.importPackages(
-        packageBytes,
-        selectedQuizIndices: selectedQuizIndices,
+      final cancellationToken = QuizImportCancellationToken();
+      final progressDialogClosed = showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) =>
+            _ImportProgressDialog(onCancel: cancellationToken.cancel),
       );
+      late final QuizImportReport report;
+      try {
+        report = await service.importPackages(
+          packageBytes,
+          selectedQuizIndices: selectedQuizIndices,
+          cancellationToken: cancellationToken,
+        );
+      } finally {
+        if (mounted) Navigator.of(context).pop();
+        await progressDialogClosed;
+      }
       if (!mounted) return;
       final previewErrors = previews
           .where((preview) => preview.error != null)
@@ -320,6 +334,10 @@ class _QuizListScreenState extends State<QuizListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (report.cancelled) ...[
+                    Text(l10n.importCancelled),
+                    const SizedBox(height: 8),
+                  ],
                   Text(
                     l10n.importSummary(
                       report.importedQuizCount,
@@ -384,6 +402,49 @@ class _QuizListScreenState extends State<QuizListScreen> {
         content: Text(AppLocalizations.of(context)!.transferError(error)),
         backgroundColor: Colors.red,
       ),
+    );
+  }
+}
+
+class _ImportProgressDialog extends StatefulWidget {
+  const _ImportProgressDialog({required this.onCancel});
+
+  final VoidCallback onCancel;
+
+  @override
+  State<_ImportProgressDialog> createState() => _ImportProgressDialogState();
+}
+
+class _ImportProgressDialogState extends State<_ImportProgressDialog> {
+  var _cancelRequested = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      content: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+          const SizedBox(width: 16),
+          Flexible(child: Text(l10n.importInProgress)),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _cancelRequested
+              ? null
+              : () {
+                  setState(() => _cancelRequested = true);
+                  widget.onCancel();
+                },
+          child: Text(_cancelRequested ? l10n.cancellingImport : l10n.cancel),
+        ),
+      ],
     );
   }
 }

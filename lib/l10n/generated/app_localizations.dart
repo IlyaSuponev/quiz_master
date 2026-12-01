@@ -206,6 +206,24 @@ abstract class AppLocalizations {
   /// **'Import complete'**
   String get importComplete;
 
+  /// No description provided for @importInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing quizzes…'**
+  String get importInProgress;
+
+  /// No description provided for @cancellingImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get cancellingImport;
+
+  /// No description provided for @importCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Import was cancelled. Completed packages were kept; the package being imported was rolled back.'**
+  String get importCancelled;
+
   /// No description provided for @reviewImport.
   ///
   /// In en, this message translates to:
