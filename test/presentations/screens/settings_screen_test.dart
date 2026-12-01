@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/domain/respositories/settings_repository.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
@@ -41,9 +42,12 @@ void main() {
     expect(controller.settings.languageCode, isNull);
     expect(find.text('QuizMaster - Settings'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('themeSeedColorDropdown')));
+    await tester.tap(find.byKey(const ValueKey('themeSeedColorPicker')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('#006A60').last);
+    expect(find.byType(ColorPicker), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '#006A60');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
     expect(controller.settings.themeSeedColorValue, 0xFF006A60);
 

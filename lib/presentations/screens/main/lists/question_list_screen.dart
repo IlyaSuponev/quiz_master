@@ -148,7 +148,7 @@ class QuestionListScreen extends StatelessWidget {
                     AppLocalizations.of(context)!
                         .databaseError(error.toString()),
                   ),
-                  backgroundColor: Colors.red,
+                  backgroundColor: Theme.of(context).colorScheme.error,
                 ),
               );
               return null;

@@ -133,7 +133,7 @@ class HomeScreen extends StatelessWidget {
                             content: Text(
                               l10n.gameStartError(exception.toString()),
                             ),
-                            backgroundColor: Colors.red,
+                            backgroundColor: Theme.of(context).colorScheme.error,
                           ),
                         );
                       }

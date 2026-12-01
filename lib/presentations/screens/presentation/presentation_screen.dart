@@ -196,20 +196,16 @@ class _PresentationScreenState extends State<PresentationScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final isEasyApproved = meta.easyQuestionMetadata == QuestionMetadata.approved;
     final isHardApproved = meta.hardQuestionMetadata == QuestionMetadata.approved;
-    final easyColor = isEasyApproved
-        ? Colors.blueGrey.shade900
-        : Colors.green.shade900;
-    final hardColor = isHardApproved
-        ? Colors.blueGrey.shade900
-        : Colors.red.shade900;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.amber,
-        border: Border.all(color: Colors.black.withValues(alpha: 0.4), width: 2),
+        color: colorScheme.primaryContainer,
+        border: Border.all(color: colorScheme.outline, width: 2),
         borderRadius: BorderRadius.circular(16),
-        
-        boxShadow: const [
-          BoxShadow(color: Colors.amber, blurRadius: 8),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.25),
+            blurRadius: 8,
+          ),
         ],
       ),
       padding: const EdgeInsets.all(20),
@@ -218,7 +214,11 @@ class _PresentationScreenState extends State<PresentationScreen> {
         children: [
           Text(
             topic.title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onPrimaryContainer,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),
@@ -227,29 +227,55 @@ class _PresentationScreenState extends State<PresentationScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                l10n.easy,
-                style: TextStyle(
-                  fontSize: 16, 
-                  fontWeight: FontWeight.bold, 
-                  color: easyColor
-                ),
+              _difficultyChip(
+                label: l10n.easy,
+                isEasy: true,
+                isApproved: isEasyApproved,
+                colorScheme: colorScheme,
               ),
               const SizedBox(width: 10),
-              const VerticalDivider(color: Colors.black26, width: 1,),
-              const SizedBox(width: 10),
-              Text(
-                l10n.hard,
-                style: TextStyle(
-                  fontSize: 16, 
-                  fontWeight: 
-                  FontWeight.bold, 
-                  color: hardColor
-                ),
+              _difficultyChip(
+                label: l10n.hard,
+                isEasy: false,
+                isApproved: isHardApproved,
+                colorScheme: colorScheme,
               )
             ],
           )
         ],
+      ),
+    );
+  }
+
+  Widget _difficultyChip({
+    required String label,
+    required bool isEasy,
+    required bool isApproved,
+    required ColorScheme colorScheme,
+  }) {
+    final backgroundColor = isApproved
+        ? colorScheme.surfaceContainerHighest
+        : isEasy
+        ? colorScheme.primary
+        : colorScheme.errorContainer;
+    final foregroundColor = isApproved
+        ? colorScheme.onSurfaceVariant
+        : isEasy
+        ? colorScheme.onPrimary
+        : colorScheme.onErrorContainer;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: foregroundColor,
+        ),
       ),
     );
   }

@@ -34,7 +34,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
-  String get themeSeedColor => 'Цвет темы';
+  String get themeSeedColor => 'Цвет-семя темы';
+
+  @override
+  String get chooseThemeSeedColor => 'Выберите цвет-семя темы';
 
   @override
   String get systemLanguage => 'Как в системе';

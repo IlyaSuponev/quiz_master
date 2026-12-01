@@ -59,6 +59,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   @override
   Widget body(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       children: [
         TextFormField(
@@ -92,8 +93,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Text(
               l10n.noTopicsAttached,
-              style: const TextStyle(
-                color: Colors.grey,
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -105,12 +106,16 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             children: _topics.map((topic) {
               return Chip(
                 label: Text(topic.title),
-                avatar: const Icon(Icons.folder, size: 16, color: Colors.teal),
-                backgroundColor: Colors.teal.shade50,
-                deleteIcon: const Icon(
+                avatar: Icon(
+                  Icons.folder,
+                  size: 16,
+                  color: colorScheme.primary,
+                ),
+                backgroundColor: colorScheme.primaryContainer,
+                deleteIcon: Icon(
                   Icons.cancel,
                   size: 16,
-                  color: Colors.redAccent,
+                  color: colorScheme.error,
                 ),
                 onDeleted: () {
                   // Удаление топика из текущего набора викторины
@@ -148,8 +153,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal.shade700,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                 ),
                 icon: const Icon(Icons.add_box),
                 // ИСПРАВЛЕНО: Текст изменен на Create new topic

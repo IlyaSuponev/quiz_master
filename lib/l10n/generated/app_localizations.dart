@@ -149,8 +149,14 @@ abstract class AppLocalizations {
   /// No description provided for @themeSeedColor.
   ///
   /// In en, this message translates to:
-  /// **'Theme color'**
+  /// **'Theme seed color'**
   String get themeSeedColor;
+
+  /// No description provided for @chooseThemeSeedColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose theme seed color'**
+  String get chooseThemeSeedColor;
 
   /// No description provided for @systemLanguage.
   ///

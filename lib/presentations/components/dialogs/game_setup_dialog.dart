@@ -48,6 +48,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return AlertDialog(
       title: Text(
         l10n.setupGameSession(widget.quiz.title),
@@ -150,7 +151,10 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                         // Разрешаем удалять команды, только если их больше двух
                         if (_teamControllers.length > 2)
                           IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.redAccent),
+                            icon: Icon(
+                              Icons.delete,
+                              color: colorScheme.error,
+                            ),
                             onPressed: () {
                               setState(() {
                                 _teamControllers.removeAt(index);
@@ -188,8 +192,8 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
             Navigator.pop(context, session);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.teal,
-            foregroundColor: Colors.white,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
           ),
           child: Text(l10n.start),
         ),

@@ -75,7 +75,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
               error.toString(),
             ),
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       ),
     );
@@ -96,7 +96,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
           content: Text(
             AppLocalizations.of(context)!.couldNotUndoAction(error.toString()),
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       ),
     );
@@ -117,7 +117,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
           content: Text(
             AppLocalizations.of(context)!.couldNotRedoAction(error.toString()),
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       ),
     );
@@ -214,7 +214,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                 e.toString(),
               ),
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -303,15 +303,15 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   onPressed: _toggleProjector,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: isProjectorLive
-                        ? Colors.green.shade700
+                        ? colorScheme.onTertiaryContainer
                         : colorScheme.onSurface,
                     side: BorderSide(
                       color: isProjectorLive
-                          ? Colors.green.shade600
-                          : Colors.grey.shade400,
+                          ? colorScheme.tertiary
+                          : colorScheme.outline,
                     ),
                     backgroundColor: isProjectorLive
-                        ? Colors.green.shade50
+                        ? colorScheme.tertiaryContainer
                         : null,
                   ),
                   icon: Icon(
@@ -442,7 +442,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
+                  icon: Icon(
+                    Icons.remove_circle_outline,
+                    color: Theme.of(context).colorScheme.error,
+                    size: 18,
+                  ),
                   onPressed: session.status == GameStatus.finish
                       ? null
                       : () => _changeTeamScore(session, team, idx, -5),

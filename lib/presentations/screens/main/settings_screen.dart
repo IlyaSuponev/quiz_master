@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
@@ -16,16 +17,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   static const _systemLanguageValue = 'system';
-  static const _seedColorValues = [
-    Settings.defaultThemeSeedColorValue,
-    0xFF3F51B5,
-    0xFF0061A4,
-    0xFF006A60,
-    0xFF386A20,
-    0xFF8C5000,
-    0xFFBA1A1A,
-    0xFF984061,
-  ];
 
   bool _isSaving = false;
 
@@ -89,29 +80,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                key: const ValueKey('themeSeedColorDropdown'),
-                initialValue: settings.themeSeedColorValue,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.themeSeedColor),
-                items: _seedColorValues
-                    .map(
-                      (colorValue) => DropdownMenuItem(
-                        value: colorValue,
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 10,
-                              backgroundColor: Color(colorValue),
-                            ),
-                            const SizedBox(width: 12),
-                            Text(_hexColor(colorValue)),
-                          ],
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.themeSeedColor,
+                  border: const OutlineInputBorder(),
+                ),
+                child: InkWell(
+                  key: const ValueKey('themeSeedColorPicker'),
+                  onTap: _isSaving ? null : _chooseThemeSeedColor,
+                  borderRadius: BorderRadius.circular(4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 12,
+                          backgroundColor: settings.themeSeedColor,
                         ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _isSaving ? null : _setThemeSeedColor,
+                        const SizedBox(width: 12),
+                        Text(_hexColor(settings.themeSeedColorValue)),
+                        const Spacer(),
+                        const Icon(Icons.colorize),
+                      ],
+                    ),
+                  ),
+                ),
               ),
               if (_isSaving) ...[
                 const SizedBox(height: 12),
@@ -145,8 +138,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _showSaveError(result);
   }
 
-  Future<void> _setThemeSeedColor(int? colorValue) async {
-    if (colorValue == null || _isSaving) return;
+  Future<void> _chooseThemeSeedColor() async {
+    final selectedColor = await showDialog<Color>(
+      context: context,
+      builder: (context) => _ThemeSeedColorDialog(
+        initialColor: widget.controller.settings.themeSeedColor,
+      ),
+    );
+    if (selectedColor == null || !mounted) return;
+    await _setThemeSeedColor(selectedColor.toARGB32());
+  }
+
+  Future<void> _setThemeSeedColor(int colorValue) async {
+    if (_isSaving) return;
     setState(() => _isSaving = true);
     final result = await widget.controller.setThemeSeedColor(colorValue);
     if (!mounted) return;
@@ -164,5 +168,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
     });
+  }
+}
+
+class _ThemeSeedColorDialog extends StatefulWidget {
+  const _ThemeSeedColorDialog({required this.initialColor});
+
+  final Color initialColor;
+
+  @override
+  State<_ThemeSeedColorDialog> createState() => _ThemeSeedColorDialogState();
+}
+
+class _ThemeSeedColorDialogState extends State<_ThemeSeedColorDialog> {
+  late Color _selectedColor = widget.initialColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.chooseThemeSeedColor),
+      content: ColorPicker(
+        key: const ValueKey('colorPicker'),
+        pickerColor: _selectedColor,
+        onColorChanged: (color) => setState(() => _selectedColor = color),
+        colorPickerWidth: 320,
+        pickerAreaHeightPercent: 0.55,
+        paletteType: PaletteType.hsvWithHue,
+        enableAlpha: false,
+        displayThumbColor: true,
+        hexInputBar: true,
+        labelTypes: const [
+          ColorLabelType.rgb,
+          ColorLabelType.hsv,
+          ColorLabelType.hsl,
+        ],
+        pickerAreaBorderRadius: BorderRadius.circular(8),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_selectedColor),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
   }
 }

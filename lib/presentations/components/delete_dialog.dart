@@ -13,6 +13,7 @@ void showDeleteConfirmationDialog<M extends Model>(
     String Function(M) toName,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     final itemType = switch (model) {
       Quiz() => l10n.quizItem,
       Topic() => l10n.topicItem,
@@ -32,8 +33,8 @@ void showDeleteConfirmationDialog<M extends Model>(
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: Colors.white,
+                backgroundColor: colorScheme.error,
+                foregroundColor: colorScheme.onError,
               ),
               onPressed: () => Navigator.pop(context, true),
               child: Text(l10n.delete),
@@ -62,7 +63,7 @@ void showDeleteConfirmationDialog<M extends Model>(
                       exception.toString().replaceAll('Exception: ', ''),
                     ),
                   ),
-                  backgroundColor: Colors.red,
+                  backgroundColor: colorScheme.error,
                   duration: const Duration(seconds: 4),
                 ),
               );

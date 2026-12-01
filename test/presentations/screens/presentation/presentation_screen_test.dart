@@ -58,7 +58,7 @@ void main() {
     expect(find.text(longTitle), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('Easy')).style?.color,
-      Colors.green.shade900,
+      darkTheme.colorScheme.onPrimary,
     );
     expect(tester.takeException(), isNull);
 

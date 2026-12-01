@@ -34,7 +34,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get themeSeedColor => 'Theme color';
+  String get themeSeedColor => 'Theme seed color';
+
+  @override
+  String get chooseThemeSeedColor => 'Choose theme seed color';
 
   @override
   String get systemLanguage => 'System default';
