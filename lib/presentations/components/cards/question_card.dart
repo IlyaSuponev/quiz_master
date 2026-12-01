@@ -20,6 +20,7 @@ class QuestionCard extends ModelCard<Question> {
     final mediaIcon = switch (model.media?.type) {
       QuestionMediaType.image => Icons.image_outlined,
       QuestionMediaType.video => Icons.video_file_outlined,
+      QuestionMediaType.audio => Icons.audio_file_outlined,
       null => Icons.question_mark,
     };
     return Card(

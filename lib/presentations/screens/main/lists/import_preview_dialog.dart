@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
+import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 
 class ImportPreviewDialog extends StatefulWidget {
@@ -158,6 +159,10 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
       0,
       (count, quiz) => count + quiz.videoCount,
     );
+    final audioCount = package.quizzes.fold<int>(
+      0,
+      (count, quiz) => count + quiz.audioCount,
+    );
     return ExpansionTile(
       initiallyExpanded: widget.packages.length == 1,
       leading: Icon(
@@ -174,6 +179,7 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
                 questionCount,
                 imageCount,
                 videoCount,
+                audioCount,
               ),
             )
           : Text(
@@ -215,6 +221,7 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
               quiz.questionCount,
               quiz.imageCount,
               quiz.videoCount,
+              quiz.audioCount,
             ),
           ),
           if (quiz.conflicts.isNotEmpty)
@@ -295,8 +302,12 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
   ) {
     final mediaDescription = question.mediaFileName == null
         ? l10n.noAttachment
-        : '${question.mediaType?.name == 'image' ? l10n.attachImage : l10n.attachVideo}: '
-              '${question.mediaFileName}';
+        : '${switch (question.mediaType) {
+            QuestionMediaType.image => l10n.attachImage,
+            QuestionMediaType.video => l10n.attachVideo,
+            QuestionMediaType.audio => l10n.attachAudio,
+            null => l10n.noAttachment,
+          }}: ${question.mediaFileName}';
     return ListTile(
       dense: true,
       leading: const Icon(Icons.help_outline),

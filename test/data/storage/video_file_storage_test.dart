@@ -34,6 +34,53 @@ void main() {
     );
   });
 
+  test('imports, resolves, and deletes a managed audio file', () async {
+    final tempDirectory = await Directory.systemTemp.createTemp('quiz-audio-');
+    addTearDown(() => tempDirectory.delete(recursive: true));
+
+    final source = File(
+      '${tempDirectory.path}${Platform.pathSeparator}song.mp3',
+    );
+    final bytes = [7, 8, 9, 10, 255];
+    await source.writeAsBytes(bytes);
+    final storage = VideoFileStorage(
+      supportDirectoryProvider: () async => tempDirectory,
+    );
+
+    final fileId = await storage.importAudio(
+      sourcePath: source.path,
+      fileName: 'song.mp3',
+    );
+    final storedPath = await storage.resolveAudio(fileId);
+
+    expect(fileId, endsWith('.mp3'));
+    expect(await File(storedPath).readAsBytes(), bytes);
+    expect(storedPath, isNot(source.path));
+
+    await storage.deleteAudio(fileId);
+    expect(
+      () => storage.resolveAudio(fileId),
+      throwsA(isA<FileSystemException>()),
+    );
+  });
+
+  test('rejects unsupported audio file extensions', () async {
+    final tempDirectory = await Directory.systemTemp.createTemp('quiz-audio-');
+    addTearDown(() => tempDirectory.delete(recursive: true));
+    final source = File(
+      '${tempDirectory.path}${Platform.pathSeparator}file.txt',
+    );
+    await source.writeAsString('not audio');
+    final storage = VideoFileStorage(
+      supportDirectoryProvider: () async => tempDirectory,
+    );
+
+    await expectLater(
+      storage.importAudio(sourcePath: source.path, fileName: 'file.txt'),
+      throwsFormatException,
+    );
+  });
+
   test('migrates videos from the previous Linux application data directory', () async {
     final root = await Directory.systemTemp.createTemp('quiz-media-migration-');
     addTearDown(() => root.delete(recursive: true));

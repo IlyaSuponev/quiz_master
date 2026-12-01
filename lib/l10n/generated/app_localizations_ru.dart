@@ -112,8 +112,9 @@ class AppLocalizationsRu extends AppLocalizations {
     int questions,
     int images,
     int videos,
+    int audio,
   ) {
-    return 'Темы: $topics; вопросы: $questions; изображения: $images; видео: $videos';
+    return 'Темы: $topics; вопросы: $questions; изображения: $images; видео: $videos; аудио: $audio';
   }
 
   @override
@@ -137,18 +138,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get missingVideoExportTitle => 'Видео недоступны';
+  String get missingMediaExportTitle => 'Медиафайлы недоступны';
 
   @override
-  String get missingVideoExportMessage =>
-      'Некоторые видеофайлы отсутствуют. Продолжить экспорт без этих вложений? Исходные викторины не изменятся.';
+  String get missingMediaExportMessage =>
+      'Некоторые медиафайлы отсутствуют. Продолжить экспорт без этих вложений? Исходные викторины не изменятся.';
 
   @override
-  String get exportWithoutMissingVideos => 'Экспортировать без видео';
+  String get exportWithoutMissingMedia => 'Экспортировать без медиафайлов';
 
   @override
   String exportedQuizCountWithMissingMedia(int count, int missing) {
-    return 'Викторин сохранено: $count; отсутствующих видео пропущено: $missing';
+    return 'Викторин сохранено: $count; недоступных вложений пропущено: $missing';
   }
 
   @override
@@ -289,6 +290,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attachVideo => 'Добавить видео';
 
   @override
+  String get attachAudio => 'Добавить аудио';
+
+  @override
+  String get playAudio => 'Воспроизвести аудио';
+
+  @override
+  String get pauseAudio => 'Приостановить аудио';
+
+  @override
   String get removeAttachment => 'Удалить вложение';
 
   @override
@@ -314,7 +324,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mediaPlaybackError(Object error) {
-    return 'Не удалось воспроизвести видео: $error';
+    return 'Не удалось воспроизвести медиафайл: $error';
   }
 
   @override

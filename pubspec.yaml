@@ -20,6 +20,7 @@ dependencies:
   crypto: ^3.0.8
   path_provider: ^2.1.6
   result_dart: ^2.2.0
+  audioplayers: ^6.8.1
   file_picker: ^13.4.1
   video_player: ^2.14.1
   fvp: ^0.40.0

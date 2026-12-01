@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/model_edit_form.dart';
+import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 
@@ -83,6 +84,11 @@ class _QuestionEditFormState
               icon: const Icon(Icons.video_file_outlined),
               label: Text(l10n.attachVideo),
             ),
+            OutlinedButton.icon(
+              onPressed: (isSaving || _media != null) ? null : _pickAudio,
+              icon: const Icon(Icons.audio_file_outlined),
+              label: Text(l10n.attachAudio),
+            ),
           ],
         ),
         if (_media == null)
@@ -95,25 +101,25 @@ class _QuestionEditFormState
           )
         else ...[
           const SizedBox(height: 8),
-          if (_media!.type == QuestionMediaType.image)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
-              child: Image.memory(
-                _media!.imageBytes!,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) =>
-                    Text(l10n.mediaUnavailable, textAlign: TextAlign.center),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(switch (_media!.type) {
+                  QuestionMediaType.image => Icons.image_outlined,
+                  QuestionMediaType.video => Icons.video_file_outlined,
+                  QuestionMediaType.audio => Icons.audio_file_outlined,
+                }),
+                title: Text(
+                  l10n.attachedFile(_media!.fileName),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            )
-          else
-            ListTile(
-              leading: const Icon(Icons.video_file_outlined),
-              title: Text(
-                l10n.attachedFile(_media!.fileName),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+              QuestionMediaView(media: _media!, maxHeight: 220),
+            ],
+          ),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
@@ -170,6 +176,40 @@ class _QuestionEditFormState
       if (!mounted) return;
       setState(() {
         _media = QuestionMedia.videoSource(
+          fileName: file.name,
+          sourcePath: sourcePath,
+        );
+      });
+    } catch (error) {
+      _showMediaError(l10n.mediaSelectionError(error.toString()));
+    }
+  }
+
+  Future<void> _pickAudio() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const [
+          'aac',
+          'flac',
+          'm4a',
+          'mp3',
+          'oga',
+          'ogg',
+          'opus',
+          'wav',
+        ],
+      );
+      if (file == null) return;
+      final sourcePath = file.path;
+      if (sourcePath == null) {
+        _showMediaError(l10n.mediaUnavailable);
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _media = QuestionMedia.audioSource(
           fileName: file.name,
           sourcePath: sourcePath,
         );

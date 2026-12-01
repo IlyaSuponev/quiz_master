@@ -251,6 +251,44 @@ void main() {
     },
   );
 
+  test('question audio is persisted as a managed attachment', () async {
+    final sourceAudio = File('${sourceDirectory.path}/song.mp3');
+    final sourceBytes = [7, 14, 21, 28, 35];
+    await sourceAudio.writeAsBytes(sourceBytes, flush: true);
+
+    final created = await questionRepository.create(
+      Question(
+        text: 'Audio question',
+        answer: 'Song title',
+        media: QuestionMedia.audioSource(
+          fileName: 'song.mp3',
+          sourcePath: sourceAudio.path,
+        ),
+      ),
+    );
+    final savedQuestion = created.fold(
+      (question) => question,
+      (error) => throw error,
+    );
+    final savedMedia = savedQuestion.media!;
+
+    expect(savedMedia.type, QuestionMediaType.audio);
+    expect(savedMedia.audioFileId, isNotNull);
+    expect(savedMedia.sourcePath, isNull);
+    final managedPath = await videoStorage.resolveAudio(
+      savedMedia.audioFileId!,
+    );
+    expect(await File(managedPath).readAsBytes(), sourceBytes);
+
+    final restored = await questionRepository.read(savedQuestion.id);
+    final restoredQuestion = restored.fold(
+      (question) => question,
+      (error) => throw error,
+    );
+    expect(restoredQuestion.media?.audioFileId, savedMedia.audioFileId);
+    expect(restoredQuestion.media?.type, QuestionMediaType.audio);
+  });
+
   test('question video is persisted and remains exportable', () async {
     final sourceVideo = File('${sourceDirectory.path}/original.mp4');
     final sourceBytes = [0, 1, 2, 17, 255];

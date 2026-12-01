@@ -26,6 +26,20 @@ void main() {
     expect(restored.media?.imageBytes, [0, 1, 127, 255]);
   });
 
+  test('round-trips a managed audio ID without persisting its source path', () {
+    const media = QuestionMedia.audio(
+      fileName: 'clip.mp3',
+      audioFileId: 'managed-id.mp3',
+    );
+    final question = Question(text: 'Question', answer: 'Answer', media: media);
+
+    final restored = QuestionDto.fromDomain(question).domain;
+
+    expect(restored.media, media);
+    expect(restored.media?.sourcePath, isNull);
+    expect(restored.media?.audioFileId, 'managed-id.mp3');
+  });
+
   test('round-trips a managed video ID without persisting its source path', () {
     const media = QuestionMedia.video(
       fileName: 'clip.mp4',
