@@ -35,11 +35,11 @@ class IsarQuestionRepository extends ModelRepository<Question> {
         });
       });
       if (!result.isSuccess()) {
-        await _tryDeleteVideo(prepared.importedVideoId);
+        await _tryDeletePreparedMedia(prepared);
       }
       return result;
     } catch (error) {
-      await _tryDeleteVideo(prepared?.importedVideoId);
+      await _tryDeletePreparedMedia(prepared);
       return failureOf(
         error is Exception ? error : Exception(error.toString()),
       );
@@ -74,7 +74,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
     }
 
     _PreparedQuestion? prepared;
-    String? previousVideoId;
+    QuestionMedia? previousMedia;
     try {
       prepared = await _prepareQuestion(model);
       final questionToSave = prepared.question;
@@ -84,7 +84,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
           if (existing == null) {
             throw Exception('Question by id ${model.id} is not found');
           }
-          previousVideoId = existing.visualAttachment?.videoFileId;
+          previousMedia = existing.visualAttachment?.domain;
           final newId = await isar.questionDtos.put(
             QuestionDto.fromDomain(questionToSave),
           );
@@ -93,16 +93,16 @@ class IsarQuestionRepository extends ModelRepository<Question> {
       });
 
       if (!result.isSuccess()) {
-        await _tryDeleteVideo(prepared.importedVideoId);
+        await _tryDeletePreparedMedia(prepared);
         return result;
       }
 
-      if (previousVideoId != prepared.question.media?.videoFileId) {
-        await _tryDeleteVideo(previousVideoId);
+      if (!_sameManagedMedia(previousMedia, prepared.question.media)) {
+        await _tryDeleteMedia(previousMedia);
       }
       return result;
     } catch (error) {
-      await _tryDeleteVideo(prepared?.importedVideoId);
+      await _tryDeletePreparedMedia(prepared);
       return failureOf(
         error is Exception ? error : Exception(error.toString()),
       );
@@ -121,14 +121,14 @@ class IsarQuestionRepository extends ModelRepository<Question> {
         return successOf(false);
       }
 
-      String? duplicateVideoId;
+      QuestionMedia? duplicateMedia;
       final result = await db.execute<bool>((isar) async {
         final survivorDto = await isar.questionDtos.get(survivor.id);
         final duplicateDto = await isar.questionDtos.get(duplicate.id);
         if (survivorDto == null || duplicateDto == null) {
           throw Exception('A question to merge no longer exists.');
         }
-        duplicateVideoId = duplicateDto.visualAttachment?.videoFileId;
+        duplicateMedia = duplicateDto.visualAttachment?.domain;
 
         final easyTopics = await isar.topicDtos
             .filter()
@@ -153,17 +153,8 @@ class IsarQuestionRepository extends ModelRepository<Question> {
         });
       });
 
-      if (result.isSuccess() &&
-          result.getOrThrow() &&
-          duplicateVideoId != null) {
-        final questionsResult = await readAll();
-        final isUnused = questionsResult.fold(
-          (questions) => !questions.any(
-            (question) => question.media?.videoFileId == duplicateVideoId,
-          ),
-          (_) => false,
-        );
-        if (isUnused) await _tryDeleteVideo(duplicateVideoId);
+      if (result.isSuccess() && result.getOrThrow()) {
+        await _tryDeleteMediaIfUnused(duplicateMedia);
       }
       return result;
     } catch (error) {
@@ -180,9 +171,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
       if (media.type == QuestionMediaType.image) {
         mediaHash = sha256.convert(media.imageBytes!).toString();
       } else {
-        final path =
-            media.sourcePath ??
-            await _videoStorage.resolveVideo(media.videoFileId!);
+        final path = await _resolveMediaPath(media);
         mediaHash = (await sha256.bind(File(path).openRead()).first).toString();
       }
     }
@@ -205,7 +194,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
 
   @override
   Future<Result<bool>> deleteById(int id) async {
-    String? deletedVideoId;
+    QuestionMedia? deletedMedia;
     final result = await db.execute<bool>((isar) async {
       final usingTopics = await isar.topicDtos
           .filter()
@@ -220,20 +209,20 @@ class IsarQuestionRepository extends ModelRepository<Question> {
 
       return isar.writeTxn(() async {
         final question = await isar.questionDtos.get(id);
-        deletedVideoId = question?.visualAttachment?.videoFileId;
+        deletedMedia = question?.visualAttachment?.domain;
         return isar.questionDtos.delete(id);
       });
     });
 
     if (result.isSuccess() && result.getOrThrow()) {
-      await _tryDeleteVideo(deletedVideoId);
+      await _tryDeleteMedia(deletedMedia);
     }
     return result;
   }
 
   @override
   Future<Result<Unit>> clear() async {
-    final videoIds = <String>[];
+    final deletedMedia = <QuestionMedia>[];
     final result = await db.execute<Unit>((isar) async {
       final topicsCount = await isar.topicDtos.where().count();
       if (topicsCount > 0) {
@@ -244,10 +233,10 @@ class IsarQuestionRepository extends ModelRepository<Question> {
 
       return isar.writeTxn(() async {
         final questions = await isar.questionDtos.where().findAll();
-        videoIds.addAll(
+        deletedMedia.addAll(
           questions
-              .map((question) => question.visualAttachment?.videoFileId)
-              .whereType<String>(),
+              .map((question) => question.visualAttachment?.domain)
+              .whereType<QuestionMedia>(),
         );
         await isar.questionDtos.clear();
         return unit;
@@ -255,8 +244,8 @@ class IsarQuestionRepository extends ModelRepository<Question> {
     });
 
     if (result.isSuccess()) {
-      for (final videoId in videoIds) {
-        await _tryDeleteVideo(videoId);
+      for (final media in deletedMedia) {
+        await _tryDeleteMedia(media);
       }
     }
     return result;
@@ -274,28 +263,109 @@ class IsarQuestionRepository extends ModelRepository<Question> {
 
   Future<_PreparedQuestion> _prepareQuestion(Question question) async {
     final media = question.media;
-    if (media?.type != QuestionMediaType.video || media!.sourcePath == null) {
-      return _PreparedQuestion(question, null);
+    if (media == null || media.type == QuestionMediaType.image) {
+      return _PreparedQuestion(question);
     }
+    final sourcePath = media.sourcePath;
+    if (sourcePath == null) return _PreparedQuestion(question);
 
-    final videoId = await _videoStorage.importVideo(
-      sourcePath: media.sourcePath!,
-      fileName: media.fileName,
-    );
-    final importedMedia = QuestionMedia.video(
-      fileName: media.fileName,
-      videoFileId: videoId,
-    );
+    final fileId = switch (media.type) {
+      QuestionMediaType.video => await _videoStorage.importVideo(
+        sourcePath: sourcePath,
+        fileName: media.fileName,
+      ),
+      QuestionMediaType.audio => await _videoStorage.importAudio(
+        sourcePath: sourcePath,
+        fileName: media.fileName,
+      ),
+      QuestionMediaType.image => throw StateError(
+        'Image attachments do not have a managed file.',
+      ),
+    };
+    final importedMedia = switch (media.type) {
+      QuestionMediaType.video => QuestionMedia.video(
+        fileName: media.fileName,
+        videoFileId: fileId,
+      ),
+      QuestionMediaType.audio => QuestionMedia.audio(
+        fileName: media.fileName,
+        audioFileId: fileId,
+      ),
+      QuestionMediaType.image => throw StateError(
+        'Image attachments do not have a managed file.',
+      ),
+    };
     return _PreparedQuestion(
       question.copy(mediaGenerator: () => importedMedia),
-      videoId,
+      media.type,
+      fileId,
     );
   }
 
-  Future<void> _tryDeleteVideo(String? videoId) async {
-    if (videoId == null) return;
+  Future<String> _resolveMediaPath(QuestionMedia media) => switch (media.type) {
+    QuestionMediaType.image => throw StateError(
+      'Image attachments are stored as bytes.',
+    ),
+    QuestionMediaType.video => _videoStorage.resolveVideo(media.videoFileId!),
+    QuestionMediaType.audio => _videoStorage.resolveAudio(media.audioFileId!),
+  };
+
+  String? _managedMediaId(QuestionMedia? media) {
+    if (media == null) return null;
+    return switch (media.type) {
+      QuestionMediaType.image => null,
+      QuestionMediaType.video => media.videoFileId,
+      QuestionMediaType.audio => media.audioFileId,
+    };
+  }
+
+  bool _sameManagedMedia(QuestionMedia? first, QuestionMedia? second) {
+    if (first == null || second == null || first.type != second.type) {
+      return false;
+    }
+    if (first.type == QuestionMediaType.image) return true;
+    return _managedMediaId(first) == _managedMediaId(second);
+  }
+
+  Future<void> _tryDeletePreparedMedia(_PreparedQuestion? prepared) async {
+    if (prepared == null) return;
+    await _tryDeleteManagedFile(
+      prepared.importedMediaType,
+      prepared.importedFileId,
+    );
+  }
+
+  Future<void> _tryDeleteMedia(QuestionMedia? media) async {
+    if (media == null) return;
+    await _tryDeleteManagedFile(media.type, _managedMediaId(media));
+  }
+
+  Future<void> _tryDeleteMediaIfUnused(QuestionMedia? media) async {
+    if (_managedMediaId(media) == null) return;
+    final questionsResult = await readAll();
+    final isUnused = questionsResult.fold(
+      (questions) => !questions.any(
+        (question) => _sameManagedMedia(question.media, media),
+      ),
+      (_) => false,
+    );
+    if (isUnused) await _tryDeleteMedia(media);
+  }
+
+  Future<void> _tryDeleteManagedFile(
+    QuestionMediaType? type,
+    String? fileId,
+  ) async {
+    if (type == null || fileId == null) return;
     try {
-      await _videoStorage.deleteVideo(videoId);
+      switch (type) {
+        case QuestionMediaType.image:
+          return;
+        case QuestionMediaType.video:
+          await _videoStorage.deleteVideo(fileId);
+        case QuestionMediaType.audio:
+          await _videoStorage.deleteAudio(fileId);
+      }
     } catch (_) {
       // A leftover managed media file is safer than failing an already saved DB update.
     }
@@ -303,8 +373,13 @@ class IsarQuestionRepository extends ModelRepository<Question> {
 }
 
 class _PreparedQuestion {
-  const _PreparedQuestion(this.question, this.importedVideoId);
+  const _PreparedQuestion(
+    this.question, [
+    this.importedMediaType,
+    this.importedFileId,
+  ]);
 
   final Question question;
-  final String? importedVideoId;
+  final QuestionMediaType? importedMediaType;
+  final String? importedFileId;
 }

@@ -4,6 +4,6 @@ Section: games
 Priority: optional
 Architecture: amd64
 Maintainer: Ilia Suponev <suponeff.i@gmail.com>
-Depends: libc6, libgcc-s1, libstdc++6, libgtk-3-0, libsecret-1-0, liblzma5, libpulse0, libasound2
+Depends: libc6, libgcc-s1, libstdc++6, libgtk-3-0, libsecret-1-0, liblzma5, libpulse0, libasound2, libgstreamer1.0-0, libgstreamer-plugins-base1.0-0, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav
 Description: QuizMaster desktop quiz game
  QuizMaster is an application for creating and presenting team quizzes.

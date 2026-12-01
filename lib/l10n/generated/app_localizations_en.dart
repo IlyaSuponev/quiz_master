@@ -112,8 +112,9 @@ class AppLocalizationsEn extends AppLocalizations {
     int questions,
     int images,
     int videos,
+    int audio,
   ) {
-    return 'Topics: $topics; questions: $questions; images: $images; videos: $videos';
+    return 'Topics: $topics; questions: $questions; images: $images; videos: $videos; audio: $audio';
   }
 
   @override
@@ -137,18 +138,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get missingVideoExportTitle => 'Videos unavailable';
+  String get missingMediaExportTitle => 'Media attachments unavailable';
 
   @override
-  String get missingVideoExportMessage =>
-      'Some video files are missing. Continue exporting without those attachments? The original quizzes will not be changed.';
+  String get missingMediaExportMessage =>
+      'Some media files are missing. Continue exporting without those attachments? The original quizzes will not be changed.';
 
   @override
-  String get exportWithoutMissingVideos => 'Export without videos';
+  String get exportWithoutMissingMedia => 'Export without missing media';
 
   @override
   String exportedQuizCountWithMissingMedia(int count, int missing) {
-    return 'Quizzes saved: $count; missing videos omitted: $missing';
+    return 'Quizzes saved: $count; unavailable attachments omitted: $missing';
   }
 
   @override
@@ -289,6 +290,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachVideo => 'Add video';
 
   @override
+  String get attachAudio => 'Add audio';
+
+  @override
+  String get playAudio => 'Play audio';
+
+  @override
+  String get pauseAudio => 'Pause audio';
+
+  @override
   String get removeAttachment => 'Remove attachment';
 
   @override
@@ -314,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mediaPlaybackError(Object error) {
-    return 'Could not play video: $error';
+    return 'Could not play media: $error';
   }
 
   @override

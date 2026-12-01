@@ -37,6 +37,16 @@ class QuizPackageCodec {
 
   static const _imageExtensions = {'bmp', 'gif', 'jpeg', 'jpg', 'png', 'webp'};
   static const _videoExtensions = {'avi', 'm4v', 'mkv', 'mov', 'mp4', 'webm'};
+  static const _audioExtensions = {
+    'aac',
+    'flac',
+    'm4a',
+    'mp3',
+    'oga',
+    'ogg',
+    'opus',
+    'wav',
+  };
   static final _assetNamePattern = RegExp(
     r'^media/[a-f0-9]{64}\.[a-z0-9]{1,10}$',
   );
@@ -45,7 +55,7 @@ class QuizPackageCodec {
 
   Future<Uint8List> encode(
     List<Quiz> quizzes, {
-    Set<String> omittedVideoReferences = const {},
+    Set<String> omittedMediaReferences = const {},
   }) async {
     if (quizzes.isEmpty) {
       throw const FormatException('At least one quiz is required.');
@@ -72,12 +82,12 @@ class QuizPackageCodec {
               'easyQuestion': await _encodeQuestion(
                 topic.easyQuestion,
                 assets,
-                omittedVideoReferences,
+                omittedMediaReferences,
               ),
               'hardQuestion': await _encodeQuestion(
                 topic.hardQuestion,
                 assets,
-                omittedVideoReferences,
+                omittedMediaReferences,
               ),
             },
         ],
@@ -275,7 +285,7 @@ class QuizPackageCodec {
   Future<Map<String, Object?>> _encodeQuestion(
     Question question,
     Map<String, Uint8List> assets,
-    Set<String> omittedVideoReferences,
+    Set<String> omittedMediaReferences,
   ) async {
     final media = question.media;
     return {
@@ -283,18 +293,19 @@ class QuizPackageCodec {
       'answer': question.answer,
       'media': media == null
           ? null
-          : await _encodeMedia(media, assets, omittedVideoReferences),
+          : await _encodeMedia(media, assets, omittedMediaReferences),
     };
   }
 
   Future<Map<String, Object?>?> _encodeMedia(
     QuestionMedia media,
     Map<String, Uint8List> assets,
-    Set<String> omittedVideoReferences,
+    Set<String> omittedMediaReferences,
   ) async {
-    final reference = media.sourcePath ?? media.videoFileId ?? '';
-    if (media.type == QuestionMediaType.video &&
-        omittedVideoReferences.contains(reference)) {
+    final reference =
+        media.sourcePath ?? media.videoFileId ?? media.audioFileId ?? '';
+    if (media.type != QuestionMediaType.image &&
+        omittedMediaReferences.contains(reference)) {
       return null;
     }
 
@@ -304,7 +315,17 @@ class QuizPackageCodec {
     } else {
       final sourcePath =
           media.sourcePath ??
-          await _videoStorage.resolveVideo(media.videoFileId!);
+          switch (media.type) {
+            QuestionMediaType.image => throw StateError(
+              'Image attachments are stored as bytes.',
+            ),
+            QuestionMediaType.video => await _videoStorage.resolveVideo(
+              media.videoFileId!,
+            ),
+            QuestionMediaType.audio => await _videoStorage.resolveAudio(
+              media.audioFileId!,
+            ),
+          };
       content = await File(sourcePath).readAsBytes();
     }
     if (content.length > maxMediaBytes) {
@@ -312,9 +333,11 @@ class QuizPackageCodec {
     }
     final checksum = sha256.convert(content).toString();
     final extension = _safeExtension(media.fileName);
-    final supportedExtensions = media.type == QuestionMediaType.image
-        ? _imageExtensions
-        : _videoExtensions;
+    final supportedExtensions = switch (media.type) {
+      QuestionMediaType.image => _imageExtensions,
+      QuestionMediaType.video => _videoExtensions,
+      QuestionMediaType.audio => _audioExtensions,
+    };
     if (!supportedExtensions.contains(extension)) {
       throw FormatException(
         'Unsupported ${media.type.name} format: $extension.',
@@ -376,6 +399,18 @@ class QuizPackageCodec {
         );
         await file.writeAsBytes(bytes, flush: true);
         media = QuestionMedia.videoSource(
+          fileName: fileName,
+          sourcePath: file.path,
+        );
+      } else if (type == QuestionMediaType.audio.name) {
+        if (!_audioExtensions.contains(extension)) {
+          throw FormatException('Unsupported audio format: $extension.');
+        }
+        final file = File(
+          '${temporaryDirectory.path}${Platform.pathSeparator}${assetPath.split('/').last}',
+        );
+        await file.writeAsBytes(bytes, flush: true);
+        media = QuestionMedia.audioSource(
           fileName: fileName,
           sourcePath: file.path,
         );

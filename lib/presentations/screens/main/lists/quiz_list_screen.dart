@@ -7,6 +7,7 @@ import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
+import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
@@ -193,15 +194,15 @@ class _QuizListScreenState extends State<QuizListScreen> {
       QuizExportResult exportResult;
       try {
         exportResult = await service.exportQuizzes(selected);
-      } on MissingVideoAttachmentsException catch (error) {
+      } on MissingMediaAttachmentsException catch (error) {
         if (!mounted) return;
-        final omitMissing = await _confirmOmittingMissingVideos(
+        final omitMissing = await _confirmOmittingMissingMedia(
           error.attachments,
         );
         if (!omitMissing || !mounted) return;
         exportResult = await service.exportQuizzes(
           selected,
-          omitMissingVideos: true,
+          omitMissingMedia: true,
         );
       }
 
@@ -215,11 +216,11 @@ class _QuizListScreenState extends State<QuizListScreen> {
         dialogTitle: l10n.exportQuizzes,
       );
       if (result != null && mounted) {
-        final message = exportResult.omittedVideos.isEmpty
+        final message = exportResult.omittedMedia.isEmpty
             ? l10n.exportedQuizCount(selected.length)
             : l10n.exportedQuizCountWithMissingMedia(
                 selected.length,
-                exportResult.omittedVideos.length,
+                exportResult.omittedMedia.length,
               );
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
@@ -229,21 +230,21 @@ class _QuizListScreenState extends State<QuizListScreen> {
     }
   }
 
-  Future<bool> _confirmOmittingMissingVideos(
-    List<MissingVideoAttachment> attachments,
+  Future<bool> _confirmOmittingMissingMedia(
+    List<MissingMediaAttachment> attachments,
   ) async {
     final l10n = AppLocalizations.of(context)!;
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(l10n.missingVideoExportTitle),
+            title: Text(l10n.missingMediaExportTitle),
             content: SizedBox(
               width: 520,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.missingVideoExportMessage),
+                  Text(l10n.missingMediaExportMessage),
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 240,
@@ -252,9 +253,16 @@ class _QuizListScreenState extends State<QuizListScreen> {
                         for (final attachment in attachments)
                           ListTile(
                             dense: true,
-                            leading: const Icon(Icons.video_file_outlined),
+                            leading: Icon(switch (attachment.mediaType) {
+                              QuestionMediaType.image => Icons.image_outlined,
+                              QuestionMediaType.video =>
+                                Icons.video_file_outlined,
+                              QuestionMediaType.audio =>
+                                Icons.audio_file_outlined,
+                            }),
                             title: Text(attachment.questionText),
                             subtitle: Text(
+                              '${_mediaTypeName(l10n, attachment.mediaType)} · '
                               '${attachment.quizTitle} › '
                               '${attachment.topicTitle} · '
                               '${attachment.fileName}',
@@ -273,7 +281,7 @@ class _QuizListScreenState extends State<QuizListScreen> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.exportWithoutMissingVideos),
+                child: Text(l10n.exportWithoutMissingMedia),
               ),
             ],
           ),
@@ -388,6 +396,13 @@ class _QuizListScreenState extends State<QuizListScreen> {
       if (mounted) _showTransferError(error.toString());
     }
   }
+
+  String _mediaTypeName(AppLocalizations l10n, QuestionMediaType type) =>
+      switch (type) {
+        QuestionMediaType.image => l10n.attachImage,
+        QuestionMediaType.video => l10n.attachVideo,
+        QuestionMediaType.audio => l10n.attachAudio,
+      };
 
   String _localizedConflictKind(AppLocalizations l10n, String kind) =>
       switch (kind) {

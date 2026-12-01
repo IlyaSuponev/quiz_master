@@ -15,8 +15,9 @@ import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:result_dart/result_dart.dart';
 
-class MissingVideoAttachment {
-  const MissingVideoAttachment({
+class MissingMediaAttachment {
+  const MissingMediaAttachment({
+    required this.mediaType,
     required this.quizTitle,
     required this.topicTitle,
     required this.questionText,
@@ -24,6 +25,7 @@ class MissingVideoAttachment {
     required this.reference,
   });
 
+  final QuestionMediaType mediaType;
   final String quizTitle;
   final String topicTitle;
   final String questionText;
@@ -31,20 +33,20 @@ class MissingVideoAttachment {
   final String reference;
 }
 
-class MissingVideoAttachmentsException implements Exception {
-  const MissingVideoAttachmentsException(this.attachments);
+class MissingMediaAttachmentsException implements Exception {
+  const MissingMediaAttachmentsException(this.attachments);
 
-  final List<MissingVideoAttachment> attachments;
+  final List<MissingMediaAttachment> attachments;
 
   @override
-  String toString() => 'Missing ${attachments.length} video attachment(s).';
+  String toString() => 'Missing ${attachments.length} media attachment(s).';
 }
 
 class QuizExportResult {
-  const QuizExportResult({required this.bytes, required this.omittedVideos});
+  const QuizExportResult({required this.bytes, required this.omittedMedia});
 
   final Uint8List bytes;
-  final List<MissingVideoAttachment> omittedVideos;
+  final List<MissingMediaAttachment> omittedMedia;
 }
 
 class QuizImportConflict {
@@ -125,6 +127,7 @@ class QuizImportPreview {
   int get questionCount => topics.length * 2;
   int get imageCount => topics.fold(0, (n, topic) => n + topic.imageCount);
   int get videoCount => topics.fold(0, (n, topic) => n + topic.videoCount);
+  int get audioCount => topics.fold(0, (n, topic) => n + topic.audioCount);
 }
 
 class QuizImportTopicPreview {
@@ -148,6 +151,10 @@ class QuizImportTopicPreview {
     easyQuestion,
     hardQuestion,
   ].where((question) => question.mediaType == QuestionMediaType.video).length;
+  int get audioCount => [
+    easyQuestion,
+    hardQuestion,
+  ].where((question) => question.mediaType == QuestionMediaType.audio).length;
 }
 
 class QuizImportQuestionPreview {
@@ -343,37 +350,48 @@ class QuizTransferService {
 
   Future<QuizExportResult> exportQuizzes(
     List<Quiz> quizzes, {
-    bool omitMissingVideos = false,
+    bool omitMissingMedia = false,
   }) async {
-    final missingVideos = await _findMissingVideos(quizzes);
-    if (missingVideos.isNotEmpty && !omitMissingVideos) {
-      throw MissingVideoAttachmentsException(missingVideos);
+    final missingMedia = await _findMissingMedia(quizzes);
+    if (missingMedia.isNotEmpty && !omitMissingMedia) {
+      throw MissingMediaAttachmentsException(missingMedia);
     }
 
     final bytes = await codec.encode(
       quizzes,
-      omittedVideoReferences: {
-        for (final video in missingVideos) video.reference,
+      omittedMediaReferences: {
+        for (final media in missingMedia) media.reference,
       },
     );
-    return QuizExportResult(bytes: bytes, omittedVideos: missingVideos);
+    return QuizExportResult(bytes: bytes, omittedMedia: missingMedia);
   }
 
-  Future<List<MissingVideoAttachment>> _findMissingVideos(
+  Future<List<MissingMediaAttachment>> _findMissingMedia(
     List<Quiz> quizzes,
   ) async {
-    final missing = <MissingVideoAttachment>[];
+    final missing = <MissingMediaAttachment>[];
     for (final quiz in quizzes) {
       for (final topic in quiz.topics) {
         for (final question in [topic.easyQuestion, topic.hardQuestion]) {
           final media = question.media;
-          if (media?.type != QuestionMediaType.video) continue;
-          final reference = media!.sourcePath ?? media.videoFileId ?? '';
+          if (media == null || media.type == QuestionMediaType.image) continue;
+          final reference =
+              media.sourcePath ?? media.videoFileId ?? media.audioFileId ?? '';
           var exists = false;
           try {
             final path =
                 media.sourcePath ??
-                await videoStorage.resolveVideo(media.videoFileId!);
+                switch (media.type) {
+                  QuestionMediaType.image => throw StateError(
+                    'Image attachments are stored as bytes.',
+                  ),
+                  QuestionMediaType.video => await videoStorage.resolveVideo(
+                    media.videoFileId!,
+                  ),
+                  QuestionMediaType.audio => await videoStorage.resolveAudio(
+                    media.audioFileId!,
+                  ),
+                };
             exists = await File(path).exists();
           } on FileSystemException {
             exists = false;
@@ -382,7 +400,8 @@ class QuizTransferService {
           }
           if (!exists) {
             missing.add(
-              MissingVideoAttachment(
+              MissingMediaAttachment(
+                mediaType: media.type,
                 quizTitle: quiz.title,
                 topicTitle: topic.title,
                 questionText: question.text,
@@ -689,7 +708,17 @@ class QuizTransferService {
       } else {
         final path =
             media.sourcePath ??
-            await videoStorage.resolveVideo(media.videoFileId!);
+            switch (media.type) {
+              QuestionMediaType.image => throw StateError(
+                'Image attachments are stored as bytes.',
+              ),
+              QuestionMediaType.video => await videoStorage.resolveVideo(
+                media.videoFileId!,
+              ),
+              QuestionMediaType.audio => await videoStorage.resolveAudio(
+                media.audioFileId!,
+              ),
+            };
         mediaHash = (await sha256.bind(File(path).openRead()).first).toString();
       }
     }

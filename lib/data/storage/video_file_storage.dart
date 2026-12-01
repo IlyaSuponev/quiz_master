@@ -17,13 +17,23 @@ class VideoFileStorage {
 
   static final VideoFileStorage instance = VideoFileStorage();
 
-  static const _supportedExtensions = {
+  static const _supportedVideoExtensions = {
     'avi',
     'm4v',
     'mkv',
     'mov',
     'mp4',
     'webm',
+  };
+  static const _supportedAudioExtensions = {
+    'aac',
+    'flac',
+    'm4a',
+    'mp3',
+    'oga',
+    'ogg',
+    'opus',
+    'wav',
   };
 
   final Uuid _uuid;
@@ -33,12 +43,34 @@ class VideoFileStorage {
   Future<String> importVideo({
     required String sourcePath,
     required String fileName,
+  }) => _importManagedFile(
+    sourcePath: sourcePath,
+    fileName: fileName,
+    supportedExtensions: _supportedVideoExtensions,
+    mediaKind: 'video',
+  );
+
+  Future<String> importAudio({
+    required String sourcePath,
+    required String fileName,
+  }) => _importManagedFile(
+    sourcePath: sourcePath,
+    fileName: fileName,
+    supportedExtensions: _supportedAudioExtensions,
+    mediaKind: 'audio',
+  );
+
+  Future<String> _importManagedFile({
+    required String sourcePath,
+    required String fileName,
+    required Set<String> supportedExtensions,
+    required String mediaKind,
   }) async {
     final extension = fileName.contains('.')
         ? fileName.split('.').last.toLowerCase()
         : '';
-    if (!_supportedExtensions.contains(extension)) {
-      throw FormatException('Unsupported video extension: $extension');
+    if (!supportedExtensions.contains(extension)) {
+      throw FormatException('Unsupported $mediaKind extension: $extension');
     }
 
     final directory = await _mediaDirectory();
@@ -57,7 +89,7 @@ class VideoFileStorage {
   }
 
   Future<String> resolveVideo(String fileId) async {
-    if (!_isValidFileId(fileId)) {
+    if (!_isValidVideoFileId(fileId)) {
       throw const FormatException('Invalid video asset ID');
     }
     final file = File(_join((await _mediaDirectory()).path, fileId));
@@ -89,8 +121,19 @@ class VideoFileStorage {
     throw FileSystemException('Video file is missing', file.path);
   }
 
+  Future<String> resolveAudio(String fileId) async {
+    if (!_isValidAudioFileId(fileId)) {
+      throw const FormatException('Invalid audio asset ID');
+    }
+    final file = File(_join((await _mediaDirectory()).path, fileId));
+    if (!await file.exists()) {
+      throw FileSystemException('Audio file is missing', file.path);
+    }
+    return file.path;
+  }
+
   Future<void> deleteVideo(String fileId) async {
-    if (!_isValidFileId(fileId)) return;
+    if (!_isValidVideoFileId(fileId)) return;
     final file = File(_join((await _mediaDirectory()).path, fileId));
     if (await file.exists()) await file.delete();
 
@@ -99,6 +142,12 @@ class VideoFileStorage {
       final legacyFile = File(_join(legacyDirectory, fileId));
       if (await legacyFile.exists()) await legacyFile.delete();
     }
+  }
+
+  Future<void> deleteAudio(String fileId) async {
+    if (!_isValidAudioFileId(fileId)) return;
+    final file = File(_join((await _mediaDirectory()).path, fileId));
+    if (await file.exists()) await file.delete();
   }
 
   Future<Directory> _mediaDirectory() async {
@@ -112,8 +161,12 @@ class VideoFileStorage {
     return directory;
   }
 
-  bool _isValidFileId(String fileId) =>
+  bool _isValidVideoFileId(String fileId) =>
       RegExp(r'^[0-9a-fA-F-]{36}\.(avi|m4v|mkv|mov|mp4|webm)$')
+          .hasMatch(fileId);
+
+  bool _isValidAudioFileId(String fileId) =>
+      RegExp(r'^[0-9a-fA-F-]{36}\.(aac|flac|m4a|mp3|oga|ogg|opus|wav)$')
           .hasMatch(fileId);
 
   static String _join(String parent, String child) =>

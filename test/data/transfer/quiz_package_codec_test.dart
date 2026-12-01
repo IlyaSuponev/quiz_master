@@ -12,6 +12,7 @@ import 'package:quiz_master/domain/models/topic.dart';
 void main() {
   late Directory testDirectory;
   late File videoFile;
+  late File audioFile;
   late QuizPackageCodec codec;
 
   setUp(() async {
@@ -20,6 +21,8 @@ void main() {
     );
     videoFile = File('${testDirectory.path}/clip.mp4');
     await videoFile.writeAsBytes([1, 2, 3, 4, 5]);
+    audioFile = File('${testDirectory.path}/song.mp3');
+    await audioFile.writeAsBytes([9, 8, 7, 6, 5]);
     final storage = VideoFileStorage(
       supportDirectoryProvider: () async => testDirectory,
     );
@@ -33,7 +36,7 @@ void main() {
   });
 
   test(
-    'round-trips multiple quizzes including image and video media',
+    'round-trips multiple quizzes including image, video, and audio media',
     () async {
       final quizzes = [
         Quiz(
@@ -66,7 +69,24 @@ void main() {
             ),
           },
         ),
-        Quiz.empty(title: 'Second quiz', description: 'Another description'),
+        Quiz(
+          title: 'Second quiz',
+          description: 'Another description',
+          topics: {
+            Topic(
+              title: 'Music',
+              easyQuestion: Question(text: 'Song', answer: 'Artist'),
+              hardQuestion: Question(
+                text: 'Audio question',
+                answer: 'Track',
+                media: QuestionMedia.audioSource(
+                  fileName: 'song.mp3',
+                  sourcePath: audioFile.path,
+                ),
+              ),
+            ),
+          },
+        ),
       ];
 
       final packageBytes = await codec.encode(quizzes);
@@ -82,6 +102,16 @@ void main() {
       final video = decodedTopic.hardQuestion.media!;
       expect(video.type, QuestionMediaType.video);
       expect(await File(video.sourcePath!).readAsBytes(), [1, 2, 3, 4, 5]);
+
+      final decodedAudio = decoded.quizzes[1].topics.single.hardQuestion.media!;
+      expect(decodedAudio.type, QuestionMediaType.audio);
+      expect(await File(decodedAudio.sourcePath!).readAsBytes(), [
+        9,
+        8,
+        7,
+        6,
+        5,
+      ]);
     },
   );
 
@@ -106,7 +136,7 @@ void main() {
 
     final bytes = await codec.encode(
       [quiz],
-      omittedVideoReferences: {'${testDirectory.path}/missing.mp4'},
+      omittedMediaReferences: {'${testDirectory.path}/missing.mp4'},
     );
     final decoded = await codec.decode(bytes);
     addTearDown(decoded.dispose);

@@ -13,10 +13,14 @@ class QuestionMediaDto {
   late String fileName;
   late String? imageBase64;
   late String? videoFileId;
+  late String? audioFileId;
 
   factory QuestionMediaDto.fromDomain(QuestionMedia media) {
     if (media.type == QuestionMediaType.video && media.videoFileId == null) {
       throw StateError('Video must be imported before it is stored');
+    }
+    if (media.type == QuestionMediaType.audio && media.audioFileId == null) {
+      throw StateError('Audio must be imported before it is stored');
     }
 
     return QuestionMediaDto()
@@ -25,7 +29,8 @@ class QuestionMediaDto {
       ..imageBase64 = media.imageBytes == null
           ? null
           : base64Encode(media.imageBytes!)
-      ..videoFileId = media.videoFileId;
+      ..videoFileId = media.videoFileId
+      ..audioFileId = media.audioFileId;
   }
 
   @ignore
@@ -39,6 +44,10 @@ class QuestionMediaDto {
       QuestionMediaType.video => QuestionMedia.video(
         fileName: fileName,
         videoFileId: videoFileId!,
+      ),
+      QuestionMediaType.audio => QuestionMedia.audio(
+        fileName: fileName,
+        audioFileId: audioFileId!,
       ),
     };
   }

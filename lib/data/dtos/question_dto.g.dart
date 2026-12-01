@@ -732,19 +732,24 @@ const QuestionMediaDtoSchema = Schema(
   name: r'QuestionMediaDto',
   id: -5814067616662706575,
   properties: {
-    r'fileName': PropertySchema(
+    r'audioFileId': PropertySchema(
       id: 0,
+      name: r'audioFileId',
+      type: IsarType.string,
+    ),
+    r'fileName': PropertySchema(
+      id: 1,
       name: r'fileName',
       type: IsarType.string,
     ),
     r'imageBase64': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'imageBase64',
       type: IsarType.string,
     ),
-    r'type': PropertySchema(id: 2, name: r'type', type: IsarType.string),
+    r'type': PropertySchema(id: 3, name: r'type', type: IsarType.string),
     r'videoFileId': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'videoFileId',
       type: IsarType.string,
     ),
@@ -762,6 +767,12 @@ int _questionMediaDtoEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.audioFileId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.fileName.length * 3;
   {
     final value = object.imageBase64;
@@ -785,10 +796,11 @@ void _questionMediaDtoSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.fileName);
-  writer.writeString(offsets[1], object.imageBase64);
-  writer.writeString(offsets[2], object.type);
-  writer.writeString(offsets[3], object.videoFileId);
+  writer.writeString(offsets[0], object.audioFileId);
+  writer.writeString(offsets[1], object.fileName);
+  writer.writeString(offsets[2], object.imageBase64);
+  writer.writeString(offsets[3], object.type);
+  writer.writeString(offsets[4], object.videoFileId);
 }
 
 QuestionMediaDto _questionMediaDtoDeserialize(
@@ -798,10 +810,11 @@ QuestionMediaDto _questionMediaDtoDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = QuestionMediaDto();
-  object.fileName = reader.readString(offsets[0]);
-  object.imageBase64 = reader.readStringOrNull(offsets[1]);
-  object.type = reader.readString(offsets[2]);
-  object.videoFileId = reader.readStringOrNull(offsets[3]);
+  object.audioFileId = reader.readStringOrNull(offsets[0]);
+  object.fileName = reader.readString(offsets[1]);
+  object.imageBase64 = reader.readStringOrNull(offsets[2]);
+  object.type = reader.readString(offsets[3]);
+  object.videoFileId = reader.readStringOrNull(offsets[4]);
   return object;
 }
 
@@ -813,12 +826,14 @@ P _questionMediaDtoDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readString(offset)) as P;
-    case 1:
       return (reader.readStringOrNull(offset)) as P;
-    case 2:
+    case 1:
       return (reader.readString(offset)) as P;
+    case 2:
+      return (reader.readStringOrNull(offset)) as P;
     case 3:
+      return (reader.readString(offset)) as P;
+    case 4:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -827,6 +842,165 @@ P _questionMediaDtoDeserializeProp<P>(
 
 extension QuestionMediaDtoQueryFilter
     on QueryBuilder<QuestionMediaDto, QuestionMediaDto, QFilterCondition> {
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'audioFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'audioFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'audioFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'audioFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'audioFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'audioFileId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'audioFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'audioFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'audioFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'audioFileId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'audioFileId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
+  audioFileIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'audioFileId', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<QuestionMediaDto, QuestionMediaDto, QAfterFilterCondition>
   fileNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {

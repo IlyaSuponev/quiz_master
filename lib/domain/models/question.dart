@@ -43,33 +43,51 @@ class Question extends Model {
       "Question(id: $id, text: $text, answer: $answer, media: $media)";
 }
 
-enum QuestionMediaType { image, video }
+enum QuestionMediaType { image, video, audio }
 
 class QuestionMedia {
   const QuestionMedia.image({required this.fileName, required Uint8List bytes})
     : type = QuestionMediaType.image,
       imageBytes = bytes,
       videoFileId = null,
+      audioFileId = null,
       sourcePath = null;
 
   const QuestionMedia.video({required this.fileName, required this.videoFileId})
     : type = QuestionMediaType.video,
       imageBytes = null,
-      sourcePath = null;
+      sourcePath = null,
+      audioFileId = null;
 
   const QuestionMedia.videoSource({
     required this.fileName,
     required this.sourcePath,
   }) : type = QuestionMediaType.video,
        imageBytes = null,
-       videoFileId = null;
+       videoFileId = null,
+       audioFileId = null;
+
+  const QuestionMedia.audio({required this.fileName, required this.audioFileId})
+    : type = QuestionMediaType.audio,
+      imageBytes = null,
+      videoFileId = null,
+      sourcePath = null;
+
+  const QuestionMedia.audioSource({
+    required this.fileName,
+    required this.sourcePath,
+  }) : type = QuestionMediaType.audio,
+       imageBytes = null,
+       videoFileId = null,
+       audioFileId = null;
 
   final QuestionMediaType type;
   final String fileName;
   final Uint8List? imageBytes;
   final String? videoFileId;
+  final String? audioFileId;
 
-  /// Set only while a newly picked video is waiting to be imported by a repository.
+  /// Set only while a newly picked audio or video is waiting to be imported.
   final String? sourcePath;
 
   @override
@@ -80,6 +98,7 @@ class QuestionMedia {
           fileName == other.fileName &&
           listEquals(imageBytes, other.imageBytes) &&
           videoFileId == other.videoFileId &&
+          audioFileId == other.audioFileId &&
           sourcePath == other.sourcePath;
 
   @override
@@ -88,6 +107,7 @@ class QuestionMedia {
     fileName,
     Object.hashAll(imageBytes ?? const []),
     videoFileId,
+    audioFileId,
     sourcePath,
   );
 

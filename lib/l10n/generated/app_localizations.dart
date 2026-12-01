@@ -287,8 +287,14 @@ abstract class AppLocalizations {
   /// No description provided for @importPreviewCounts.
   ///
   /// In en, this message translates to:
-  /// **'Topics: {topics}; questions: {questions}; images: {images}; videos: {videos}'**
-  String importPreviewCounts(int topics, int questions, int images, int videos);
+  /// **'Topics: {topics}; questions: {questions}; images: {images}; videos: {videos}; audio: {audio}'**
+  String importPreviewCounts(
+    int topics,
+    int questions,
+    int images,
+    int videos,
+    int audio,
+  );
 
   /// No description provided for @importSelectedQuizzes.
   ///
@@ -320,28 +326,28 @@ abstract class AppLocalizations {
   /// **'Data transfer error: {error}'**
   String transferError(Object error);
 
-  /// No description provided for @missingVideoExportTitle.
+  /// No description provided for @missingMediaExportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Videos unavailable'**
-  String get missingVideoExportTitle;
+  /// **'Media attachments unavailable'**
+  String get missingMediaExportTitle;
 
-  /// No description provided for @missingVideoExportMessage.
+  /// No description provided for @missingMediaExportMessage.
   ///
   /// In en, this message translates to:
-  /// **'Some video files are missing. Continue exporting without those attachments? The original quizzes will not be changed.'**
-  String get missingVideoExportMessage;
+  /// **'Some media files are missing. Continue exporting without those attachments? The original quizzes will not be changed.'**
+  String get missingMediaExportMessage;
 
-  /// No description provided for @exportWithoutMissingVideos.
+  /// No description provided for @exportWithoutMissingMedia.
   ///
   /// In en, this message translates to:
-  /// **'Export without videos'**
-  String get exportWithoutMissingVideos;
+  /// **'Export without missing media'**
+  String get exportWithoutMissingMedia;
 
   /// No description provided for @exportedQuizCountWithMissingMedia.
   ///
   /// In en, this message translates to:
-  /// **'Quizzes saved: {count}; missing videos omitted: {missing}'**
+  /// **'Quizzes saved: {count}; unavailable attachments omitted: {missing}'**
   String exportedQuizCountWithMissingMedia(int count, int missing);
 
   /// No description provided for @importSummary.
@@ -590,6 +596,24 @@ abstract class AppLocalizations {
   /// **'Add video'**
   String get attachVideo;
 
+  /// No description provided for @attachAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add audio'**
+  String get attachAudio;
+
+  /// No description provided for @playAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get playAudio;
+
+  /// No description provided for @pauseAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause audio'**
+  String get pauseAudio;
+
   /// No description provided for @removeAttachment.
   ///
   /// In en, this message translates to:
@@ -629,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaPlaybackError.
   ///
   /// In en, this message translates to:
-  /// **'Could not play video: {error}'**
+  /// **'Could not play media: {error}'**
   String mediaPlaybackError(Object error);
 
   /// No description provided for @enterQuestionText.
