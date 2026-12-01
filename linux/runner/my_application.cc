@@ -53,6 +53,14 @@ static void my_application_activate(GApplication* application) {
   }
 
   gtk_window_set_default_size(window, 1280, 720);
+  for (int i = 0; self->dart_entrypoint_arguments != nullptr &&
+                  self->dart_entrypoint_arguments[i] != nullptr;
+       ++i) {
+    if (g_strcmp0(self->dart_entrypoint_arguments[i], "--second-window") == 0) {
+      gtk_window_maximize(window);
+      break;
+    }
+  }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
