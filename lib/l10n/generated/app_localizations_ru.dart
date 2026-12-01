@@ -51,6 +51,166 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quizList => 'Список викторин';
 
   @override
+  String get search => 'Поиск по названию, тексту или ответу';
+
+  @override
+  String get clearSearch => 'Очистить поиск';
+
+  @override
+  String get noSearchResults => 'По заданным условиям ничего не найдено.';
+
+  @override
+  String get filters => 'Фильтры';
+
+  @override
+  String get allItems => 'Все';
+
+  @override
+  String get possibleCopiesFilter => 'Возможные копии';
+
+  @override
+  String get withMediaFilter => 'С медиа';
+
+  @override
+  String get withoutMediaFilter => 'Без медиа';
+
+  @override
+  String get importQuizzes => 'Импортировать викторины';
+
+  @override
+  String get exportQuizzes => 'Экспортировать викторины';
+
+  @override
+  String get selectQuizzesToExport => 'Выберите викторины для экспорта';
+
+  @override
+  String get selectAll => 'Выбрать всё';
+
+  @override
+  String get importComplete => 'Импорт завершён';
+
+  @override
+  String get importInProgress => 'Импорт викторин…';
+
+  @override
+  String get cancellingImport => 'Отмена…';
+
+  @override
+  String get importCancelled =>
+      'Импорт отменён. Уже завершённые пакеты сохранены, а обрабатывавшийся пакет отменён.';
+
+  @override
+  String get reviewImport => 'Проверка импорта';
+
+  @override
+  String get importPreviewHint =>
+      'Выберите викторины для импорта. Совпадения названий или текстов — это предупреждения, а не доказательство дубликата.';
+
+  @override
+  String importPreviewCounts(
+    int topics,
+    int questions,
+    int images,
+    int videos,
+  ) {
+    return 'Темы: $topics; вопросы: $questions; изображения: $images; видео: $videos';
+  }
+
+  @override
+  String get importSelectedQuizzes => 'Импортировать выбранное';
+
+  @override
+  String get noImportableQuizzes =>
+      'В выбранных файлах не найдено викторин для импорта.';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String exportedQuizCount(int count) {
+    return 'Викторин сохранено: $count';
+  }
+
+  @override
+  String transferError(Object error) {
+    return 'Ошибка переноса данных: $error';
+  }
+
+  @override
+  String get missingVideoExportTitle => 'Видео недоступны';
+
+  @override
+  String get missingVideoExportMessage =>
+      'Некоторые видеофайлы отсутствуют. Продолжить экспорт без этих вложений? Исходные викторины не изменятся.';
+
+  @override
+  String get exportWithoutMissingVideos => 'Экспортировать без видео';
+
+  @override
+  String exportedQuizCountWithMissingMedia(int count, int missing) {
+    return 'Викторин сохранено: $count; отсутствующих видео пропущено: $missing';
+  }
+
+  @override
+  String importSummary(int imported, int skipped) {
+    return 'Добавлено викторин: $imported; точных дублей пропущено: $skipped';
+  }
+
+  @override
+  String possibleConflicts(int count) {
+    return 'Совпадения для проверки: $count';
+  }
+
+  @override
+  String importErrors(Object errors) {
+    return 'Ошибки импорта: $errors';
+  }
+
+  @override
+  String possibleCopyBadge(int count) {
+    return 'Возможная копия ($count)';
+  }
+
+  @override
+  String get comparePossibleCopies => 'Сравнить возможные копии';
+
+  @override
+  String get possibleCopyStillExists =>
+      'Совпадение по названию или тексту осталось. Предупреждение о возможной копии сохраняется.';
+
+  @override
+  String get possibleCopyResolved =>
+      'Названия или тексты различаются. Предупреждение о возможной копии снято.';
+
+  @override
+  String get valuesDiffer => 'Различается';
+
+  @override
+  String get identicalQuestionsMerged =>
+      'Одинаковые вопросы объединены в один общий вопрос.';
+
+  @override
+  String get firstCopy => 'Первый вариант';
+
+  @override
+  String get secondCopy => 'Второй вариант';
+
+  @override
+  String get editFirstCopy => 'Изменить первый';
+
+  @override
+  String get editSecondCopy => 'Изменить второй';
+
+  @override
+  String get topicsAndQuestions => 'Темы и вопросы';
+
+  @override
+  String get questionMediaLabel => 'Медиа-вложение';
+
+  @override
+  String get noTopicsForComparison => 'Тем нет';
+
+  @override
   String get topicList => 'Список тем';
 
   @override
@@ -256,6 +416,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String couldNotAnnounceWinner(Object error) {
     return 'Не удалось объявить победителя: $error';
+  }
+
+  @override
+  String get undoLastAction => 'Отменить последнее действие (Ctrl+Z)';
+
+  @override
+  String get actionUndone => 'Последнее действие отменено';
+
+  @override
+  String couldNotUndoAction(Object error) {
+    return 'Не удалось отменить действие: $error';
+  }
+
+  @override
+  String get redoLastAction => 'Повторить отменённое действие (Ctrl+Y)';
+
+  @override
+  String get actionRedone => 'Действие повторено';
+
+  @override
+  String couldNotRedoAction(Object error) {
+    return 'Не удалось повторить действие: $error';
   }
 
   @override

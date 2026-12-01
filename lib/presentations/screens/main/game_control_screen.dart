@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
@@ -10,6 +12,14 @@ import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
+
+class _UndoGameActionIntent extends Intent {
+  const _UndoGameActionIntent();
+}
+
+class _RedoGameActionIntent extends Intent {
+  const _RedoGameActionIntent();
+}
 
 class GameControlScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
@@ -26,14 +36,15 @@ class _GameControlScreenState extends State<GameControlScreen> {
     final newTeam = team.copy(score: team.score + modifier);
     final updatedTeams = List<Team>.from(session.teams);
     updatedTeams[idx] = newTeam;
+    var updatedSession = session.withUndoSnapshot();
     final activeTopic = session.activeTopic;
     if (activeTopic != null) {
-      final meta = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
-      session = session.switchTopicMetadata(topic: activeTopic, meta: meta.approveActive()).copy(activeTopicGenerator: () => null);
+      final meta = updatedSession.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+      updatedSession = updatedSession
+          .switchTopicMetadata(topic: activeTopic, meta: meta.approveActive())
+          .copy(activeTopicGenerator: () => null);
     }
-    await widget.repo.update(
-      session.copy(teams: updatedTeams)
-    );
+    await widget.repo.update(updatedSession.copy(teams: updatedTeams));
   }
 
   Future<void> _closeActiveQuestion(GameSession session) async {
@@ -42,6 +53,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
     final metadata = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
     final completedSession = session
+        .withUndoSnapshot()
         .switchTopicMetadata(topic: activeTopic, meta: metadata.approveActive())
         .copy(activeTopicGenerator: () => null);
     await widget.repo.update(completedSession);
@@ -51,7 +63,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     if (!session.canAnnounceWinner) return;
 
     final result = await widget.repo.update(
-      session.copy(status: GameStatus.finish),
+      session.withUndoSnapshot().copy(status: GameStatus.finish),
     );
     if (!mounted) return;
     result.fold(
@@ -69,6 +81,48 @@ class _GameControlScreenState extends State<GameControlScreen> {
     );
   }
 
+  Future<void> _undoLastAction(GameSession session) async {
+    if (!session.canUndo) return;
+
+    final result = await widget.repo.update(session.undoLastAction());
+    if (!mounted) return;
+
+    result.fold(
+      (_) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.actionUndone)),
+      ),
+      (error) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.couldNotUndoAction(error.toString()),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _redoLastAction(GameSession session) async {
+    if (!session.canRedo) return;
+
+    final result = await widget.repo.update(session.redoLastAction());
+    if (!mounted) return;
+
+    result.fold(
+      (_) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.actionRedone)),
+      ),
+      (error) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.couldNotRedoAction(error.toString()),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      ),
+    );
+  }
+
   void _activateQuestion(GameSession session, Topic topic, ActiveQuestionType type) async {
     if (type == ActiveQuestionType.none) {
       debugPrint("Can't activate topic without activation question");
@@ -76,7 +130,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     }
     debugPrint("Activate ${type.name} question form topic '${topic.title}'");
     
-    final updatedSession = session.copy(
+    final updatedSession = session.withUndoSnapshot().copy(
       activeTopicGenerator: () => topic,
     );
     final activeTopicMetadata = updatedSession.topicsMetadata[topic] ?? TopicMetadata.init();
@@ -89,42 +143,69 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   Process? _projectorProcess;
+  Socket? _projectorControlConnection;
   bool get isProjectorLive => _projectorProcess != null;
 
-  void _toggleProjector() async {
+  Future<void> _toggleProjector() async {
     final projectorProcess = _projectorProcess;
     if (projectorProcess != null) {
-      projectorProcess.kill(ProcessSignal.sigkill);
+      final connection = _projectorControlConnection;
       setState(() {
         _projectorProcess = null;
+        _projectorControlConnection = null;
       });
+      connection?.destroy();
+      projectorProcess.kill();
       debugPrint("Deactivate projector process");
       return;
     }
-    // projectorProcess == null
-    try {
-      final String executablePath = Platform.resolvedExecutable;
-      final process = await Process.start(
-        executablePath,
-        ['--second-window'],
-      );
 
+    ServerSocket? controlServer;
+    Process? startedProcess;
+    Socket? controlConnection;
+    try {
+      controlServer = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final connectionFuture = controlServer.first;
+      startedProcess = await Process.start(
+        Platform.resolvedExecutable,
+        [
+          '--second-window',
+          '--parent-port=${controlServer.port}',
+        ],
+      );
+      controlConnection = await connectionFuture.timeout(
+        const Duration(seconds: 10),
+      );
+      await controlServer.close();
+
+      if (!mounted) {
+        controlConnection.destroy();
+        startedProcess.kill();
+        return;
+      }
+
+      final process = startedProcess;
+      final connection = controlConnection;
       setState(() {
         _projectorProcess = process;
+        _projectorControlConnection = connection;
       });
 
       debugPrint("Activate projector process");
-      process.exitCode.then((code) {
-        if (mounted) {
+      process.exitCode.then((_) {
+        if (mounted && identical(_projectorProcess, process)) {
           setState(() {
             _projectorProcess = null;
+            _projectorControlConnection = null;
           });
           debugPrint("Projector process was closed by user");
         }
       });
-
     } catch (e) {
-      debugPrint("Error on activate projector process");
+      await controlServer?.close();
+      controlConnection?.destroy();
+      startedProcess?.kill();
+      debugPrint("Error on activate projector process: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -142,7 +223,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   @override
   void dispose() {
-    _projectorProcess?.kill(ProcessSignal.sigkill);
+    _projectorControlConnection?.destroy();
+    _projectorProcess?.kill();
     super.dispose();
   }
 
@@ -171,52 +253,114 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _onSuccess(BuildContext context, GameSession session) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: titleBar(
-        context: context, 
-        subtitle: l10n.gameTitle(session.quiz.title),
-        actions: [
-          OutlinedButton.icon(
-            onPressed: _toggleProjector,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: isProjectorLive ? Colors.green.shade700 : Colors.black87,
-              side: BorderSide(color: isProjectorLive ? Colors.green.shade600 : Colors.grey.shade400),
-              backgroundColor: isProjectorLive ? Colors.green.shade50 : null,
-            ),
-            icon: Icon(isProjectorLive ? Icons.videocam : Icons.videocam_off, size: 18),
-            label: Text(
-              isProjectorLive ? l10n.projectorOn : l10n.projectorOff,
-              style: const TextStyle(fontSize: 13),
-            ),
-          )
-        ]
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: session.status == GameStatus.finish
-                ? WinnerAnnouncement(winners: session.winners, compact: true)
-                : Column(
-                    children: [
-                      _gameControler(context, session),
-                      if (session.canAnnounceWinner)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: () => _announceWinner(session),
-                              icon: const Icon(Icons.emoji_events),
-                              label: Text(l10n.announceWinner),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+    return Shortcuts(
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+            _UndoGameActionIntent(),
+        SingleActivator(LogicalKeyboardKey.keyY, control: true):
+            _RedoGameActionIntent(),
+        SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true):
+            _RedoGameActionIntent(),
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          _UndoGameActionIntent: CallbackAction<_UndoGameActionIntent>(
+            onInvoke: (_) {
+              unawaited(_undoLastAction(session));
+              return null;
+            },
           ),
-          const Divider(),
-          _scoreControler(context, session),
-        ],
+          _RedoGameActionIntent: CallbackAction<_RedoGameActionIntent>(
+            onInvoke: (_) {
+              unawaited(_redoLastAction(session));
+              return null;
+            },
+          ),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            appBar: titleBar(
+              context: context,
+              subtitle: l10n.gameTitle(session.quiz.title),
+              actions: [
+                IconButton(
+                  onPressed: session.canUndo
+                      ? () => _undoLastAction(session)
+                      : null,
+                  tooltip: l10n.undoLastAction,
+                  icon: const Icon(Icons.undo),
+                ),
+                IconButton(
+                  onPressed: session.canRedo
+                      ? () => _redoLastAction(session)
+                      : null,
+                  tooltip: l10n.redoLastAction,
+                  icon: const Icon(Icons.redo),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _toggleProjector,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: isProjectorLive
+                        ? Colors.green.shade700
+                        : Colors.black87,
+                    side: BorderSide(
+                      color: isProjectorLive
+                          ? Colors.green.shade600
+                          : Colors.grey.shade400,
+                    ),
+                    backgroundColor: isProjectorLive
+                        ? Colors.green.shade50
+                        : null,
+                  ),
+                  icon: Icon(
+                    isProjectorLive ? Icons.videocam : Icons.videocam_off,
+                    size: 18,
+                  ),
+                  label: Text(
+                    isProjectorLive ? l10n.projectorOn : l10n.projectorOff,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            body: Column(
+              children: [
+                Expanded(
+                  child: session.status == GameStatus.finish
+                      ? WinnerAnnouncement(
+                          winners: session.winners,
+                          compact: true,
+                        )
+                      : Column(
+                          children: [
+                            _gameControler(context, session),
+                            if (session.canAnnounceWinner)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  4,
+                                  12,
+                                  12,
+                                ),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed: () => _announceWinner(session),
+                                    icon: const Icon(Icons.emoji_events),
+                                    label: Text(l10n.announceWinner),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                ),
+                const Divider(),
+                _scoreControler(context, session),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

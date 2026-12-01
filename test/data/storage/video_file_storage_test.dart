@@ -34,6 +34,36 @@ void main() {
     );
   });
 
+  test('migrates videos from the previous Linux application data directory', () async {
+    final root = await Directory.systemTemp.createTemp('quiz-media-migration-');
+    addTearDown(() => root.delete(recursive: true));
+    final legacyMediaDirectory = Directory(
+      '${root.path}/com.example.quiz_master/quiz_master/media',
+    );
+    await legacyMediaDirectory.create(recursive: true);
+    const fileId = 'b1f2a908-f3d4-47e8-ae8c-e6f2b9629d45.mp4';
+    final bytes = [4, 5, 6, 7];
+    final legacyFile = File('${legacyMediaDirectory.path}/$fileId');
+    await legacyFile.writeAsBytes(bytes);
+
+    final storage = VideoFileStorage(
+      supportDirectoryProvider: () async => Directory('${root.path}/current'),
+      legacyMediaDirectoryProvider: () async => legacyMediaDirectory.path,
+    );
+
+    final migratedPath = await storage.resolveVideo(fileId);
+    expect(await File(migratedPath).readAsBytes(), bytes);
+    expect(await legacyFile.exists(), isFalse);
+
+    // Resolving an already migrated ID also cleans up any leftover legacy copy.
+    await legacyFile.writeAsBytes(bytes);
+    expect(await storage.resolveVideo(fileId), migratedPath);
+    expect(await legacyFile.exists(), isFalse);
+
+    await storage.deleteVideo(fileId);
+    expect(await File(migratedPath).exists(), isFalse);
+  });
+
   test('rejects unsupported video file extensions', () async {
     final tempDirectory = await Directory.systemTemp.createTemp('quiz-media-');
     addTearDown(() => tempDirectory.delete(recursive: true));

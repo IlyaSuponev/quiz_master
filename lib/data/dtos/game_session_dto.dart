@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/dtos/team_dto.dart';
@@ -37,6 +39,8 @@ class GameSessionDto {
   late List<TeamDto> teams;
   late List<TopicMetadataKeyValueDto> topicsMetadata;
   late String status;
+  String? undoHistoryJson;
+  String? redoHistoryJson;
 
   factory GameSessionDto.fromDomain(GameSession session) {
     final dto = GameSessionDto();
@@ -50,7 +54,9 @@ class GameSessionDto {
         (entry) => TopicMetadataKeyValueDto.fromDomain(entry.key.id, entry.value)
       ).toList()
       ..activeTopicId = session.activeTopic?.id ?? 0 
-      ..status = session.status.name;
+      ..status = session.status.name
+      ..undoHistoryJson = _encodeHistory(session.undoHistory)
+      ..redoHistoryJson = _encodeHistory(session.redoHistory);
     
     dto.quiz.value = QuizDto.fromDomain(session.quiz);
     return dto;
@@ -82,7 +88,23 @@ class GameSessionDto {
       scorePointsForHard: scorePointsForHard, 
       teams: teams.map((t) => t.domain).toList(),
       topicsMetadata: meta,
-      status: GameStatus.values.byName(status)
+      status: GameStatus.values.byName(status),
+      undoHistory: _decodeHistory(undoHistoryJson),
+      redoHistory: _decodeHistory(redoHistoryJson),
     );
   }
 }
+
+String? _encodeHistory(List<GameSessionUndoSnapshot> history) => history.isEmpty
+    ? null
+    : jsonEncode(history.map((snapshot) => snapshot.toJson()).toList());
+
+List<GameSessionUndoSnapshot> _decodeHistory(String? json) => json == null
+    ? const []
+    : (jsonDecode(json) as List<dynamic>)
+          .map(
+            (snapshot) => GameSessionUndoSnapshot.fromJson(
+              snapshot as Map<String, dynamic>,
+            ),
+          )
+          .toList();

@@ -9,7 +9,12 @@ class QuestionCard extends ModelCard<Question> {
     required super.model,
     super.onTap,
     super.onDelete,
+    this.duplicateCount = 0,
+    this.onCompareDuplicates,
   });
+
+  final int duplicateCount;
+  final VoidCallback? onCompareDuplicates;
   @override
   Widget build(BuildContext context) {
     final mediaIcon = switch (model.media?.type) {
@@ -33,10 +38,27 @@ class QuestionCard extends ModelCard<Question> {
           model.text,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        subtitle: Text(
-          AppLocalizations.of(context)!.answerForQuestion(model.answer),
-          maxLines: 2,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppLocalizations.of(context)!.answerForQuestion(model.answer),
+              maxLines: 2,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            if (duplicateCount > 0)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: onCompareDuplicates,
+                  icon: const Icon(Icons.content_copy, size: 16),
+                  label: Text(
+                    AppLocalizations.of(context)!
+                        .possibleCopyBadge(duplicateCount),
+                  ),
+                ),
+              ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

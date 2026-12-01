@@ -16,17 +16,17 @@ class QuizEditForm extends ModelEditForm<Quiz> {
   final ModelRepository<Topic> topicRepo;
 
   const QuizEditForm.create({
-    super.key, 
+    super.key,
     required super.repo,
     required this.topicRepo,
-    required this.questionRepo
+    required this.questionRepo,
   }) : super.create();
   const QuizEditForm.edit({
-    super.key, 
-    required super.repo, 
+    super.key,
+    required super.repo,
     required super.model,
     required this.topicRepo,
-    required this.questionRepo
+    required this.questionRepo,
   }) : super.edit();
 
   @override
@@ -37,16 +37,13 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late Set<Topic> _topics;
-  
-  
+
   @override
   void initState() {
-     super.initState();
-    _titleController = TextEditingController(
-      text: widget.model?.title ?? ""
-    );
+    super.initState();
+    _titleController = TextEditingController(text: widget.model?.title ?? "");
     _descriptionController = TextEditingController(
-      text: widget.model?.description ?? ""
+      text: widget.model?.description ?? "",
     );
     _topics = widget.model?.topics ?? {};
   }
@@ -67,10 +64,11 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         TextFormField(
           controller: _titleController,
           decoration: InputDecoration(labelText: l10n.titleOfQuiz),
-          validator: (val) => val == null || val.isEmpty ? l10n.enterQuizTitle : null,
+          validator: (val) =>
+              val == null || val.isEmpty ? l10n.enterQuizTitle : null,
           maxLines: null,
           minLines: 1,
-          keyboardType: TextInputType.multiline
+          keyboardType: TextInputType.multiline,
         ),
         const SizedBox(height: 16),
         TextFormField(
@@ -83,7 +81,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         const SizedBox(height: 24),
         const Divider(),
         const SizedBox(height: 12),
-        
+
         Text(
           l10n.attachedTopics,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -92,9 +90,12 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         if (_topics.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: Text(
+            child: Text(
               l10n.noTopicsAttached,
-              style: const TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+              style: const TextStyle(
+                color: Colors.grey,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           )
         else
@@ -106,7 +107,11 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
                 label: Text(topic.title),
                 avatar: const Icon(Icons.folder, size: 16, color: Colors.teal),
                 backgroundColor: Colors.teal.shade50,
-                deleteIcon: const Icon(Icons.cancel, size: 16, color: Colors.redAccent),
+                deleteIcon: const Icon(
+                  Icons.cancel,
+                  size: 16,
+                  color: Colors.redAccent,
+                ),
                 onDeleted: () {
                   // Удаление топика из текущего набора викторины
                   setState(() {
@@ -136,15 +141,15 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
                     context,
                     MaterialPageRoute(
                       builder: (context) => TopicEditForm.create(
-                        repo: widget.topicRepo, 
-                        questionRepo: widget.questionRepo
+                        repo: widget.topicRepo,
+                        questionRepo: widget.questionRepo,
                       ),
                     ),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal.shade700, 
-                  foregroundColor: Colors.white
+                  backgroundColor: Colors.teal.shade700,
+                  foregroundColor: Colors.white,
                 ),
                 icon: const Icon(Icons.add_box),
                 // ИСПРАВЛЕНО: Текст изменен на Create new topic
@@ -169,16 +174,17 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         model.copy(
           title: _titleController.text,
           description: _descriptionController.text,
-          topics: _topics
-        )
+          topics: _topics,
+        ),
       );
     }
     return successOf(
-      Quiz( // id = 0 as default
+      Quiz(
+        // id = 0 as default
         title: _titleController.text,
         description: _descriptionController.text,
-        topics: _topics
-      )
+        topics: _topics,
+      ),
     );
   }
 
@@ -194,10 +200,18 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             ),
             body: ModelCardList<Topic>(
               repo: widget.topicRepo,
+              searchText: (topic) => [
+                topic.title,
+                topic.description,
+                topic.easyQuestion.text,
+                topic.easyQuestion.answer,
+                topic.hardQuestion.text,
+                topic.hardQuestion.answer,
+              ].join(' '),
               cardFabric: (topic) => TopicCard.info(
                 model: topic,
-                onTap: (topic) { 
-                   Navigator.pop(context, topic);
+                onTap: (topic) {
+                  Navigator.pop(context, topic);
                 },
               ),
             ),

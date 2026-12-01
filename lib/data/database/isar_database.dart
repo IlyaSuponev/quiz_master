@@ -23,7 +23,9 @@ class IsarDatabase {
   ) async {
     final currentDb = _db;
     if (currentDb == null) {
-      return failureOf(Exception("Try execute operation on not uninitialized db"));
+      return failureOf(
+        Exception("Try execute operation on not uninitialized db"),
+      );
     }
 
     try {
@@ -39,28 +41,41 @@ class IsarDatabase {
   ) {
     final currentDb = _db;
     if (currentDb == null) {
-      return Stream.value(failureOf(Exception("Try listen stream on not uninitialized db")));
+      return Stream.value(
+        failureOf(Exception("Try listen stream on not uninitialized db")),
+      );
     }
 
     try {
       final Stream<T> rawStream = streamBuilder(currentDb);
       return rawStream
           .map<Result<T>>((data) => successOf(data))
-          .handleError((error) => failureOf(error is Exception ? error : Exception(error.toString())));
+          .handleError(
+            (error) => failureOf(
+              error is Exception ? error : Exception(error.toString()),
+            ),
+          );
     } on Exception catch (e) {
       return Stream.value(failureOf(e));
     } catch (e) {
-      return Stream.value(failureOf(Exception('Critical stream building error: $e')));
+      return Stream.value(
+        failureOf(Exception('Critical stream building error: $e')),
+      );
     }
   }
 
   bool get isInitialized => _db != null;
 
-  Future<Result<Unit>> init() async {
+  Future<Result<Unit>> init({
+    Future<Directory> Function()? documentsDirectoryProvider,
+  }) async {
     if (_db != null) return successOf(unit);
 
     try {
-      final dir = Directory("${(await getApplicationDocumentsDirectory()).absolute.path}/quiz_master");
+      final documentsDirectory =
+          await (documentsDirectoryProvider ??
+              getApplicationDocumentsDirectory)();
+      final dir = Directory("${documentsDirectory.absolute.path}/quiz_master");
       if (!(await dir.exists())) await dir.create();
       _db = await Isar.open(
         [
@@ -68,7 +83,7 @@ class IsarDatabase {
           TopicDtoSchema,
           QuizDtoSchema,
           GameSessionDtoSchema,
-          SettingsDtoSchema
+          SettingsDtoSchema,
         ],
         directory: dir.path,
         name: 'app.${kReleaseMode ? "" : "dev"}.db',

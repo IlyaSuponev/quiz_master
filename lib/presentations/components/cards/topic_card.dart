@@ -9,30 +9,33 @@ class QuestionGameInfo {
   final QuestionMetadata meta;
   final void Function(Question) onActivateQuestion;
 
-  QuestionGameInfo({
-    required this.meta,
-    required this.onActivateQuestion
-  });
+  QuestionGameInfo({required this.meta, required this.onActivateQuestion});
 }
 
 class TopicCard extends ModelCard<Topic> {
   final QuestionGameInfo? easyQuestionGameInfo;
   final QuestionGameInfo? hardQuestionGameInfo;
+  final int duplicateCount;
+  final VoidCallback? onCompareDuplicates;
 
   const TopicCard.info({
     super.key,
     required super.model,
     super.onTap,
     super.onDelete,
-  }): easyQuestionGameInfo = null, hardQuestionGameInfo = null;
-  
+    this.duplicateCount = 0,
+    this.onCompareDuplicates,
+  }) : easyQuestionGameInfo = null,
+       hardQuestionGameInfo = null;
+
   const TopicCard.game({
     super.key,
     required super.model,
     required this.easyQuestionGameInfo,
-    required this.hardQuestionGameInfo
-  });
-  
+    required this.hardQuestionGameInfo,
+  }) : duplicateCount = 0,
+       onCompareDuplicates = null;
+
   @override
   Widget build(BuildContext context) => Card(
     elevation: 2,
@@ -47,17 +50,34 @@ class TopicCard extends ModelCard<Topic> {
       },
       leading: const CircleAvatar(child: Icon(Icons.topic)),
       title: Text(
-        model.title, 
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
+        model.title,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
       ),
-      subtitle: Text(
-        model.description,
-        maxLines: 2, 
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            model.description,
+            maxLines: 2,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          if (duplicateCount > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onCompareDuplicates,
+                icon: const Icon(Icons.content_copy, size: 16),
+                label: Text(
+                  AppLocalizations.of(context)!
+                      .possibleCopyBadge(duplicateCount),
+                ),
+              ),
+            ),
+        ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        children: _trailingActions(context)
+        children: _trailingActions(context),
       ),
     ),
   );
@@ -71,19 +91,23 @@ class TopicCard extends ModelCard<Topic> {
       final l10n = AppLocalizations.of(context)!;
       return [
         TextButton(
-          onPressed: easy.meta == QuestionMetadata.inGame ? () => easy.onActivateQuestion(model.easyQuestion) : null, 
-          child: Text(l10n.easyQuestion)
+          onPressed: easy.meta == QuestionMetadata.inGame
+              ? () => easy.onActivateQuestion(model.easyQuestion)
+              : null,
+          child: Text(l10n.easyQuestion),
         ),
         TextButton(
-          onPressed: hard.meta == QuestionMetadata.inGame ? () => hard.onActivateQuestion(model.easyQuestion) : null,
-          child: Text(l10n.hardQuestion)
+          onPressed: hard.meta == QuestionMetadata.inGame
+              ? () => hard.onActivateQuestion(model.easyQuestion)
+              : null,
+          child: Text(l10n.hardQuestion),
         ),
       ];
     }
     return [
       IconButton(
-        onPressed: () => action(model), 
-        icon: const Icon(Icons.delete, color: Colors.red)
+        onPressed: () => action(model),
+        icon: const Icon(Icons.delete, color: Colors.red),
       ),
     ];
   }

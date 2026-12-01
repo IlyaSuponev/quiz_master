@@ -176,6 +176,270 @@ abstract class AppLocalizations {
   /// **'Quiz list'**
   String get quizList;
 
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, text, or answer'**
+  String get search;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match your search or filter.'**
+  String get noSearchResults;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @allItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get allItems;
+
+  /// No description provided for @possibleCopiesFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible copies'**
+  String get possibleCopiesFilter;
+
+  /// No description provided for @withMediaFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'With media'**
+  String get withMediaFilter;
+
+  /// No description provided for @withoutMediaFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Without media'**
+  String get withoutMediaFilter;
+
+  /// No description provided for @importQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Import quizzes'**
+  String get importQuizzes;
+
+  /// No description provided for @exportQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export quizzes'**
+  String get exportQuizzes;
+
+  /// No description provided for @selectQuizzesToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Select quizzes to export'**
+  String get selectQuizzesToExport;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete'**
+  String get importComplete;
+
+  /// No description provided for @importInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing quizzes…'**
+  String get importInProgress;
+
+  /// No description provided for @cancellingImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get cancellingImport;
+
+  /// No description provided for @importCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Import was cancelled. Completed packages were kept; the package being imported was rolled back.'**
+  String get importCancelled;
+
+  /// No description provided for @reviewImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Review import'**
+  String get reviewImport;
+
+  /// No description provided for @importPreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the quizzes to import. Matching names or text are warnings, not proof of identical data.'**
+  String get importPreviewHint;
+
+  /// No description provided for @importPreviewCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics: {topics}; questions: {questions}; images: {images}; videos: {videos}'**
+  String importPreviewCounts(int topics, int questions, int images, int videos);
+
+  /// No description provided for @importSelectedQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Import selected'**
+  String get importSelectedQuizzes;
+
+  /// No description provided for @noImportableQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid quizzes were found in the selected files.'**
+  String get noImportableQuizzes;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @exportedQuizCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes saved: {count}'**
+  String exportedQuizCount(int count);
+
+  /// No description provided for @transferError.
+  ///
+  /// In en, this message translates to:
+  /// **'Data transfer error: {error}'**
+  String transferError(Object error);
+
+  /// No description provided for @missingVideoExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos unavailable'**
+  String get missingVideoExportTitle;
+
+  /// No description provided for @missingVideoExportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some video files are missing. Continue exporting without those attachments? The original quizzes will not be changed.'**
+  String get missingVideoExportMessage;
+
+  /// No description provided for @exportWithoutMissingVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Export without videos'**
+  String get exportWithoutMissingVideos;
+
+  /// No description provided for @exportedQuizCountWithMissingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes saved: {count}; missing videos omitted: {missing}'**
+  String exportedQuizCountWithMissingMedia(int count, int missing);
+
+  /// No description provided for @importSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes added: {imported}; exact duplicates skipped: {skipped}'**
+  String importSummary(int imported, int skipped);
+
+  /// No description provided for @possibleConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches to review: {count}'**
+  String possibleConflicts(int count);
+
+  /// No description provided for @importErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Import errors: {errors}'**
+  String importErrors(Object errors);
+
+  /// No description provided for @possibleCopyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible copy ({count})'**
+  String possibleCopyBadge(int count);
+
+  /// No description provided for @comparePossibleCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare possible copies'**
+  String get comparePossibleCopies;
+
+  /// No description provided for @possibleCopyStillExists.
+  ///
+  /// In en, this message translates to:
+  /// **'These items still match by title/text. The possible-copy warning remains.'**
+  String get possibleCopyStillExists;
+
+  /// No description provided for @possibleCopyResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'The title/text no longer matches. The possible-copy warning is resolved.'**
+  String get possibleCopyResolved;
+
+  /// No description provided for @valuesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Different'**
+  String get valuesDiffer;
+
+  /// No description provided for @identicalQuestionsMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'The identical questions were merged into one shared question.'**
+  String get identicalQuestionsMerged;
+
+  /// No description provided for @firstCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'First item'**
+  String get firstCopy;
+
+  /// No description provided for @secondCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Second item'**
+  String get secondCopy;
+
+  /// No description provided for @editFirstCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit first'**
+  String get editFirstCopy;
+
+  /// No description provided for @editSecondCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit second'**
+  String get editSecondCopy;
+
+  /// No description provided for @topicsAndQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics and questions'**
+  String get topicsAndQuestions;
+
+  /// No description provided for @questionMediaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Media attachment'**
+  String get questionMediaLabel;
+
+  /// No description provided for @noTopicsForComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'No topics'**
+  String get noTopicsForComparison;
+
   /// No description provided for @topicList.
   ///
   /// In en, this message translates to:
@@ -541,6 +805,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not announce the winner: {error}'**
   String couldNotAnnounceWinner(Object error);
+
+  /// No description provided for @undoLastAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last action (Ctrl+Z)'**
+  String get undoLastAction;
+
+  /// No description provided for @actionUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Last action undone'**
+  String get actionUndone;
+
+  /// No description provided for @couldNotUndoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the action: {error}'**
+  String couldNotUndoAction(Object error);
+
+  /// No description provided for @redoLastAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo last undone action (Ctrl+Y)'**
+  String get redoLastAction;
+
+  /// No description provided for @actionRedone.
+  ///
+  /// In en, this message translates to:
+  /// **'Action redone'**
+  String get actionRedone;
+
+  /// No description provided for @couldNotRedoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not redo the action: {error}'**
+  String couldNotRedoAction(Object error);
 
   /// No description provided for @closeQuestion.
   ///

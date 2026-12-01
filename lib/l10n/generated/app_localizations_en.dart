@@ -51,6 +51,166 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizList => 'Quiz list';
 
   @override
+  String get search => 'Search by name, text, or answer';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get noSearchResults => 'No items match your search or filter.';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get allItems => 'All items';
+
+  @override
+  String get possibleCopiesFilter => 'Possible copies';
+
+  @override
+  String get withMediaFilter => 'With media';
+
+  @override
+  String get withoutMediaFilter => 'Without media';
+
+  @override
+  String get importQuizzes => 'Import quizzes';
+
+  @override
+  String get exportQuizzes => 'Export quizzes';
+
+  @override
+  String get selectQuizzesToExport => 'Select quizzes to export';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get importComplete => 'Import complete';
+
+  @override
+  String get importInProgress => 'Importing quizzes…';
+
+  @override
+  String get cancellingImport => 'Cancelling…';
+
+  @override
+  String get importCancelled =>
+      'Import was cancelled. Completed packages were kept; the package being imported was rolled back.';
+
+  @override
+  String get reviewImport => 'Review import';
+
+  @override
+  String get importPreviewHint =>
+      'Choose the quizzes to import. Matching names or text are warnings, not proof of identical data.';
+
+  @override
+  String importPreviewCounts(
+    int topics,
+    int questions,
+    int images,
+    int videos,
+  ) {
+    return 'Topics: $topics; questions: $questions; images: $images; videos: $videos';
+  }
+
+  @override
+  String get importSelectedQuizzes => 'Import selected';
+
+  @override
+  String get noImportableQuizzes =>
+      'No valid quizzes were found in the selected files.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String exportedQuizCount(int count) {
+    return 'Quizzes saved: $count';
+  }
+
+  @override
+  String transferError(Object error) {
+    return 'Data transfer error: $error';
+  }
+
+  @override
+  String get missingVideoExportTitle => 'Videos unavailable';
+
+  @override
+  String get missingVideoExportMessage =>
+      'Some video files are missing. Continue exporting without those attachments? The original quizzes will not be changed.';
+
+  @override
+  String get exportWithoutMissingVideos => 'Export without videos';
+
+  @override
+  String exportedQuizCountWithMissingMedia(int count, int missing) {
+    return 'Quizzes saved: $count; missing videos omitted: $missing';
+  }
+
+  @override
+  String importSummary(int imported, int skipped) {
+    return 'Quizzes added: $imported; exact duplicates skipped: $skipped';
+  }
+
+  @override
+  String possibleConflicts(int count) {
+    return 'Matches to review: $count';
+  }
+
+  @override
+  String importErrors(Object errors) {
+    return 'Import errors: $errors';
+  }
+
+  @override
+  String possibleCopyBadge(int count) {
+    return 'Possible copy ($count)';
+  }
+
+  @override
+  String get comparePossibleCopies => 'Compare possible copies';
+
+  @override
+  String get possibleCopyStillExists =>
+      'These items still match by title/text. The possible-copy warning remains.';
+
+  @override
+  String get possibleCopyResolved =>
+      'The title/text no longer matches. The possible-copy warning is resolved.';
+
+  @override
+  String get valuesDiffer => 'Different';
+
+  @override
+  String get identicalQuestionsMerged =>
+      'The identical questions were merged into one shared question.';
+
+  @override
+  String get firstCopy => 'First item';
+
+  @override
+  String get secondCopy => 'Second item';
+
+  @override
+  String get editFirstCopy => 'Edit first';
+
+  @override
+  String get editSecondCopy => 'Edit second';
+
+  @override
+  String get topicsAndQuestions => 'Topics and questions';
+
+  @override
+  String get questionMediaLabel => 'Media attachment';
+
+  @override
+  String get noTopicsForComparison => 'No topics';
+
+  @override
   String get topicList => 'Topic list';
 
   @override
@@ -256,6 +416,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String couldNotAnnounceWinner(Object error) {
     return 'Could not announce the winner: $error';
+  }
+
+  @override
+  String get undoLastAction => 'Undo last action (Ctrl+Z)';
+
+  @override
+  String get actionUndone => 'Last action undone';
+
+  @override
+  String couldNotUndoAction(Object error) {
+    return 'Could not undo the action: $error';
+  }
+
+  @override
+  String get redoLastAction => 'Redo last undone action (Ctrl+Y)';
+
+  @override
+  String get actionRedone => 'Action redone';
+
+  @override
+  String couldNotRedoAction(Object error) {
+    return 'Could not redo the action: $error';
   }
 
   @override

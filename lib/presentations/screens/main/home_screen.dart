@@ -4,6 +4,7 @@ import 'package:quiz_master/data/repositories/isar_game_session_repository.dart'
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
@@ -35,23 +36,25 @@ class HomeScreen extends StatelessWidget {
             onPressed: () {
               debugPrint("Go to quiz list screen");
               Navigator.push(
-                context, 
-                MaterialPageRoute(builder: (context) => const QuizListScreen())
+                context,
+                MaterialPageRoute(builder: (context) => const QuizListScreen()),
               );
             },
             tooltip: l10n.quizList,
-            icon: const Icon(Icons.quiz)
+            icon: const Icon(Icons.quiz),
           ),
           IconButton(
             onPressed: () {
               debugPrint("Go to topic list screen");
               Navigator.push(
-                context, 
-                MaterialPageRoute(builder: (context) => const TopicListScreen())
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const TopicListScreen(),
+                ),
               );
             },
             tooltip: l10n.topicList,
-            icon: const Icon(Icons.topic)
+            icon: const Icon(Icons.topic),
           ),
           IconButton(
             onPressed: () {
@@ -70,17 +73,28 @@ class HomeScreen extends StatelessWidget {
             onPressed: () {
               debugPrint("Go to question list screen");
               Navigator.push(
-                context, 
-                MaterialPageRoute(builder: (context) => const QuestionListScreen())
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const QuestionListScreen(),
+                ),
               );
             },
             tooltip: l10n.questionList,
-            icon: const Icon(Icons.question_answer)
+            icon: const Icon(Icons.question_answer),
           ),
-        ]
+        ],
       ),
       body: ModelCardList<Quiz>(
         repo: repo,
+        searchText: (quiz) => '${quiz.title} ${quiz.description}',
+        filters: [
+          ModelCardListFilter(label: l10n.allItems, matches: (quiz, _) => true),
+          ModelCardListFilter(
+            label: l10n.possibleCopiesFilter,
+            matches: (quiz, all) =>
+                DuplicateDetector.quizzesWithSameTitle(quiz, all).isNotEmpty,
+          ),
+        ],
         cardFabric: (quiz) {
           return QuizCard.play(
             key: ValueKey(quiz.id),
@@ -116,7 +130,9 @@ class HomeScreen extends StatelessWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(l10n.gameStartError(exception.toString())),
+                            content: Text(
+                              l10n.gameStartError(exception.toString()),
+                            ),
                             backgroundColor: Colors.red,
                           ),
                         );
