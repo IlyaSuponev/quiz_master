@@ -7,17 +7,20 @@ class Settings extends Model {
   const Settings.system({super.id = 1})
     : themeMode = ThemeMode.system,
       languageCode = null,
-      themeSeedColorValue = defaultThemeSeedColorValue;
+      themeSeedColorValue = defaultThemeSeedColorValue,
+      autoStartProjector = false;
   const Settings({
     super.id = 1,
     required this.themeMode,
     this.languageCode,
     this.themeSeedColorValue = defaultThemeSeedColorValue,
+    this.autoStartProjector = false,
   });
 
   final ThemeMode themeMode;
   final String? languageCode;
   final int themeSeedColorValue;
+  final bool autoStartProjector;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
 
@@ -31,7 +34,8 @@ class Settings extends Model {
           id == other.id &&
           themeMode == other.themeMode &&
           languageCode == other.languageCode &&
-          themeSeedColorValue == other.themeSeedColorValue);
+          themeSeedColorValue == other.themeSeedColorValue &&
+          autoStartProjector == other.autoStartProjector);
 
   @override
   int get hashCode => Object.hash(
@@ -40,6 +44,7 @@ class Settings extends Model {
     themeMode,
     languageCode,
     themeSeedColorValue,
+    autoStartProjector,
   );
 
   @override

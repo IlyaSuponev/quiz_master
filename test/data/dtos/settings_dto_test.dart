@@ -27,6 +27,34 @@ void main() {
     );
   });
 
+  test('round-trips projector auto-start preference', () {
+    const settings = Settings(
+      themeMode: ThemeMode.dark,
+      languageCode: 'en',
+      autoStartProjector: true,
+    );
+
+    final restoredSettings = SettingsDto.fromDomain(settings).domain;
+
+    expect(restoredSettings.autoStartProjector, isTrue);
+    expect(restoredSettings.themeMode, ThemeMode.dark);
+    expect(restoredSettings.languageCode, 'en');
+  });
+
+  test('defaults projector auto-start to off for old settings records', () {
+    final oldSettingsDto = SettingsDto()
+      ..themeMode = ThemeMode.system.name
+      ..userLanguageCode = null;
+
+    expect(oldSettingsDto.domain.autoStartProjector, isFalse);
+  });
+
+  test('keeps existing settings schema property IDs', () {
+    expect(SettingsDtoSchema.properties['themeMode']?.id, 0);
+    expect(SettingsDtoSchema.properties['userLanguageCode']?.id, 1);
+    expect(SettingsDtoSchema.properties['userThemeSeedColorValue']?.id, 2);
+  });
+
   test('round-trips system language selection as null', () {
     const settings = Settings.system();
 

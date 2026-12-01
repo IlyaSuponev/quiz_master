@@ -21,6 +21,7 @@ class SettingsController extends ChangeNotifier {
         themeMode: themeMode,
         languageCode: _settings.languageCode,
         themeSeedColorValue: _settings.themeSeedColorValue,
+        autoStartProjector: _settings.autoStartProjector,
       ),
     );
     result.fold((settings) {
@@ -37,6 +38,24 @@ class SettingsController extends ChangeNotifier {
         themeMode: _settings.themeMode,
         languageCode: _settings.languageCode,
         themeSeedColorValue: colorValue,
+        autoStartProjector: _settings.autoStartProjector,
+      ),
+    );
+    result.fold((settings) {
+      _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setAutoStartProjector(bool enabled) async {
+    final result = await repository.save(
+      Settings(
+        id: _settings.id,
+        themeMode: _settings.themeMode,
+        languageCode: _settings.languageCode,
+        themeSeedColorValue: _settings.themeSeedColorValue,
+        autoStartProjector: enabled,
       ),
     );
     result.fold((settings) {
@@ -53,6 +72,7 @@ class SettingsController extends ChangeNotifier {
         themeMode: _settings.themeMode,
         languageCode: languageCode,
         themeSeedColorValue: _settings.themeSeedColorValue,
+        autoStartProjector: _settings.autoStartProjector,
       ),
     );
     result.fold((settings) {

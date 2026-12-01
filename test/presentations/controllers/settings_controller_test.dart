@@ -51,6 +51,33 @@ void main() {
       },
     );
 
+    test(
+      'persists projector auto-start and preserves other settings',
+      () async {
+        final repository = _InMemorySettingsRepository();
+        final controller = SettingsController(
+          repository: repository,
+          initialSettings: const Settings(
+            themeMode: ThemeMode.dark,
+            languageCode: 'ru',
+            themeSeedColorValue: 0xFF006A60,
+          ),
+        );
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        final result = await controller.setAutoStartProjector(true);
+
+        expect(result.isSuccess(), isTrue);
+        expect(repository.savedSettings?.autoStartProjector, isTrue);
+        expect(repository.savedSettings?.themeMode, ThemeMode.dark);
+        expect(repository.savedSettings?.languageCode, 'ru');
+        expect(repository.savedSettings?.themeSeedColorValue, 0xFF006A60);
+        expect(notifications, 1);
+        controller.dispose();
+      },
+    );
+
     test('persists the selected language without changing the theme', () async {
       final repository = _InMemorySettingsRepository();
       final controller = SettingsController(

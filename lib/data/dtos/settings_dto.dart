@@ -13,13 +13,16 @@ class SettingsDto {
   late String themeMode;
   late String? userLanguageCode;
   int? userThemeSeedColorValue;
+  // Keep new properties after existing names to preserve Isar property IDs.
+  bool? zAutoStartProjector;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
       ..id = 1
       ..themeMode = settings.themeMode.name
       ..userLanguageCode = settings.languageCode
-      ..userThemeSeedColorValue = settings.themeSeedColorValue;
+      ..userThemeSeedColorValue = settings.themeSeedColorValue
+      ..zAutoStartProjector = settings.autoStartProjector;
   }
 
   @ignore
@@ -29,5 +32,6 @@ class SettingsDto {
     languageCode: userLanguageCode,
     themeSeedColorValue:
         userThemeSeedColorValue ?? Settings.defaultThemeSeedColorValue,
+    autoStartProjector: zAutoStartProjector ?? false,
   );
 }

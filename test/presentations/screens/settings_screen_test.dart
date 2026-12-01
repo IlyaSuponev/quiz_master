@@ -9,6 +9,34 @@ import 'package:quiz_master/presentations/screens/main/settings_screen.dart';
 import 'package:result_dart/result_dart.dart';
 
 void main() {
+  testWidgets('projector auto-start defaults off and can be enabled', (
+    tester,
+  ) async {
+    final repository = _InMemorySettingsRepository();
+    final controller = SettingsController(
+      repository: repository,
+      initialSettings: const Settings.system(),
+    );
+
+    await tester.pumpWidget(_SettingsTestApp(controller: controller));
+    expect(controller.settings.autoStartProjector, isFalse);
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('autoStartProjectorSwitch')),
+          )
+          .value,
+      isFalse,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('autoStartProjectorSwitch')));
+    await tester.pumpAndSettle();
+
+    expect(controller.settings.autoStartProjector, isTrue);
+    expect(repository.savedSettings?.autoStartProjector, isTrue);
+    controller.dispose();
+  });
+
   testWidgets('switches the settings screen to Russian immediately', (
     tester,
   ) async {
@@ -74,9 +102,14 @@ class _SettingsTestApp extends StatelessWidget {
 }
 
 class _InMemorySettingsRepository implements SettingsRepository {
+  Settings? savedSettings;
+
   @override
   Future<Result<Settings>> read() async => const Success(Settings.system());
 
   @override
-  Future<Result<Settings>> save(Settings settings) async => Success(settings);
+  Future<Result<Settings>> save(Settings settings) async {
+    savedSettings = settings;
+    return Success(settings);
+  }
 }

@@ -32,6 +32,11 @@ const SettingsDtoSchema = CollectionSchema(
       name: r'userThemeSeedColorValue',
       type: IsarType.long,
     ),
+    r'zAutoStartProjector': PropertySchema(
+      id: 3,
+      name: r'zAutoStartProjector',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsDtoEstimateSize,
@@ -74,6 +79,7 @@ void _settingsDtoSerialize(
   writer.writeString(offsets[0], object.themeMode);
   writer.writeString(offsets[1], object.userLanguageCode);
   writer.writeLong(offsets[2], object.userThemeSeedColorValue);
+  writer.writeBool(offsets[3], object.zAutoStartProjector);
 }
 
 SettingsDto _settingsDtoDeserialize(
@@ -87,6 +93,7 @@ SettingsDto _settingsDtoDeserialize(
   object.themeMode = reader.readString(offsets[0]);
   object.userLanguageCode = reader.readStringOrNull(offsets[1]);
   object.userThemeSeedColorValue = reader.readLongOrNull(offsets[2]);
+  object.zAutoStartProjector = reader.readBoolOrNull(offsets[3]);
   return object;
 }
 
@@ -103,6 +110,8 @@ P _settingsDtoDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 2:
       return (reader.readLongOrNull(offset)) as P;
+    case 3:
+      return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -642,6 +651,33 @@ extension SettingsDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zAutoStartProjectorIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zAutoStartProjector'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zAutoStartProjectorIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zAutoStartProjector'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zAutoStartProjectorEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'zAutoStartProjector', value: value),
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryObject
@@ -689,6 +725,20 @@ extension SettingsDtoQuerySortBy
   sortByUserThemeSeedColorValueDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userThemeSeedColorValue', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZAutoStartProjector() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZAutoStartProjectorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.desc);
     });
   }
 }
@@ -746,6 +796,20 @@ extension SettingsDtoQuerySortThenBy
       return query.addSortBy(r'userThemeSeedColorValue', Sort.desc);
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZAutoStartProjector() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZAutoStartProjectorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.desc);
+    });
+  }
 }
 
 extension SettingsDtoQueryWhereDistinct
@@ -775,6 +839,13 @@ extension SettingsDtoQueryWhereDistinct
       return query.addDistinctBy(r'userThemeSeedColorValue');
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZAutoStartProjector() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zAutoStartProjector');
+    });
+  }
 }
 
 extension SettingsDtoQueryProperty
@@ -802,6 +873,13 @@ extension SettingsDtoQueryProperty
   userThemeSeedColorValueProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'userThemeSeedColorValue');
+    });
+  }
+
+  QueryBuilder<SettingsDto, bool?, QQueryOperations>
+  zAutoStartProjectorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zAutoStartProjector');
     });
   }
 }

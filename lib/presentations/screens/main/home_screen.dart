@@ -119,7 +119,10 @@ class HomeScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) => GameControlScreen(
-                              repo: sessionRepo, // Передаем репо для управления на лету
+                              repo: sessionRepo,
+                              autoStartProjector: settingsController
+                                  .settings
+                                  .autoStartProjector,
                             ),
                           ),
                         );
@@ -133,7 +136,9 @@ class HomeScreen extends StatelessWidget {
                             content: Text(
                               l10n.gameStartError(exception.toString()),
                             ),
-                            backgroundColor: Theme.of(context).colorScheme.error,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
                           ),
                         );
                       }

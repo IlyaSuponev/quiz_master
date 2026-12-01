@@ -37,6 +37,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSeedColor => 'Theme seed color';
 
   @override
+  String get autoStartProjector => 'Automatically start projector';
+
+  @override
+  String get autoStartProjectorDescription =>
+      'Open the projector window when a game starts';
+
+  @override
   String get chooseThemeSeedColor => 'Choose theme seed color';
 
   @override

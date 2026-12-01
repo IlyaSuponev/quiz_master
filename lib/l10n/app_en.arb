@@ -9,6 +9,8 @@
   "darkTheme": "Dark",
   "language": "Language",
   "themeSeedColor": "Theme seed color",
+  "autoStartProjector": "Automatically start projector",
+  "autoStartProjectorDescription": "Open the projector window when a game starts",
   "chooseThemeSeedColor": "Choose theme seed color",
   "systemLanguage": "System default",
   "englishLanguage": "English",

@@ -26,14 +26,29 @@ class _RedoGameActionIntent extends Intent {
 
 class GameControlScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
+  final bool autoStartProjector;
 
-  const GameControlScreen({super.key, required this.repo});
+  const GameControlScreen({
+    super.key,
+    required this.repo,
+    this.autoStartProjector = false,
+  });
 
   @override
   State<GameControlScreen> createState() => _GameControlScreenState();
 }
 
 class _GameControlScreenState extends State<GameControlScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoStartProjector) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_toggleProjector());
+      });
+    }
+  }
+
   void _changeTeamScore(
     GameSession session,
     Team team,

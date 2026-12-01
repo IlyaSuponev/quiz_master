@@ -152,6 +152,18 @@ abstract class AppLocalizations {
   /// **'Theme seed color'**
   String get themeSeedColor;
 
+  /// No description provided for @autoStartProjector.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start projector'**
+  String get autoStartProjector;
+
+  /// No description provided for @autoStartProjectorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the projector window when a game starts'**
+  String get autoStartProjectorDescription;
+
   /// No description provided for @chooseThemeSeedColor.
   ///
   /// In en, this message translates to:

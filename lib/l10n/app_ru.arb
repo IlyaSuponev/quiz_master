@@ -9,6 +9,8 @@
   "darkTheme": "Тёмная",
   "language": "Язык",
   "themeSeedColor": "Цвет-семя темы",
+  "autoStartProjector": "Автоматически включать проектор",
+  "autoStartProjectorDescription": "Открывать окно проектора при запуске игры",
   "chooseThemeSeedColor": "Выберите цвет-семя темы",
   "systemLanguage": "Как в системе",
   "englishLanguage": "Английский",

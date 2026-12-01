@@ -37,6 +37,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themeSeedColor => 'Цвет-семя темы';
 
   @override
+  String get autoStartProjector => 'Автоматически включать проектор';
+
+  @override
+  String get autoStartProjectorDescription =>
+      'Открывать окно проектора при запуске игры';
+
+  @override
   String get chooseThemeSeedColor => 'Выберите цвет-семя темы';
 
   @override

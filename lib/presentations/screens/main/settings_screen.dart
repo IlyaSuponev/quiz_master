@@ -79,6 +79,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         value == _systemLanguageValue ? null : value,
                       ),
               ),
+              SwitchListTile(
+                key: const ValueKey('autoStartProjectorSwitch'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.autoStartProjector),
+                subtitle: Text(l10n.autoStartProjectorDescription),
+                value: settings.autoStartProjector,
+                onChanged: _isSaving ? null : _setAutoStartProjector,
+              ),
               const SizedBox(height: 16),
               InputDecorator(
                 decoration: InputDecoration(
@@ -133,6 +141,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     final result = await widget.controller.setLanguageCode(languageCode);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setAutoStartProjector(bool enabled) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setAutoStartProjector(enabled);
     if (!mounted) return;
     setState(() => _isSaving = false);
     _showSaveError(result);
