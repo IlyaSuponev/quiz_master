@@ -6,12 +6,78 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
 import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
 import 'package:result_dart/result_dart.dart';
 
 void main() {
+  testWidgets('uses readable colors for active questions in dark theme', (
+    tester,
+  ) async {
+    const questionText = 'Active question';
+    final topic = Topic(
+      id: 1,
+      title: 'Topic',
+      easyQuestion: const Question(text: questionText, answer: 'Answer'),
+      hardQuestion: const Question(
+        text: 'Hard question',
+        answer: 'Hard answer',
+      ),
+    );
+    final repository = _InMemoryGameSessionRepository(
+      GameSession(
+        quiz: Quiz(title: 'Quiz', topics: {topic}),
+        activeTopic: topic,
+        scorePointsForEasy: 5,
+        scorePointsForHard: 10,
+        teams: const [Team(name: 'Team A', score: 0)],
+        topicsMetadata: {
+          topic: TopicMetadata(
+            easyQuestionMetadata: QuestionMetadata.active,
+            hardQuestionMetadata: QuestionMetadata.inGame,
+          ),
+        },
+        status: GameStatus.inGame,
+      ),
+    );
+    addTearDown(repository.dispose);
+    final darkTheme = ThemeData.dark(useMaterial3: true);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: darkTheme,
+        darkTheme: darkTheme,
+        themeMode: ThemeMode.dark,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationDelegates,
+        home: GameControlScreen(repo: repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final activeQuestionFinder = find.text(questionText);
+    final questionCardFinder = find.ancestor(
+      of: activeQuestionFinder,
+      matching: find.byType(Card),
+    );
+    expect(
+      tester.widget<Card>(questionCardFinder).color,
+      darkTheme.colorScheme.surfaceContainerHigh,
+    );
+    expect(
+      tester.widget<Text>(activeQuestionFinder).style?.color,
+      darkTheme.colorScheme.onSurface,
+    );
+    expect(
+      tester.widget<Text>(find.text('Team A')).style?.color,
+      darkTheme.colorScheme.onSurface,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Ctrl+Z undoes and Ctrl+Y or Ctrl+Shift+Z redoes', (
     tester,
   ) async {

@@ -253,6 +253,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _onSuccess(BuildContext context, GameSession session) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.keyZ, control: true):
@@ -303,7 +304,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: isProjectorLive
                         ? Colors.green.shade700
-                        : Colors.black87,
+                        : colorScheme.onSurface,
                     side: BorderSide(
                       color: isProjectorLive
                           ? Colors.green.shade600
@@ -385,6 +386,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     Team team,
     int idx
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     List<Widget> l = [];
     if (session.activeQuestionType != ActiveQuestionType.none) {
       final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
@@ -413,7 +415,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
           children: [
             Text(
               team.name, 
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                color: colorScheme.onSurface,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -421,7 +427,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
             
             Text(
               "${team.score} 🏆", 
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.teal),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 6),
             
@@ -468,7 +478,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
       return Center(
         child: Text(
           AppLocalizations.of(context)!.noTopicsInQuiz,
-          style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontStyle: FontStyle.italic,
+          ),
         ),
       );
     }
@@ -519,12 +532,22 @@ class _GameControlScreenState extends State<GameControlScreen> {
     final int currentPoints = isActiveQuestionEasy
         ? session.scorePointsForEasy 
         : session.scorePointsForHard;
+    final colorScheme = Theme.of(context).colorScheme;
+    final statusColor = isActiveQuestionEasy
+        ? colorScheme.primary
+        : colorScheme.error;
+    final statusContainerColor = isActiveQuestionEasy
+        ? colorScheme.primaryContainer
+        : colorScheme.errorContainer;
+    final statusOnContainerColor = isActiveQuestionEasy
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onErrorContainer;
 
     return Padding(
       padding: const EdgeInsets.only(left: 8.0),
       child: Card(
         elevation: 3,
-        color: Colors.orange.shade50,
+        color: colorScheme.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -535,9 +558,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
+                  color: statusContainerColor,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
+                  border: Border.all(color: statusColor),
                 ),
                 child: Text(
                   l10n.activeQuestionWithPoints(
@@ -547,19 +570,28 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   style: TextStyle(
                     fontSize: 13, 
                     fontWeight: FontWeight.bold, 
-                  color: isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
+                  color: statusOnContainerColor
                   ),
                 ),
               ),
               const Spacer(),
               Text(
                 l10n.questionLabel,
-                style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 liveQuestion.text,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                  height: 1.3,
+                ),
                 textAlign: TextAlign.center,
               ),
               if (liveQuestion.media != null) ...[
@@ -575,25 +607,32 @@ class _GameControlScreenState extends State<GameControlScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade100.withValues(alpha: 0.4),
+                  color: colorScheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: colorScheme.onSecondaryContainer,
+                    ),
                     children: [
                       TextSpan(
                         text: '${l10n.answerLabel}\n',
-                        style: const TextStyle(
-                          color: Colors.black54,
+                        style: TextStyle(
+                          color: colorScheme.onSecondaryContainer,
                           fontSize: 12,
                           height: 1.5,
                         ),
                       ),
                       TextSpan(
                         text: liveQuestion.answer, 
-                        style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
+                        style: TextStyle(
+                          color: colorScheme.onSecondaryContainer,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        )
                       ),
                     ],
                   ),
@@ -612,8 +651,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     await _closeActiveQuestion(session);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blueGrey.shade700,
-                    foregroundColor: Colors.white,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   icon: const Icon(Icons.grid_view, size: 16),
