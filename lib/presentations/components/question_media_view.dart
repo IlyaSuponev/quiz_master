@@ -14,13 +14,11 @@ class QuestionMediaView extends StatefulWidget {
   const QuestionMediaView({
     super.key,
     required this.media,
-    this.autoplay = false,
     this.maxHeight = 320,
     this.audioPlayerFactory,
   });
 
   final QuestionMedia media;
-  final bool autoplay;
   final double maxHeight;
   final AudioPlayerFactory? audioPlayerFactory;
 
@@ -89,7 +87,6 @@ class _QuestionMediaViewState extends State<QuestionMediaView> {
               : await VideoFileStorage.instance.resolveVideo(fileId));
       controller = VideoPlayerController.file(File(path));
       await controller.initialize();
-      if (widget.autoplay) await controller.play();
       if (!mounted || generation != _loadGeneration) {
         await controller.dispose();
         return;
@@ -145,7 +142,6 @@ class _QuestionMediaViewState extends State<QuestionMediaView> {
       });
       await player.setReleaseMode(ReleaseMode.stop);
       await player.setSource(DeviceFileSource(sourcePath));
-      if (widget.autoplay) await player.resume();
       final duration = await player.getDuration();
       if (!mounted || generation != _loadGeneration) {
         await player.dispose();

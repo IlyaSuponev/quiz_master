@@ -330,7 +330,6 @@ class _PresentationScreenState extends State<PresentationScreen> {
               flex: 3,
               child: QuestionMediaView(
                 media: question.media!,
-                autoplay: true,
                 maxHeight: 400,
               ),
             ),
