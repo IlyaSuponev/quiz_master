@@ -20,6 +20,23 @@ class SettingsController extends ChangeNotifier {
         id: _settings.id,
         themeMode: themeMode,
         languageCode: _settings.languageCode,
+        themeSeedColorValue: _settings.themeSeedColorValue,
+      ),
+    );
+    result.fold((settings) {
+      _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setThemeSeedColor(int colorValue) async {
+    final result = await repository.save(
+      Settings(
+        id: _settings.id,
+        themeMode: _settings.themeMode,
+        languageCode: _settings.languageCode,
+        themeSeedColorValue: colorValue,
       ),
     );
     result.fold((settings) {
@@ -35,6 +52,7 @@ class SettingsController extends ChangeNotifier {
         id: _settings.id,
         themeMode: _settings.themeMode,
         languageCode: languageCode,
+        themeSeedColorValue: _settings.themeSeedColorValue,
       ),
     );
     result.fold((settings) {

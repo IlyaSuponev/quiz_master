@@ -27,6 +27,11 @@ const SettingsDtoSchema = CollectionSchema(
       name: r'userLanguageCode',
       type: IsarType.string,
     ),
+    r'userThemeSeedColorValue': PropertySchema(
+      id: 2,
+      name: r'userThemeSeedColorValue',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _settingsDtoEstimateSize,
@@ -68,6 +73,7 @@ void _settingsDtoSerialize(
 ) {
   writer.writeString(offsets[0], object.themeMode);
   writer.writeString(offsets[1], object.userLanguageCode);
+  writer.writeLong(offsets[2], object.userThemeSeedColorValue);
 }
 
 SettingsDto _settingsDtoDeserialize(
@@ -80,6 +86,7 @@ SettingsDto _settingsDtoDeserialize(
   object.id = id;
   object.themeMode = reader.readString(offsets[0]);
   object.userLanguageCode = reader.readStringOrNull(offsets[1]);
+  object.userThemeSeedColorValue = reader.readLongOrNull(offsets[2]);
   return object;
 }
 
@@ -94,6 +101,8 @@ P _settingsDtoDeserializeProp<P>(
       return (reader.readString(offset)) as P;
     case 1:
       return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -557,6 +566,82 @@ extension SettingsDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'userThemeSeedColorValue'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'userThemeSeedColorValue'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'userThemeSeedColorValue',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'userThemeSeedColorValue',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'userThemeSeedColorValue',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'userThemeSeedColorValue',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryObject
@@ -590,6 +675,20 @@ extension SettingsDtoQuerySortBy
   sortByUserLanguageCodeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userLanguageCode', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByUserThemeSeedColorValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByUserThemeSeedColorValueDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.desc);
     });
   }
 }
@@ -633,6 +732,20 @@ extension SettingsDtoQuerySortThenBy
       return query.addSortBy(r'userLanguageCode', Sort.desc);
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByUserThemeSeedColorValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByUserThemeSeedColorValueDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.desc);
+    });
+  }
 }
 
 extension SettingsDtoQueryWhereDistinct
@@ -655,6 +768,13 @@ extension SettingsDtoQueryWhereDistinct
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByUserThemeSeedColorValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'userThemeSeedColorValue');
+    });
+  }
 }
 
 extension SettingsDtoQueryProperty
@@ -675,6 +795,13 @@ extension SettingsDtoQueryProperty
   userLanguageCodeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'userLanguageCode');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  userThemeSeedColorValueProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'userThemeSeedColorValue');
     });
   }
 }

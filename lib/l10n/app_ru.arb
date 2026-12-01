@@ -8,6 +8,7 @@
   "lightTheme": "Светлая",
   "darkTheme": "Тёмная",
   "language": "Язык",
+  "themeSeedColor": "Цвет темы",
   "systemLanguage": "Как в системе",
   "englishLanguage": "Английский",
   "russianLanguage": "Русский",

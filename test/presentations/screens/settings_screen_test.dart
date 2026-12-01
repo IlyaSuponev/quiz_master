@@ -19,20 +19,33 @@ void main() {
     await tester.pumpWidget(_SettingsTestApp(controller: controller));
     expect(find.text('QuizMaster - Settings'), findsOneWidget);
 
-    await tester.tap(find.text('Russian'));
+    await tester.tap(find.byKey(const ValueKey('themeModeDropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark').last);
+    await tester.pumpAndSettle();
+    expect(controller.settings.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.byKey(const ValueKey('languageDropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Russian').last);
     await tester.pumpAndSettle();
 
     expect(controller.settings.languageCode, 'ru');
     expect(find.text('QuizMaster - Настройки'), findsOneWidget);
 
-    final systemLanguageTile = find.byWidgetPredicate(
-      (widget) => widget is RadioListTile<String?> && widget.value == null,
-    );
-    await tester.tap(systemLanguageTile);
+    await tester.tap(find.byKey(const ValueKey('languageDropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Как в системе').last);
     await tester.pumpAndSettle();
 
     expect(controller.settings.languageCode, isNull);
     expect(find.text('QuizMaster - Settings'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('themeSeedColorDropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('#006A60').last);
+    await tester.pumpAndSettle();
+    expect(controller.settings.themeSeedColorValue, 0xFF006A60);
 
     controller.dispose();
   });

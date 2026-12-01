@@ -8,11 +8,23 @@ void main() {
     const settings = Settings(
       themeMode: ThemeMode.dark,
       languageCode: 'ru',
+      themeSeedColorValue: 0xFF006A60,
     );
 
     final restoredSettings = SettingsDto.fromDomain(settings).domain;
 
     expect(restoredSettings, settings);
+  });
+
+  test('uses the default seed color for old settings records', () {
+    final oldSettingsDto = SettingsDto()
+      ..themeMode = ThemeMode.dark.name
+      ..userLanguageCode = 'ru';
+
+    expect(
+      oldSettingsDto.domain.themeSeedColorValue,
+      Settings.defaultThemeSeedColorValue,
+    );
   });
 
   test('round-trips system language selection as null', () {

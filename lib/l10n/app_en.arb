@@ -8,6 +8,7 @@
   "lightTheme": "Light",
   "darkTheme": "Dark",
   "language": "Language",
+  "themeSeedColor": "Theme color",
   "systemLanguage": "System default",
   "englishLanguage": "English",
   "russianLanguage": "Russian",

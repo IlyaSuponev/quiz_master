@@ -12,19 +12,22 @@ class SettingsDto {
   Id id = 1;
   late String themeMode;
   late String? userLanguageCode;
+  int? userThemeSeedColorValue;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
       ..id = 1
       ..themeMode = settings.themeMode.name
-      ..userLanguageCode = settings.languageCode;
+      ..userLanguageCode = settings.languageCode
+      ..userThemeSeedColorValue = settings.themeSeedColorValue;
   }
 
   @ignore
-  Settings get domain =>
-      Settings(
-        id: id,
-        themeMode: ThemeMode.values.byName(themeMode),
-        languageCode: userLanguageCode,
-      );
+  Settings get domain => Settings(
+    id: id,
+    themeMode: ThemeMode.values.byName(themeMode),
+    languageCode: userLanguageCode,
+    themeSeedColorValue:
+        userThemeSeedColorValue ?? Settings.defaultThemeSeedColorValue,
+  );
 }

@@ -25,6 +25,32 @@ void main() {
 
       controller.dispose();
     });
+    test(
+      'persists the selected theme seed color and preserves other settings',
+      () async {
+        final repository = _InMemorySettingsRepository();
+        final controller = SettingsController(
+          repository: repository,
+          initialSettings: const Settings(
+            themeMode: ThemeMode.dark,
+            languageCode: 'ru',
+          ),
+        );
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        final result = await controller.setThemeSeedColor(0xFF006A60);
+
+        expect(result.isSuccess(), isTrue);
+        expect(repository.savedSettings?.themeSeedColorValue, 0xFF006A60);
+        expect(repository.savedSettings?.themeMode, ThemeMode.dark);
+        expect(repository.savedSettings?.languageCode, 'ru');
+        expect(notifications, 1);
+
+        controller.dispose();
+      },
+    );
+
     test('persists the selected language without changing the theme', () async {
       final repository = _InMemorySettingsRepository();
       final controller = SettingsController(

@@ -15,6 +15,18 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  static const _systemLanguageValue = 'system';
+  static const _seedColorValues = [
+    Settings.defaultThemeSeedColorValue,
+    0xFF3F51B5,
+    0xFF0061A4,
+    0xFF006A60,
+    0xFF386A20,
+    0xFF8C5000,
+    0xFFBA1A1A,
+    0xFF984061,
+  ];
+
   bool _isSaving = false;
 
   @override
@@ -22,70 +34,98 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: titleBar(context: context, subtitle: l10n.settings),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(l10n.appearance, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          AnimatedBuilder(
-            animation: widget.controller,
-            builder: (context, _) => RadioGroup<ThemeMode>(
-              groupValue: widget.controller.settings.themeMode,
-              onChanged: (mode) {
-                if (!_isSaving) _setThemeMode(mode);
-              },
-              child: Column(
-                children: [
-                  RadioListTile<ThemeMode>(
+      body: AnimatedBuilder(
+        animation: widget.controller,
+        builder: (context, _) {
+          final settings = widget.controller.settings;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              DropdownButtonFormField<ThemeMode>(
+                key: const ValueKey('themeModeDropdown'),
+                initialValue: settings.themeMode,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.appearance),
+                items: [
+                  DropdownMenuItem(
                     value: ThemeMode.system,
-                    title: Text(l10n.systemDefault),
-                    subtitle: Text(l10n.followDeviceAppearance),
+                    child: Text(l10n.systemDefault),
                   ),
-                  RadioListTile<ThemeMode>(
+                  DropdownMenuItem(
                     value: ThemeMode.light,
-                    title: Text(l10n.lightTheme),
+                    child: Text(l10n.lightTheme),
                   ),
-                  RadioListTile<ThemeMode>(
+                  DropdownMenuItem(
                     value: ThemeMode.dark,
-                    title: Text(l10n.darkTheme),
+                    child: Text(l10n.darkTheme),
                   ),
                 ],
+                onChanged: _isSaving ? null : _setThemeMode,
               ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.language, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          AnimatedBuilder(
-            animation: widget.controller,
-            builder: (context, _) => RadioGroup<String?>(
-              groupValue: widget.controller.settings.languageCode,
-              onChanged: (languageCode) {
-                if (!_isSaving) _setLanguageCode(languageCode);
-              },
-              child: Column(
-                children: [
-                  RadioListTile<String?>(
-                    value: null,
-                    title: Text(l10n.systemLanguage),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('languageDropdown'),
+                initialValue: settings.languageCode ?? _systemLanguageValue,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.language),
+                items: [
+                  DropdownMenuItem(
+                    value: _systemLanguageValue,
+                    child: Text(l10n.systemLanguage),
                   ),
-                  RadioListTile<String?>(
+                  DropdownMenuItem(
                     value: 'en',
-                    title: Text(l10n.englishLanguage),
+                    child: Text(l10n.englishLanguage),
                   ),
-                  RadioListTile<String?>(
+                  DropdownMenuItem(
                     value: 'ru',
-                    title: Text(l10n.russianLanguage),
+                    child: Text(l10n.russianLanguage),
                   ),
                 ],
+                onChanged: _isSaving
+                    ? null
+                    : (value) => _setLanguageCode(
+                        value == _systemLanguageValue ? null : value,
+                      ),
               ),
-            ),
-          ),
-          if (_isSaving) const LinearProgressIndicator(),
-        ],
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                key: const ValueKey('themeSeedColorDropdown'),
+                initialValue: settings.themeSeedColorValue,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.themeSeedColor),
+                items: _seedColorValues
+                    .map(
+                      (colorValue) => DropdownMenuItem(
+                        value: colorValue,
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 10,
+                              backgroundColor: Color(colorValue),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(_hexColor(colorValue)),
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: _isSaving ? null : _setThemeSeedColor,
+              ),
+              if (_isSaving) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
+
+  static String _hexColor(int colorValue) =>
+      '#${(colorValue & 0x00FFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   Future<void> _setThemeMode(ThemeMode? mode) async {
     if (mode == null || _isSaving) return;
@@ -100,6 +140,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     final result = await widget.controller.setLanguageCode(languageCode);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setThemeSeedColor(int? colorValue) async {
+    if (colorValue == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setThemeSeedColor(colorValue);
     if (!mounted) return;
     setState(() => _isSaving = false);
     _showSaveError(result);
