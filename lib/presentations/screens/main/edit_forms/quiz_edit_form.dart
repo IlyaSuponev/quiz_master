@@ -13,6 +13,8 @@ import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_for
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 
+enum _QuizSoundtrackSlot { start, question, winner, draw }
+
 class QuizEditForm extends ModelEditForm<Quiz> {
   final ModelRepository<Question> questionRepo;
   final ModelRepository<Topic> topicRepo;
@@ -41,6 +43,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   late Set<Topic> _topics;
   QuizSoundtrack? _startSoundtrack;
   QuizSoundtrack? _questionSoundtrack;
+  QuizSoundtrack? _winnerSoundtrack;
+  QuizSoundtrack? _drawSoundtrack;
 
   @override
   void initState() {
@@ -52,6 +56,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     _topics = widget.model?.topics ?? {};
     _startSoundtrack = widget.model?.startSoundtrack;
     _questionSoundtrack = widget.model?.questionSoundtrack;
+    _winnerSoundtrack = widget.model?.winnerSoundtrack;
+    _drawSoundtrack = widget.model?.drawSoundtrack;
   }
 
   @override
@@ -90,7 +96,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           context,
           label: l10n.startSound,
           soundtrack: _startSoundtrack,
-          onPick: () => _pickSoundtrack(start: true),
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.start),
           onRemove: () => setState(() => _startSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -98,8 +104,24 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           context,
           label: l10n.questionSound,
           soundtrack: _questionSoundtrack,
-          onPick: () => _pickSoundtrack(start: false),
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.question),
           onRemove: () => setState(() => _questionSoundtrack = null),
+        ),
+        const SizedBox(height: 8),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.winnerSound,
+          soundtrack: _winnerSoundtrack,
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.winner),
+          onRemove: () => setState(() => _winnerSoundtrack = null),
+        ),
+        const SizedBox(height: 8),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.drawSound,
+          soundtrack: _drawSoundtrack,
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.draw),
+          onRemove: () => setState(() => _drawSoundtrack = null),
         ),
         const SizedBox(height: 24),
         const Divider(),
@@ -206,6 +228,10 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           questionSoundtrack: _questionSoundtrack,
           clearStartSoundtrack: _startSoundtrack == null,
           clearQuestionSoundtrack: _questionSoundtrack == null,
+          winnerSoundtrack: _winnerSoundtrack,
+          drawSoundtrack: _drawSoundtrack,
+          clearWinnerSoundtrack: _winnerSoundtrack == null,
+          clearDrawSoundtrack: _drawSoundtrack == null,
         ),
       );
     }
@@ -217,6 +243,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         topics: _topics,
         startSoundtrack: _startSoundtrack,
         questionSoundtrack: _questionSoundtrack,
+        winnerSoundtrack: _winnerSoundtrack,
+        drawSoundtrack: _drawSoundtrack,
       ),
     );
   }
@@ -253,7 +281,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     );
   }
 
-  Future<void> _pickSoundtrack({required bool start}) async {
+  Future<void> _pickSoundtrack(_QuizSoundtrackSlot slot) async {
     final l10n = AppLocalizations.of(context)!;
     try {
       final file = await FilePicker.pickFile(
@@ -281,10 +309,15 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           fileName: file.name,
           sourcePath: sourcePath,
         );
-        if (start) {
-          _startSoundtrack = soundtrack;
-        } else {
-          _questionSoundtrack = soundtrack;
+        switch (slot) {
+          case _QuizSoundtrackSlot.start:
+            _startSoundtrack = soundtrack;
+          case _QuizSoundtrackSlot.question:
+            _questionSoundtrack = soundtrack;
+          case _QuizSoundtrackSlot.winner:
+            _winnerSoundtrack = soundtrack;
+          case _QuizSoundtrackSlot.draw:
+            _drawSoundtrack = soundtrack;
         }
       });
     } catch (error) {

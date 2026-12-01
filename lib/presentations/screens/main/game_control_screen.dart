@@ -30,6 +30,7 @@ class GameControlScreen extends StatefulWidget {
   final bool autoStartProjector;
   final int startSoundtrackMaxDurationSeconds;
   final int questionSoundtrackMaxDurationSeconds;
+  final int endSoundtrackMaxDurationSeconds;
 
   const GameControlScreen({
     super.key,
@@ -37,6 +38,7 @@ class GameControlScreen extends StatefulWidget {
     this.autoStartProjector = false,
     this.startSoundtrackMaxDurationSeconds = 15,
     this.questionSoundtrackMaxDurationSeconds = 3,
+    this.endSoundtrackMaxDurationSeconds = 15,
   });
 
   @override
@@ -97,7 +99,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     );
     if (!mounted) return;
     result.fold(
-      (_) {},
+      (_) => _playGameEndSoundtrack(session),
       (error) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -106,6 +108,15 @@ class _GameControlScreenState extends State<GameControlScreen> {
           ),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
+      ),
+    );
+  }
+
+  void _playGameEndSoundtrack(GameSession session) {
+    unawaited(
+      _playSoundtrack(
+        session.endGameSoundtrack,
+        maxDurationSeconds: widget.endSoundtrackMaxDurationSeconds,
       ),
     );
   }
@@ -134,13 +145,20 @@ class _GameControlScreenState extends State<GameControlScreen> {
   Future<void> _redoLastAction(GameSession session) async {
     if (!session.canRedo) return;
 
-    final result = await widget.repo.update(session.redoLastAction());
+    final redoneSession = session.redoLastAction();
+    final announcesWinner =
+        session.status != GameStatus.finish &&
+        redoneSession.status == GameStatus.finish;
+    final result = await widget.repo.update(redoneSession);
     if (!mounted) return;
 
     result.fold(
-      (_) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.actionRedone)),
-      ),
+      (_) {
+        if (announcesWinner) _playGameEndSoundtrack(redoneSession);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.actionRedone)),
+        );
+      },
       (error) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

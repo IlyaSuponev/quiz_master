@@ -55,6 +55,7 @@ void main() {
       startSoundtrackMaxDurationSeconds:
           Settings.unlimitedSoundtrackDurationSeconds,
       questionSoundtrackMaxDurationSeconds: 5,
+      endSoundtrackMaxDurationSeconds: 20,
     );
 
     final restoredSettings = SettingsDto.fromDomain(settings).domain;
@@ -64,6 +65,7 @@ void main() {
       Settings.unlimitedSoundtrackDurationSeconds,
     );
     expect(restoredSettings.questionSoundtrackMaxDurationSeconds, 5);
+    expect(restoredSettings.endSoundtrackMaxDurationSeconds, 20);
   });
 
   test('uses default soundtrack limits for old settings records', () {
@@ -78,6 +80,10 @@ void main() {
     expect(
       oldSettingsDto.domain.questionSoundtrackMaxDurationSeconds,
       Settings.defaultQuestionSoundtrackMaxDurationSeconds,
+    );
+    expect(
+      oldSettingsDto.domain.endSoundtrackMaxDurationSeconds,
+      Settings.defaultEndSoundtrackMaxDurationSeconds,
     );
   });
 
@@ -95,6 +101,10 @@ void main() {
     expect(
       SettingsDtoSchema.properties['zzStartSoundtrackMaxDurationSeconds']?.id,
       5,
+    );
+    expect(
+      SettingsDtoSchema.properties['zzzEndSoundtrackMaxDurationSeconds']?.id,
+      6,
     );
   });
 

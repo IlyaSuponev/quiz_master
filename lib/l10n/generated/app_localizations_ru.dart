@@ -57,6 +57,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Максимальное время звука выбора вопроса';
 
   @override
+  String get endSoundtrackMaxDuration =>
+      'Максимальная длительность финального звука';
+
+  @override
   String get noDurationLimit => 'Без ограничений';
 
   @override
@@ -331,6 +335,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get questionSound => 'Звук выбора вопроса';
+
+  @override
+  String get winnerSound => 'Звук победителя';
+
+  @override
+  String get drawSound => 'Звук ничьей';
 
   @override
   String get playStartSound => 'Воспроизвести звук начала';

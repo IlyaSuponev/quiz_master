@@ -5,6 +5,7 @@ class Settings extends Model {
   static const defaultThemeSeedColorValue = 0xFF6750A4;
   static const defaultStartSoundtrackMaxDurationSeconds = 15;
   static const defaultQuestionSoundtrackMaxDurationSeconds = 3;
+  static const defaultEndSoundtrackMaxDurationSeconds = 15;
   static const unlimitedSoundtrackDurationSeconds = 0;
 
   const Settings.system({super.id = 1})
@@ -15,7 +16,8 @@ class Settings extends Model {
       startSoundtrackMaxDurationSeconds =
           defaultStartSoundtrackMaxDurationSeconds,
       questionSoundtrackMaxDurationSeconds =
-          defaultQuestionSoundtrackMaxDurationSeconds;
+          defaultQuestionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds = defaultEndSoundtrackMaxDurationSeconds;
   const Settings({
     super.id = 1,
     required this.themeMode,
@@ -26,6 +28,8 @@ class Settings extends Model {
         defaultStartSoundtrackMaxDurationSeconds,
     this.questionSoundtrackMaxDurationSeconds =
         defaultQuestionSoundtrackMaxDurationSeconds,
+    this.endSoundtrackMaxDurationSeconds =
+        defaultEndSoundtrackMaxDurationSeconds,
   });
 
   final ThemeMode themeMode;
@@ -35,6 +39,7 @@ class Settings extends Model {
   // Zero means unlimited playback duration.
   final int startSoundtrackMaxDurationSeconds;
   final int questionSoundtrackMaxDurationSeconds;
+  final int endSoundtrackMaxDurationSeconds;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
 
@@ -53,7 +58,9 @@ class Settings extends Model {
           startSoundtrackMaxDurationSeconds ==
               other.startSoundtrackMaxDurationSeconds &&
           questionSoundtrackMaxDurationSeconds ==
-              other.questionSoundtrackMaxDurationSeconds);
+              other.questionSoundtrackMaxDurationSeconds &&
+          endSoundtrackMaxDurationSeconds ==
+              other.endSoundtrackMaxDurationSeconds);
 
   @override
   int get hashCode => Object.hash(
@@ -65,6 +72,7 @@ class Settings extends Model {
     autoStartProjector,
     startSoundtrackMaxDurationSeconds,
     questionSoundtrackMaxDurationSeconds,
+    endSoundtrackMaxDurationSeconds,
   );
 
   @override

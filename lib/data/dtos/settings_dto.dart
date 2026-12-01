@@ -17,6 +17,7 @@ class SettingsDto {
   bool? zAutoStartProjector;
   int? zzQuestionSoundtrackMaxDurationSeconds;
   int? zzStartSoundtrackMaxDurationSeconds;
+  int? zzzEndSoundtrackMaxDurationSeconds;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
@@ -28,7 +29,9 @@ class SettingsDto {
       ..zzQuestionSoundtrackMaxDurationSeconds =
           settings.questionSoundtrackMaxDurationSeconds
       ..zzStartSoundtrackMaxDurationSeconds =
-          settings.startSoundtrackMaxDurationSeconds;
+          settings.startSoundtrackMaxDurationSeconds
+      ..zzzEndSoundtrackMaxDurationSeconds =
+          settings.endSoundtrackMaxDurationSeconds;
   }
 
   @ignore
@@ -45,5 +48,8 @@ class SettingsDto {
     startSoundtrackMaxDurationSeconds:
         zzStartSoundtrackMaxDurationSeconds ??
         Settings.defaultStartSoundtrackMaxDurationSeconds,
+    endSoundtrackMaxDurationSeconds:
+        zzzEndSoundtrackMaxDurationSeconds ??
+        Settings.defaultEndSoundtrackMaxDurationSeconds,
   );
 }

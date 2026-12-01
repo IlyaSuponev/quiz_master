@@ -98,6 +98,14 @@ void main() {
         fileName: 'quiz-start.mp3',
         sourcePath: soundtrackSource.path,
       ),
+      winnerSoundtrack: QuizSoundtrack(
+        fileName: 'quiz-winner.mp3',
+        sourcePath: soundtrackSource.path,
+      ),
+      drawSoundtrack: QuizSoundtrack(
+        fileName: 'quiz-draw.mp3',
+        sourcePath: soundtrackSource.path,
+      ),
       topics: {
         Topic(
           title: 'Media topic',
@@ -171,14 +179,19 @@ void main() {
       [11, 22, 33],
     );
     expect(importedQuizzes.last.startSoundtrack?.fileId, isNotNull);
-    expect(
-      await File(
-        await videoStorage.resolveAudio(
-          importedQuizzes.last.startSoundtrack!.fileId!,
-        ),
-      ).readAsBytes(),
-      [12, 24, 36],
-    );
+    expect(importedQuizzes.last.winnerSoundtrack?.fileId, isNotNull);
+    expect(importedQuizzes.last.drawSoundtrack?.fileId, isNotNull);
+    for (final soundtrack in [
+      importedQuizzes.last.startSoundtrack!,
+      importedQuizzes.last.winnerSoundtrack!,
+      importedQuizzes.last.drawSoundtrack!,
+    ]) {
+      expect(
+        await File(await videoStorage.resolveAudio(soundtrack.fileId!))
+            .readAsBytes(),
+        [12, 24, 36],
+      );
+    }
   });
 
   test('cancels import and rolls back the package in progress', () async {
@@ -326,11 +339,21 @@ void main() {
           fileName: 'question.wav',
           sourcePath: questionSource.path,
         ),
+        winnerSoundtrack: QuizSoundtrack(
+          fileName: 'winner.mp3',
+          sourcePath: startSource.path,
+        ),
+        drawSoundtrack: QuizSoundtrack(
+          fileName: 'draw.wav',
+          sourcePath: questionSource.path,
+        ),
       ),
     )).getOrThrow();
 
     expect(created.startSoundtrack?.fileId, isNotNull);
     expect(created.questionSoundtrack?.fileId, isNotNull);
+    expect(created.winnerSoundtrack?.fileId, isNotNull);
+    expect(created.drawSoundtrack?.fileId, isNotNull);
     expect(created.startSoundtrack?.sourcePath, isNull);
     expect(
       await File(
@@ -342,6 +365,8 @@ void main() {
     final restored = (await quizRepository.read(created.id)).getOrThrow();
     expect(restored.startSoundtrack?.fileName, 'start.mp3');
     expect(restored.questionSoundtrack?.fileName, 'question.wav');
+    expect(restored.winnerSoundtrack?.fileName, 'winner.mp3');
+    expect(restored.drawSoundtrack?.fileName, 'draw.wav');
 
     final updated = (await quizRepository.update(
       restored.copy(clearStartSoundtrack: true),
@@ -354,12 +379,18 @@ void main() {
       isTrue,
     );
     await quizRepository.delete(updated);
-    expect(
-      await File(
-        '${root.path}/support/quiz_master/media/${restored.questionSoundtrack!.fileId}',
-      ).exists(),
-      isFalse,
-    );
+    for (final soundtrack in [
+      restored.questionSoundtrack!,
+      restored.winnerSoundtrack!,
+      restored.drawSoundtrack!,
+    ]) {
+      expect(
+        await File(
+          '${root.path}/support/quiz_master/media/${soundtrack.fileId}',
+        ).exists(),
+        isFalse,
+      );
+    }
   });
 
   test(
@@ -367,6 +398,10 @@ void main() {
     () {
       expect(QuizDtoSchema.properties['description']?.id, 0);
       expect(QuizDtoSchema.properties['title']?.id, 1);
+      expect(QuizDtoSchema.properties['trackQuestionSoundtrackFileId']?.id, 2);
+      expect(QuizDtoSchema.properties['trackStartSoundtrackFileId']?.id, 4);
+      expect(QuizDtoSchema.properties['zDrawSoundtrackFileId']?.id, 6);
+      expect(QuizDtoSchema.properties['zWinnerSoundtrackFileId']?.id, 8);
     },
   );
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 void main() {
@@ -23,12 +24,13 @@ void main() {
 
     GameSession sessionWith({
       required Map<Topic, TopicMetadata> metadata,
+      Quiz? quiz,
       List<Team> teams = const [
         Team(name: 'Team A', score: 5),
         Team(name: 'Team B', score: 10),
       ],
     }) => GameSession(
-      quiz: Quiz(title: 'Quiz', topics: {topicA, topicB}),
+      quiz: quiz ?? Quiz(title: 'Quiz', topics: {topicA, topicB}),
       activeTopic: null,
       scorePointsForEasy: 1,
       scorePointsForHard: 2,
@@ -65,6 +67,33 @@ void main() {
       expect(session.haveCompletedAllQuestions, isTrue);
       expect(session.canAnnounceWinner, isTrue);
       expect(session.winners.map((team) => team.name), ['Team B']);
+    });
+
+    test('selects the winner or draw soundtrack based on the result', () {
+      const winnerSoundtrack = QuizSoundtrack(fileName: 'winner.mp3');
+      const drawSoundtrack = QuizSoundtrack(fileName: 'draw.mp3');
+      final quiz = Quiz(
+        title: 'Quiz',
+        topics: {topicA, topicB},
+        winnerSoundtrack: winnerSoundtrack,
+        drawSoundtrack: drawSoundtrack,
+      );
+
+      final winnerSession = sessionWith(
+        quiz: quiz,
+        metadata: {topicA: completedTopic, topicB: completedTopic},
+      );
+      final drawSession = sessionWith(
+        quiz: quiz,
+        metadata: {topicA: completedTopic, topicB: completedTopic},
+        teams: const [
+          Team(name: 'Team A', score: 10),
+          Team(name: 'Team B', score: 10),
+        ],
+      );
+
+      expect(winnerSession.endGameSoundtrack, winnerSoundtrack);
+      expect(drawSession.endGameSoundtrack, drawSoundtrack);
     });
 
     test('returns all teams tied for the highest score', () {

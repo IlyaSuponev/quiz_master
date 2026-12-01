@@ -32,11 +32,17 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
     try {
       final startSoundtrack = await persist(model.startSoundtrack);
       final questionSoundtrack = await persist(model.questionSoundtrack);
+      final winnerSoundtrack = await persist(model.winnerSoundtrack);
+      final drawSoundtrack = await persist(model.drawSoundtrack);
       final storedQuiz = model.copy(
         startSoundtrack: startSoundtrack,
         questionSoundtrack: questionSoundtrack,
+        winnerSoundtrack: winnerSoundtrack,
+        drawSoundtrack: drawSoundtrack,
         clearStartSoundtrack: model.startSoundtrack == null,
         clearQuestionSoundtrack: model.questionSoundtrack == null,
+        clearWinnerSoundtrack: model.winnerSoundtrack == null,
+        clearDrawSoundtrack: model.drawSoundtrack == null,
       );
       final dto = QuizDto.fromDomain(storedQuiz);
       final newId = await isar.quizDtos.put(dto);
@@ -45,10 +51,14 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       final retainedIds = {
         storedQuiz.startSoundtrack?.fileId,
         storedQuiz.questionSoundtrack?.fileId,
+        storedQuiz.winnerSoundtrack?.fileId,
+        storedQuiz.drawSoundtrack?.fileId,
       };
       for (final oldId in [
         oldDto?.trackStartSoundtrackFileId,
         oldDto?.trackQuestionSoundtrackFileId,
+        oldDto?.zWinnerSoundtrackFileId,
+        oldDto?.zDrawSoundtrackFileId,
       ]) {
         if (oldId != null && !retainedIds.contains(oldId)) {
           await videoStorage.deleteAudio(oldId);
@@ -124,6 +134,8 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       for (final fileId in [
         dto.trackStartSoundtrackFileId,
         dto.trackQuestionSoundtrackFileId,
+        dto.zWinnerSoundtrackFileId,
+        dto.zDrawSoundtrackFileId,
       ]) {
         if (fileId != null) await videoStorage.deleteAudio(fileId);
       }
@@ -141,6 +153,8 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       for (final fileId in [
         dto.trackStartSoundtrackFileId,
         dto.trackQuestionSoundtrackFileId,
+        dto.zWinnerSoundtrackFileId,
+        dto.zDrawSoundtrackFileId,
       ]) {
         if (fileId != null) await videoStorage.deleteAudio(fileId);
       }

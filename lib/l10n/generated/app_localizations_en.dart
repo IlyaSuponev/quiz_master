@@ -57,6 +57,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Question sound maximum playback time';
 
   @override
+  String get endSoundtrackMaxDuration =>
+      'End-of-game sound maximum playback time';
+
+  @override
   String get noDurationLimit => 'Unlimited';
 
   @override
@@ -331,6 +335,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get questionSound => 'Question sound';
+
+  @override
+  String get winnerSound => 'Winner sound';
+
+  @override
+  String get drawSound => 'Draw sound';
 
   @override
   String get playStartSound => 'Play start sound';

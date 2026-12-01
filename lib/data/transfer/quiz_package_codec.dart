@@ -85,6 +85,16 @@ class QuizPackageCodec {
           assets,
           omittedMediaReferences,
         ),
+        'winnerSoundtrack': await _encodeSoundtrack(
+          quiz.winnerSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
+        'drawSoundtrack': await _encodeSoundtrack(
+          quiz.drawSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
         'topics': [
           for (final topic in topics)
             {
@@ -280,6 +290,18 @@ class QuizPackageCodec {
           referencedAssets,
           temporaryDirectory,
         );
+        final winnerSoundtrack = await _decodeSoundtrack(
+          quizJson['winnerSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
+        final drawSoundtrack = await _decodeSoundtrack(
+          quizJson['drawSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
         quizzes.add(
           Quiz(
             title: _requiredString(quizJson, 'title', 'quiz'),
@@ -287,6 +309,8 @@ class QuizPackageCodec {
             topics: topics,
             startSoundtrack: startSoundtrack,
             questionSoundtrack: questionSoundtrack,
+            winnerSoundtrack: winnerSoundtrack,
+            drawSoundtrack: drawSoundtrack,
           ),
         );
       }

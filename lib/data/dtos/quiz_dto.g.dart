@@ -43,6 +43,26 @@ const QuizDtoSchema = CollectionSchema(
       name: r'trackStartSoundtrackFileName',
       type: IsarType.string,
     ),
+    r'zDrawSoundtrackFileId': PropertySchema(
+      id: 6,
+      name: r'zDrawSoundtrackFileId',
+      type: IsarType.string,
+    ),
+    r'zDrawSoundtrackFileName': PropertySchema(
+      id: 7,
+      name: r'zDrawSoundtrackFileName',
+      type: IsarType.string,
+    ),
+    r'zWinnerSoundtrackFileId': PropertySchema(
+      id: 8,
+      name: r'zWinnerSoundtrackFileId',
+      type: IsarType.string,
+    ),
+    r'zWinnerSoundtrackFileName': PropertySchema(
+      id: 9,
+      name: r'zWinnerSoundtrackFileName',
+      type: IsarType.string,
+    ),
   },
 
   estimateSize: _quizDtoEstimateSize,
@@ -99,6 +119,30 @@ int _quizDtoEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.zDrawSoundtrackFileId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.zDrawSoundtrackFileName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.zWinnerSoundtrackFileId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.zWinnerSoundtrackFileName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -114,6 +158,10 @@ void _quizDtoSerialize(
   writer.writeString(offsets[3], object.trackQuestionSoundtrackFileName);
   writer.writeString(offsets[4], object.trackStartSoundtrackFileId);
   writer.writeString(offsets[5], object.trackStartSoundtrackFileName);
+  writer.writeString(offsets[6], object.zDrawSoundtrackFileId);
+  writer.writeString(offsets[7], object.zDrawSoundtrackFileName);
+  writer.writeString(offsets[8], object.zWinnerSoundtrackFileId);
+  writer.writeString(offsets[9], object.zWinnerSoundtrackFileName);
 }
 
 QuizDto _quizDtoDeserialize(
@@ -130,6 +178,10 @@ QuizDto _quizDtoDeserialize(
   object.trackQuestionSoundtrackFileName = reader.readStringOrNull(offsets[3]);
   object.trackStartSoundtrackFileId = reader.readStringOrNull(offsets[4]);
   object.trackStartSoundtrackFileName = reader.readStringOrNull(offsets[5]);
+  object.zDrawSoundtrackFileId = reader.readStringOrNull(offsets[6]);
+  object.zDrawSoundtrackFileName = reader.readStringOrNull(offsets[7]);
+  object.zWinnerSoundtrackFileId = reader.readStringOrNull(offsets[8]);
+  object.zWinnerSoundtrackFileName = reader.readStringOrNull(offsets[9]);
   return object;
 }
 
@@ -151,6 +203,14 @@ P _quizDtoDeserializeProp<P>(
     case 4:
       return (reader.readStringOrNull(offset)) as P;
     case 5:
+      return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readStringOrNull(offset)) as P;
+    case 7:
+      return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1331,6 +1391,669 @@ extension QuizDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zDrawSoundtrackFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zDrawSoundtrackFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zDrawSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zDrawSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zDrawSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zDrawSoundtrackFileId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zDrawSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zDrawSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zDrawSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zDrawSoundtrackFileId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'zDrawSoundtrackFileId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'zDrawSoundtrackFileId',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zDrawSoundtrackFileName'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zDrawSoundtrackFileName'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zDrawSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zDrawSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zDrawSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zDrawSoundtrackFileName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zDrawSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zDrawSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zDrawSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zDrawSoundtrackFileName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zDrawSoundtrackFileName',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zDrawSoundtrackFileNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'zDrawSoundtrackFileName',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zWinnerSoundtrackFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zWinnerSoundtrackFileId'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zWinnerSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zWinnerSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zWinnerSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zWinnerSoundtrackFileId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zWinnerSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zWinnerSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zWinnerSoundtrackFileId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zWinnerSoundtrackFileId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zWinnerSoundtrackFileId',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'zWinnerSoundtrackFileId',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zWinnerSoundtrackFileName'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zWinnerSoundtrackFileName'),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zWinnerSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zWinnerSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zWinnerSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zWinnerSoundtrackFileName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zWinnerSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zWinnerSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zWinnerSoundtrackFileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zWinnerSoundtrackFileName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zWinnerSoundtrackFileName',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterFilterCondition>
+  zWinnerSoundtrackFileNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'zWinnerSoundtrackFileName',
+          value: '',
+        ),
+      );
+    });
+  }
 }
 
 extension QuizDtoQueryObject
@@ -1482,6 +2205,59 @@ extension QuizDtoQuerySortBy on QueryBuilder<QuizDto, QuizDto, QSortBy> {
       return query.addSortBy(r'trackStartSoundtrackFileName', Sort.desc);
     });
   }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy> sortByZDrawSoundtrackFileId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  sortByZDrawSoundtrackFileIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy> sortByZDrawSoundtrackFileName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  sortByZDrawSoundtrackFileNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy> sortByZWinnerSoundtrackFileId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  sortByZWinnerSoundtrackFileIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  sortByZWinnerSoundtrackFileName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  sortByZWinnerSoundtrackFileNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileName', Sort.desc);
+    });
+  }
 }
 
 extension QuizDtoQuerySortThenBy
@@ -1577,6 +2353,59 @@ extension QuizDtoQuerySortThenBy
       return query.addSortBy(r'trackStartSoundtrackFileName', Sort.desc);
     });
   }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy> thenByZDrawSoundtrackFileId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  thenByZDrawSoundtrackFileIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy> thenByZDrawSoundtrackFileName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  thenByZDrawSoundtrackFileNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zDrawSoundtrackFileName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy> thenByZWinnerSoundtrackFileId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  thenByZWinnerSoundtrackFileIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  thenByZWinnerSoundtrackFileName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QAfterSortBy>
+  thenByZWinnerSoundtrackFileNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zWinnerSoundtrackFileName', Sort.desc);
+    });
+  }
 }
 
 extension QuizDtoQueryWhereDistinct
@@ -1636,6 +2465,49 @@ extension QuizDtoQueryWhereDistinct
       );
     });
   }
+
+  QueryBuilder<QuizDto, QuizDto, QDistinct> distinctByZDrawSoundtrackFileId({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'zDrawSoundtrackFileId',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QDistinct> distinctByZDrawSoundtrackFileName({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'zDrawSoundtrackFileName',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QDistinct> distinctByZWinnerSoundtrackFileId({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'zWinnerSoundtrackFileId',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<QuizDto, QuizDto, QDistinct>
+  distinctByZWinnerSoundtrackFileName({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'zWinnerSoundtrackFileName',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
 }
 
 extension QuizDtoQueryProperty
@@ -1683,6 +2555,34 @@ extension QuizDtoQueryProperty
   trackStartSoundtrackFileNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'trackStartSoundtrackFileName');
+    });
+  }
+
+  QueryBuilder<QuizDto, String?, QQueryOperations>
+  zDrawSoundtrackFileIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zDrawSoundtrackFileId');
+    });
+  }
+
+  QueryBuilder<QuizDto, String?, QQueryOperations>
+  zDrawSoundtrackFileNameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zDrawSoundtrackFileName');
+    });
+  }
+
+  QueryBuilder<QuizDto, String?, QQueryOperations>
+  zWinnerSoundtrackFileIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zWinnerSoundtrackFileId');
+    });
+  }
+
+  QueryBuilder<QuizDto, String?, QQueryOperations>
+  zWinnerSoundtrackFileNameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zWinnerSoundtrackFileName');
     });
   }
 }

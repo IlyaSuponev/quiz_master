@@ -188,6 +188,12 @@ abstract class AppLocalizations {
   /// **'Question sound maximum playback time'**
   String get questionSoundtrackMaxDuration;
 
+  /// No description provided for @endSoundtrackMaxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'End-of-game sound maximum playback time'**
+  String get endSoundtrackMaxDuration;
+
   /// No description provided for @noDurationLimit.
   ///
   /// In en, this message translates to:
@@ -673,6 +679,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Question sound'**
   String get questionSound;
+
+  /// No description provided for @winnerSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner sound'**
+  String get winnerSound;
+
+  /// No description provided for @drawSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw sound'**
+  String get drawSound;
 
   /// No description provided for @playStartSound.
   ///

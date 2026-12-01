@@ -131,6 +131,10 @@ class HomeScreen extends StatelessWidget {
                                   settingsController
                                       .settings
                                       .questionSoundtrackMaxDurationSeconds,
+                              endSoundtrackMaxDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .endSoundtrackMaxDurationSeconds,
                             ),
                           ),
                         );

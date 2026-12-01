@@ -87,12 +87,14 @@ void main() {
 
       await controller.setStartSoundtrackMaxDurationSeconds(0);
       await controller.setQuestionSoundtrackMaxDurationSeconds(5);
+      await controller.setEndSoundtrackMaxDurationSeconds(20);
 
       expect(
         controller.settings.startSoundtrackMaxDurationSeconds,
         Settings.unlimitedSoundtrackDurationSeconds,
       );
       expect(controller.settings.questionSoundtrackMaxDurationSeconds, 5);
+      expect(controller.settings.endSoundtrackMaxDurationSeconds, 20);
       expect(repository.savedSettings, controller.settings);
       controller.dispose();
     });

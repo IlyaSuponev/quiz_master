@@ -70,6 +70,17 @@ void main() {
     await tester.tap(find.text('5 sec').last);
     await tester.pumpAndSettle();
     expect(controller.settings.questionSoundtrackMaxDurationSeconds, 5);
+
+    final endLimitFinder = find.byKey(
+      const ValueKey('endSoundtrackLimitDropdown'),
+    );
+    await tester.ensureVisible(endLimitFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(endLimitFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('20 sec').last);
+    await tester.pumpAndSettle();
+    expect(controller.settings.endSoundtrackMaxDurationSeconds, 20);
     controller.dispose();
   });
 

@@ -375,6 +375,8 @@ class QuizTransferService {
       for (final soundtrack in [
         quiz.startSoundtrack,
         quiz.questionSoundtrack,
+        quiz.winnerSoundtrack,
+        quiz.drawSoundtrack,
       ]) {
         if (soundtrack == null) continue;
         final reference = soundtrack.sourcePath ?? soundtrack.fileId ?? '';
@@ -806,6 +808,8 @@ class QuizTransferService {
               normalizeDuplicateKey(quiz.description),
               await _soundtrackKey(quiz.startSoundtrack),
               await _soundtrackKey(quiz.questionSoundtrack),
+              await _soundtrackKey(quiz.winnerSoundtrack),
+              await _soundtrackKey(quiz.drawSoundtrack),
               topicKeys,
             ]),
           ),

@@ -11,6 +11,8 @@ class Quiz extends Model {
     this.description = "",
     this.startSoundtrack,
     this.questionSoundtrack,
+    this.winnerSoundtrack,
+    this.drawSoundtrack,
   });
 
   Quiz.empty({
@@ -19,6 +21,8 @@ class Quiz extends Model {
     this.description = "",
     this.startSoundtrack,
     this.questionSoundtrack,
+    this.winnerSoundtrack,
+    this.drawSoundtrack,
   }) : topics = const <Topic>{};
 
   final String title;
@@ -26,6 +30,8 @@ class Quiz extends Model {
   final Set<Topic> topics;
   final QuizSoundtrack? startSoundtrack;
   final QuizSoundtrack? questionSoundtrack;
+  final QuizSoundtrack? winnerSoundtrack;
+  final QuizSoundtrack? drawSoundtrack;
 
   Quiz copy({
     int? id,
@@ -36,6 +42,10 @@ class Quiz extends Model {
     QuizSoundtrack? questionSoundtrack,
     bool clearStartSoundtrack = false,
     bool clearQuestionSoundtrack = false,
+    QuizSoundtrack? winnerSoundtrack,
+    QuizSoundtrack? drawSoundtrack,
+    bool clearWinnerSoundtrack = false,
+    bool clearDrawSoundtrack = false,
   }) => Quiz(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -47,6 +57,12 @@ class Quiz extends Model {
     questionSoundtrack: clearQuestionSoundtrack
         ? null
         : questionSoundtrack ?? this.questionSoundtrack,
+    winnerSoundtrack: clearWinnerSoundtrack
+        ? null
+        : winnerSoundtrack ?? this.winnerSoundtrack,
+    drawSoundtrack: clearDrawSoundtrack
+        ? null
+        : drawSoundtrack ?? this.drawSoundtrack,
   );
 
   @override
@@ -59,7 +75,9 @@ class Quiz extends Model {
           description == other.description &&
           const SetEquality().equals(topics, other.topics) &&
           startSoundtrack == other.startSoundtrack &&
-          questionSoundtrack == other.questionSoundtrack;
+          questionSoundtrack == other.questionSoundtrack &&
+          winnerSoundtrack == other.winnerSoundtrack &&
+          drawSoundtrack == other.drawSoundtrack;
 
   @override
   int get hashCode => Object.hash(
@@ -69,6 +87,8 @@ class Quiz extends Model {
     SetEquality().hash(topics),
     startSoundtrack,
     questionSoundtrack,
+    winnerSoundtrack,
+    drawSoundtrack,
   );
 
   @override

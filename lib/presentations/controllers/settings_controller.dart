@@ -26,6 +26,8 @@ class SettingsController extends ChangeNotifier {
             _settings.startSoundtrackMaxDurationSeconds,
         questionSoundtrackMaxDurationSeconds:
             _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {
@@ -47,6 +49,8 @@ class SettingsController extends ChangeNotifier {
             _settings.startSoundtrackMaxDurationSeconds,
         questionSoundtrackMaxDurationSeconds:
             _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {
@@ -68,6 +72,8 @@ class SettingsController extends ChangeNotifier {
             _settings.startSoundtrackMaxDurationSeconds,
         questionSoundtrackMaxDurationSeconds:
             _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {
@@ -104,6 +110,25 @@ class SettingsController extends ChangeNotifier {
       startSoundtrackMaxDurationSeconds:
           _settings.startSoundtrackMaxDurationSeconds,
       questionSoundtrackMaxDurationSeconds: seconds,
+      endSoundtrackMaxDurationSeconds:
+          _settings.endSoundtrackMaxDurationSeconds,
+    ),
+  );
+
+  Future<Result<Settings>> setEndSoundtrackMaxDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds: seconds,
     ),
   );
 
@@ -128,6 +153,8 @@ class SettingsController extends ChangeNotifier {
             _settings.startSoundtrackMaxDurationSeconds,
         questionSoundtrackMaxDurationSeconds:
             _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {

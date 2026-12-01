@@ -52,6 +52,14 @@ void main() {
             fileName: 'song.mp3',
             sourcePath: audioFile.path,
           ),
+          winnerSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
+          drawSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
           topics: {
             Topic(
               id: 20,
@@ -111,6 +119,16 @@ void main() {
         [9, 8, 7, 6, 5],
       );
       expect(decodedQuiz.questionSoundtrack?.fileName, 'song.mp3');
+      expect(decodedQuiz.winnerSoundtrack?.fileName, 'song.mp3');
+      expect(
+        await File(decodedQuiz.winnerSoundtrack!.sourcePath!).readAsBytes(),
+        [9, 8, 7, 6, 5],
+      );
+      expect(decodedQuiz.drawSoundtrack?.fileName, 'song.mp3');
+      expect(
+        await File(decodedQuiz.drawSoundtrack!.sourcePath!).readAsBytes(),
+        [9, 8, 7, 6, 5],
+      );
       final decodedTopic = decodedQuiz.topics.single;
       expect(decodedTopic.title, 'Space');
       expect(decodedTopic.easyQuestion.media?.imageBytes, [0, 10, 20, 255]);
@@ -202,6 +220,8 @@ void main() {
 
       expect(decoded.quizzes.single.startSoundtrack, isNull);
       expect(decoded.quizzes.single.questionSoundtrack, isNull);
+      expect(decoded.quizzes.single.winnerSoundtrack, isNull);
+      expect(decoded.quizzes.single.drawSoundtrack, isNull);
     },
   );
 
