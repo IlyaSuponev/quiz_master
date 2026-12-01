@@ -22,6 +22,10 @@ class SettingsController extends ChangeNotifier {
         languageCode: _settings.languageCode,
         themeSeedColorValue: _settings.themeSeedColorValue,
         autoStartProjector: _settings.autoStartProjector,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {
@@ -39,6 +43,10 @@ class SettingsController extends ChangeNotifier {
         languageCode: _settings.languageCode,
         themeSeedColorValue: colorValue,
         autoStartProjector: _settings.autoStartProjector,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {
@@ -56,10 +64,53 @@ class SettingsController extends ChangeNotifier {
         languageCode: _settings.languageCode,
         themeSeedColorValue: _settings.themeSeedColorValue,
         autoStartProjector: enabled,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {
       _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setStartSoundtrackMaxDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds: seconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+    ),
+  );
+
+  Future<Result<Settings>> setQuestionSoundtrackMaxDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds: seconds,
+    ),
+  );
+
+  Future<Result<Settings>> _saveSettings(Settings settings) async {
+    final result = await repository.save(settings);
+    result.fold((saved) {
+      _settings = saved;
       notifyListeners();
     }, (_) {});
     return result;
@@ -73,6 +124,10 @@ class SettingsController extends ChangeNotifier {
         languageCode: languageCode,
         themeSeedColorValue: _settings.themeSeedColorValue,
         autoStartProjector: _settings.autoStartProjector,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
       ),
     );
     result.fold((settings) {

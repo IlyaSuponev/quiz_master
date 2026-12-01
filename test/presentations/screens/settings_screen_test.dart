@@ -37,6 +37,42 @@ void main() {
     controller.dispose();
   });
 
+  testWidgets('duration limits can be set to values or unlimited', (
+    tester,
+  ) async {
+    final controller = SettingsController(
+      repository: _InMemorySettingsRepository(),
+      initialSettings: const Settings.system(),
+    );
+
+    await tester.pumpWidget(_SettingsTestApp(controller: controller));
+    expect(find.text('System settings'), findsOneWidget);
+    expect(find.text('Game settings'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey('startSoundtrackLimitDropdown')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unlimited').last);
+    await tester.pumpAndSettle();
+    expect(
+      controller.settings.startSoundtrackMaxDurationSeconds,
+      Settings.unlimitedSoundtrackDurationSeconds,
+    );
+
+    final questionLimitFinder = find.byKey(
+      const ValueKey('questionSoundtrackLimitDropdown'),
+    );
+    await tester.ensureVisible(questionLimitFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(questionLimitFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5 sec').last);
+    await tester.pumpAndSettle();
+    expect(controller.settings.questionSoundtrackMaxDurationSeconds, 5);
+    controller.dispose();
+  });
+
   testWidgets('switches the settings screen to Russian immediately', (
     tester,
   ) async {

@@ -44,6 +44,27 @@ class AppLocalizationsRu extends AppLocalizations {
       'Открывать окно проектора при запуске игры';
 
   @override
+  String get systemSettings => 'Системные настройки';
+
+  @override
+  String get gameSettings => 'Игровые настройки';
+
+  @override
+  String get startSoundtrackMaxDuration => 'Максимальное время звука начала';
+
+  @override
+  String get questionSoundtrackMaxDuration =>
+      'Максимальное время звука выбора вопроса';
+
+  @override
+  String get noDurationLimit => 'Без ограничений';
+
+  @override
+  String soundtrackDurationSeconds(int seconds) {
+    return '$seconds сек.';
+  }
+
+  @override
   String get chooseThemeSeedColor => 'Выберите цвет-семя темы';
 
   @override

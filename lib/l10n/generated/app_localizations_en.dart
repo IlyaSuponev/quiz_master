@@ -44,6 +44,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the projector window when a game starts';
 
   @override
+  String get systemSettings => 'System settings';
+
+  @override
+  String get gameSettings => 'Game settings';
+
+  @override
+  String get startSoundtrackMaxDuration => 'Start sound maximum playback time';
+
+  @override
+  String get questionSoundtrackMaxDuration =>
+      'Question sound maximum playback time';
+
+  @override
+  String get noDurationLimit => 'Unlimited';
+
+  @override
+  String soundtrackDurationSeconds(int seconds) {
+    return '$seconds sec';
+  }
+
+  @override
   String get chooseThemeSeedColor => 'Choose theme seed color';
 
   @override

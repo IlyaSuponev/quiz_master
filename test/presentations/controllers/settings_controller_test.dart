@@ -78,6 +78,25 @@ void main() {
       },
     );
 
+    test('persists both soundtrack duration limits', () async {
+      final repository = _InMemorySettingsRepository();
+      final controller = SettingsController(
+        repository: repository,
+        initialSettings: const Settings.system(),
+      );
+
+      await controller.setStartSoundtrackMaxDurationSeconds(0);
+      await controller.setQuestionSoundtrackMaxDurationSeconds(5);
+
+      expect(
+        controller.settings.startSoundtrackMaxDurationSeconds,
+        Settings.unlimitedSoundtrackDurationSeconds,
+      );
+      expect(controller.settings.questionSoundtrackMaxDurationSeconds, 5);
+      expect(repository.savedSettings, controller.settings);
+      controller.dispose();
+    });
+
     test('persists the selected language without changing the theme', () async {
       final repository = _InMemorySettingsRepository();
       final controller = SettingsController(

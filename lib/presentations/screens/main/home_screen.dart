@@ -123,6 +123,14 @@ class HomeScreen extends StatelessWidget {
                               autoStartProjector: settingsController
                                   .settings
                                   .autoStartProjector,
+                              startSoundtrackMaxDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .startSoundtrackMaxDurationSeconds,
+                              questionSoundtrackMaxDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .questionSoundtrackMaxDurationSeconds,
                             ),
                           ),
                         );

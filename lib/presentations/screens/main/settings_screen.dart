@@ -32,87 +32,114 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              DropdownButtonFormField<ThemeMode>(
-                key: const ValueKey('themeModeDropdown'),
-                initialValue: settings.themeMode,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.appearance),
-                items: [
-                  DropdownMenuItem(
-                    value: ThemeMode.system,
-                    child: Text(l10n.systemDefault),
-                  ),
-                  DropdownMenuItem(
-                    value: ThemeMode.light,
-                    child: Text(l10n.lightTheme),
-                  ),
-                  DropdownMenuItem(
-                    value: ThemeMode.dark,
-                    child: Text(l10n.darkTheme),
-                  ),
-                ],
-                onChanged: _isSaving ? null : _setThemeMode,
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                key: const ValueKey('languageDropdown'),
-                initialValue: settings.languageCode ?? _systemLanguageValue,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.language),
-                items: [
-                  DropdownMenuItem(
-                    value: _systemLanguageValue,
-                    child: Text(l10n.systemLanguage),
-                  ),
-                  DropdownMenuItem(
-                    value: 'en',
-                    child: Text(l10n.englishLanguage),
-                  ),
-                  DropdownMenuItem(
-                    value: 'ru',
-                    child: Text(l10n.russianLanguage),
-                  ),
-                ],
-                onChanged: _isSaving
-                    ? null
-                    : (value) => _setLanguageCode(
-                        value == _systemLanguageValue ? null : value,
+              _settingsBlock(
+                title: l10n.systemSettings,
+                children: [
+                  DropdownButtonFormField<ThemeMode>(
+                    key: const ValueKey('themeModeDropdown'),
+                    initialValue: settings.themeMode,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.appearance),
+                    items: [
+                      DropdownMenuItem(
+                        value: ThemeMode.system,
+                        child: Text(l10n.systemDefault),
                       ),
-              ),
-              SwitchListTile(
-                key: const ValueKey('autoStartProjectorSwitch'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.autoStartProjector),
-                subtitle: Text(l10n.autoStartProjectorDescription),
-                value: settings.autoStartProjector,
-                onChanged: _isSaving ? null : _setAutoStartProjector,
-              ),
-              const SizedBox(height: 16),
-              InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.themeSeedColor,
-                  border: const OutlineInputBorder(),
-                ),
-                child: InkWell(
-                  key: const ValueKey('themeSeedColorPicker'),
-                  onTap: _isSaving ? null : _chooseThemeSeedColor,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: settings.themeSeedColor,
+                      DropdownMenuItem(
+                        value: ThemeMode.light,
+                        child: Text(l10n.lightTheme),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.dark,
+                        child: Text(l10n.darkTheme),
+                      ),
+                    ],
+                    onChanged: _isSaving ? null : _setThemeMode,
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    key: const ValueKey('languageDropdown'),
+                    initialValue: settings.languageCode ?? _systemLanguageValue,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.language),
+                    items: [
+                      DropdownMenuItem(
+                        value: _systemLanguageValue,
+                        child: Text(l10n.systemLanguage),
+                      ),
+                      DropdownMenuItem(
+                        value: 'en',
+                        child: Text(l10n.englishLanguage),
+                      ),
+                      DropdownMenuItem(
+                        value: 'ru',
+                        child: Text(l10n.russianLanguage),
+                      ),
+                    ],
+                    onChanged: _isSaving
+                        ? null
+                        : (value) => _setLanguageCode(
+                            value == _systemLanguageValue ? null : value,
+                          ),
+                  ),
+                  const SizedBox(height: 16),
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.themeSeedColor,
+                      border: const OutlineInputBorder(),
+                    ),
+                    child: InkWell(
+                      key: const ValueKey('themeSeedColorPicker'),
+                      onTap: _isSaving ? null : _chooseThemeSeedColor,
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 12,
+                              backgroundColor: settings.themeSeedColor,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(_hexColor(settings.themeSeedColorValue)),
+                            const Spacer(),
+                            const Icon(Icons.colorize),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Text(_hexColor(settings.themeSeedColorValue)),
-                        const Spacer(),
-                        const Icon(Icons.colorize),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _settingsBlock(
+                title: l10n.gameSettings,
+                children: [
+                  SwitchListTile(
+                    key: const ValueKey('autoStartProjectorSwitch'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.autoStartProjector),
+                    subtitle: Text(l10n.autoStartProjectorDescription),
+                    value: settings.autoStartProjector,
+                    onChanged: _isSaving ? null : _setAutoStartProjector,
+                  ),
+                  const SizedBox(height: 8),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('startSoundtrackLimitDropdown'),
+                    label: l10n.startSoundtrackMaxDuration,
+                    value: settings.startSoundtrackMaxDurationSeconds,
+                    options: const [0, 5, 10, 15, 20, 30, 45, 60, 90, 120],
+                    onChanged: _isSaving ? null : _setStartSoundtrackLimit,
+                  ),
+                  const SizedBox(height: 16),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('questionSoundtrackLimitDropdown'),
+                    label: l10n.questionSoundtrackMaxDuration,
+                    value: settings.questionSoundtrackMaxDurationSeconds,
+                    options: const [0, 1, 2, 3, 5, 10, 15, 30],
+                    onChanged: _isSaving ? null : _setQuestionSoundtrackLimit,
+                  ),
+                ],
               ),
               if (_isSaving) ...[
                 const SizedBox(height: 12),
@@ -123,6 +150,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
         },
       ),
     );
+  }
+
+  Widget _settingsBlock({
+    required String title,
+    required List<Widget> children,
+  }) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    ),
+  );
+
+  Widget _soundtrackLimitDropdown({
+    required Key key,
+    required String label,
+    required int value,
+    required List<int> options,
+    required ValueChanged<int?>? onChanged,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return DropdownButtonFormField<int>(
+      key: key,
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final seconds in options)
+          DropdownMenuItem(
+            value: seconds,
+            child: Text(
+              seconds == Settings.unlimitedSoundtrackDurationSeconds
+                  ? l10n.noDurationLimit
+                  : l10n.soundtrackDurationSeconds(seconds),
+            ),
+          ),
+      ],
+      onChanged: onChanged,
+    );
+  }
+
+  Future<void> _setStartSoundtrackLimit(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setStartSoundtrackMaxDurationSeconds(
+      seconds,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setQuestionSoundtrackLimit(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller
+        .setQuestionSoundtrackMaxDurationSeconds(seconds);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
   }
 
   static String _hexColor(int colorValue) =>

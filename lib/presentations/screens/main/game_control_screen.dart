@@ -15,6 +15,7 @@ import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
+import 'package:quiz_master/presentations/services/playback_duration_limiter.dart';
 
 class _UndoGameActionIntent extends Intent {
   const _UndoGameActionIntent();
@@ -27,11 +28,15 @@ class _RedoGameActionIntent extends Intent {
 class GameControlScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
   final bool autoStartProjector;
+  final int startSoundtrackMaxDurationSeconds;
+  final int questionSoundtrackMaxDurationSeconds;
 
   const GameControlScreen({
     super.key,
     required this.repo,
     this.autoStartProjector = false,
+    this.startSoundtrackMaxDurationSeconds = 15,
+    this.questionSoundtrackMaxDurationSeconds = 3,
   });
 
   @override
@@ -170,27 +175,64 @@ class _GameControlScreenState extends State<GameControlScreen> {
       ),
     );
     result.fold(
-      (_) => unawaited(_playSoundtrack(session.quiz.questionSoundtrack)),
+      (_) => unawaited(
+        _playSoundtrack(
+          session.quiz.questionSoundtrack,
+          maxDurationSeconds: widget.questionSoundtrackMaxDurationSeconds,
+        ),
+      ),
       (_) {},
     );
   }
 
   AudioPlayer? _soundtrackPlayer;
+  final PlaybackDurationLimiter _soundtrackDurationLimiter =
+      PlaybackDurationLimiter();
+  int _soundtrackRequestGeneration = 0;
+  int _activeSoundtrackGeneration = 0;
 
-  Future<void> _playSoundtrack(QuizSoundtrack? soundtrack) async {
+  Future<void> _playSoundtrack(
+    QuizSoundtrack? soundtrack, {
+    required int maxDurationSeconds,
+  }) async {
     if (soundtrack == null) return;
+    final requestGeneration = ++_soundtrackRequestGeneration;
     try {
       final path =
           soundtrack.sourcePath ??
           await VideoFileStorage.instance.resolveAudio(soundtrack.fileId!);
+      if (!mounted || requestGeneration != _soundtrackRequestGeneration) return;
+
+      _activeSoundtrackGeneration = requestGeneration;
+      _soundtrackDurationLimiter.cancel();
       final player = _soundtrackPlayer ??= AudioPlayer();
       await player.stop();
       await player.setReleaseMode(ReleaseMode.stop);
       await player.setSource(DeviceFileSource(path));
       await player.resume();
+
+      if (_activeSoundtrackGeneration == requestGeneration) {
+        _soundtrackDurationLimiter.start(
+          duration: maxDurationSeconds > 0
+              ? Duration(seconds: maxDurationSeconds)
+              : null,
+          onLimit: () => _stopSoundtrackAtLimit(requestGeneration),
+        );
+      }
     } catch (error) {
       debugPrint('Could not play quiz soundtrack: $error');
     }
+  }
+
+  void _stopSoundtrackAtLimit(int generation) {
+    if (generation != _activeSoundtrackGeneration) return;
+    final player = _soundtrackPlayer;
+    if (player == null) return;
+    unawaited(
+      player.stop().catchError((Object error) {
+        debugPrint('Could not stop quiz soundtrack: $error');
+      }),
+    );
   }
 
   Process? _projectorProcess;
@@ -272,6 +314,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
   void dispose() {
     _projectorControlConnection?.destroy();
     _projectorProcess?.kill();
+    _soundtrackDurationLimiter.cancel();
+    _activeSoundtrackGeneration = ++_soundtrackRequestGeneration;
     final soundtrackPlayer = _soundtrackPlayer;
     _soundtrackPlayer = null;
     if (soundtrackPlayer != null) unawaited(soundtrackPlayer.dispose());
@@ -350,8 +394,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   Tooltip(
                     message: l10n.playStartSound,
                     child: OutlinedButton.icon(
-                      onPressed: () =>
-                          _playSoundtrack(session.quiz.startSoundtrack),
+                      onPressed: () => _playSoundtrack(
+                        session.quiz.startSoundtrack,
+                        maxDurationSeconds:
+                            widget.startSoundtrackMaxDurationSeconds,
+                      ),
                       icon: const Icon(Icons.play_arrow),
                       label: Text(l10n.startSound),
                     ),

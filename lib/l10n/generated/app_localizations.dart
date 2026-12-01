@@ -164,6 +164,42 @@ abstract class AppLocalizations {
   /// **'Open the projector window when a game starts'**
   String get autoStartProjectorDescription;
 
+  /// No description provided for @systemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'System settings'**
+  String get systemSettings;
+
+  /// No description provided for @gameSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Game settings'**
+  String get gameSettings;
+
+  /// No description provided for @startSoundtrackMaxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sound maximum playback time'**
+  String get startSoundtrackMaxDuration;
+
+  /// No description provided for @questionSoundtrackMaxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Question sound maximum playback time'**
+  String get questionSoundtrackMaxDuration;
+
+  /// No description provided for @noDurationLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get noDurationLimit;
+
+  /// No description provided for @soundtrackDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String soundtrackDurationSeconds(int seconds);
+
   /// No description provided for @chooseThemeSeedColor.
   ///
   /// In en, this message translates to:

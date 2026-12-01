@@ -15,6 +15,8 @@ class SettingsDto {
   int? userThemeSeedColorValue;
   // Keep new properties after existing names to preserve Isar property IDs.
   bool? zAutoStartProjector;
+  int? zzQuestionSoundtrackMaxDurationSeconds;
+  int? zzStartSoundtrackMaxDurationSeconds;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
@@ -22,7 +24,11 @@ class SettingsDto {
       ..themeMode = settings.themeMode.name
       ..userLanguageCode = settings.languageCode
       ..userThemeSeedColorValue = settings.themeSeedColorValue
-      ..zAutoStartProjector = settings.autoStartProjector;
+      ..zAutoStartProjector = settings.autoStartProjector
+      ..zzQuestionSoundtrackMaxDurationSeconds =
+          settings.questionSoundtrackMaxDurationSeconds
+      ..zzStartSoundtrackMaxDurationSeconds =
+          settings.startSoundtrackMaxDurationSeconds;
   }
 
   @ignore
@@ -33,5 +39,11 @@ class SettingsDto {
     themeSeedColorValue:
         userThemeSeedColorValue ?? Settings.defaultThemeSeedColorValue,
     autoStartProjector: zAutoStartProjector ?? false,
+    questionSoundtrackMaxDurationSeconds:
+        zzQuestionSoundtrackMaxDurationSeconds ??
+        Settings.defaultQuestionSoundtrackMaxDurationSeconds,
+    startSoundtrackMaxDurationSeconds:
+        zzStartSoundtrackMaxDurationSeconds ??
+        Settings.defaultStartSoundtrackMaxDurationSeconds,
   );
 }

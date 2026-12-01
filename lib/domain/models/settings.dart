@@ -3,24 +3,38 @@ import 'package:quiz_master/domain/models/model.dart';
 
 class Settings extends Model {
   static const defaultThemeSeedColorValue = 0xFF6750A4;
+  static const defaultStartSoundtrackMaxDurationSeconds = 15;
+  static const defaultQuestionSoundtrackMaxDurationSeconds = 3;
+  static const unlimitedSoundtrackDurationSeconds = 0;
 
   const Settings.system({super.id = 1})
     : themeMode = ThemeMode.system,
       languageCode = null,
       themeSeedColorValue = defaultThemeSeedColorValue,
-      autoStartProjector = false;
+      autoStartProjector = false,
+      startSoundtrackMaxDurationSeconds =
+          defaultStartSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds =
+          defaultQuestionSoundtrackMaxDurationSeconds;
   const Settings({
     super.id = 1,
     required this.themeMode,
     this.languageCode,
     this.themeSeedColorValue = defaultThemeSeedColorValue,
     this.autoStartProjector = false,
+    this.startSoundtrackMaxDurationSeconds =
+        defaultStartSoundtrackMaxDurationSeconds,
+    this.questionSoundtrackMaxDurationSeconds =
+        defaultQuestionSoundtrackMaxDurationSeconds,
   });
 
   final ThemeMode themeMode;
   final String? languageCode;
   final int themeSeedColorValue;
   final bool autoStartProjector;
+  // Zero means unlimited playback duration.
+  final int startSoundtrackMaxDurationSeconds;
+  final int questionSoundtrackMaxDurationSeconds;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
 
@@ -35,7 +49,11 @@ class Settings extends Model {
           themeMode == other.themeMode &&
           languageCode == other.languageCode &&
           themeSeedColorValue == other.themeSeedColorValue &&
-          autoStartProjector == other.autoStartProjector);
+          autoStartProjector == other.autoStartProjector &&
+          startSoundtrackMaxDurationSeconds ==
+              other.startSoundtrackMaxDurationSeconds &&
+          questionSoundtrackMaxDurationSeconds ==
+              other.questionSoundtrackMaxDurationSeconds);
 
   @override
   int get hashCode => Object.hash(
@@ -45,6 +63,8 @@ class Settings extends Model {
     languageCode,
     themeSeedColorValue,
     autoStartProjector,
+    startSoundtrackMaxDurationSeconds,
+    questionSoundtrackMaxDurationSeconds,
   );
 
   @override
