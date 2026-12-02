@@ -31,6 +31,7 @@ class GameControlScreen extends StatefulWidget {
   final int startSoundtrackMaxDurationSeconds;
   final int questionSoundtrackMaxDurationSeconds;
   final int endSoundtrackMaxDurationSeconds;
+  final int soundtrackFadeOutDurationSeconds;
 
   const GameControlScreen({
     super.key,
@@ -39,6 +40,7 @@ class GameControlScreen extends StatefulWidget {
     this.startSoundtrackMaxDurationSeconds = 15,
     this.questionSoundtrackMaxDurationSeconds = 3,
     this.endSoundtrackMaxDurationSeconds = 15,
+    this.soundtrackFadeOutDurationSeconds = 2,
   });
 
   @override
@@ -226,20 +228,46 @@ class _GameControlScreenState extends State<GameControlScreen> {
       final player = _soundtrackPlayer ??= AudioPlayer();
       await player.stop();
       await player.setReleaseMode(ReleaseMode.stop);
+      await player.setVolume(1);
       await player.setSource(DeviceFileSource(path));
+      Duration? trackDuration;
+      try {
+        trackDuration = await player.getDuration();
+      } catch (error) {
+        debugPrint('Could not read soundtrack duration: $error');
+      }
       await player.resume();
 
-      if (_activeSoundtrackGeneration == requestGeneration) {
+      final playbackLimit = maxDurationSeconds > 0
+          ? Duration(seconds: maxDurationSeconds)
+          : null;
+      final exceedsLimit = shouldApplyPlaybackLimit(
+        trackDuration: trackDuration,
+        playbackLimit: playbackLimit,
+      );
+      if (_activeSoundtrackGeneration == requestGeneration && exceedsLimit) {
         _soundtrackDurationLimiter.start(
-          duration: maxDurationSeconds > 0
-              ? Duration(seconds: maxDurationSeconds)
-              : null,
+          duration: playbackLimit,
+          fadeOutDuration: Duration(
+            seconds: widget.soundtrackFadeOutDurationSeconds,
+          ),
+          onVolumeChanged: (volume) =>
+              _setSoundtrackVolume(requestGeneration, player, volume),
           onLimit: () => _stopSoundtrackAtLimit(requestGeneration),
         );
       }
     } catch (error) {
       debugPrint('Could not play quiz soundtrack: $error');
     }
+  }
+
+  void _setSoundtrackVolume(int generation, AudioPlayer player, double volume) {
+    if (generation != _activeSoundtrackGeneration) return;
+    unawaited(
+      player.setVolume(volume).catchError((Object error) {
+        debugPrint('Could not fade quiz soundtrack: $error');
+      }),
+    );
   }
 
   void _stopSoundtrackAtLimit(int generation) {

@@ -61,6 +61,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Максимальная длительность финального звука';
 
   @override
+  String get soundtrackFadeOutDuration => 'Длительность затухания треков';
+
+  @override
+  String get noFade => 'Без затухания';
+
+  @override
   String get noDurationLimit => 'Без ограничений';
 
   @override

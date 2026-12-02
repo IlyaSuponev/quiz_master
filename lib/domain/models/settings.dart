@@ -6,6 +6,7 @@ class Settings extends Model {
   static const defaultStartSoundtrackMaxDurationSeconds = 15;
   static const defaultQuestionSoundtrackMaxDurationSeconds = 3;
   static const defaultEndSoundtrackMaxDurationSeconds = 15;
+  static const defaultSoundtrackFadeOutDurationSeconds = 2;
   static const unlimitedSoundtrackDurationSeconds = 0;
 
   const Settings.system({super.id = 1})
@@ -17,7 +18,9 @@ class Settings extends Model {
           defaultStartSoundtrackMaxDurationSeconds,
       questionSoundtrackMaxDurationSeconds =
           defaultQuestionSoundtrackMaxDurationSeconds,
-      endSoundtrackMaxDurationSeconds = defaultEndSoundtrackMaxDurationSeconds;
+      endSoundtrackMaxDurationSeconds = defaultEndSoundtrackMaxDurationSeconds,
+      soundtrackFadeOutDurationSeconds =
+          defaultSoundtrackFadeOutDurationSeconds;
   const Settings({
     super.id = 1,
     required this.themeMode,
@@ -30,6 +33,8 @@ class Settings extends Model {
         defaultQuestionSoundtrackMaxDurationSeconds,
     this.endSoundtrackMaxDurationSeconds =
         defaultEndSoundtrackMaxDurationSeconds,
+    this.soundtrackFadeOutDurationSeconds =
+        defaultSoundtrackFadeOutDurationSeconds,
   });
 
   final ThemeMode themeMode;
@@ -40,6 +45,8 @@ class Settings extends Model {
   final int startSoundtrackMaxDurationSeconds;
   final int questionSoundtrackMaxDurationSeconds;
   final int endSoundtrackMaxDurationSeconds;
+  // Zero disables fade-out; otherwise this is the fade duration in seconds.
+  final int soundtrackFadeOutDurationSeconds;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
 
@@ -60,7 +67,9 @@ class Settings extends Model {
           questionSoundtrackMaxDurationSeconds ==
               other.questionSoundtrackMaxDurationSeconds &&
           endSoundtrackMaxDurationSeconds ==
-              other.endSoundtrackMaxDurationSeconds);
+              other.endSoundtrackMaxDurationSeconds &&
+          soundtrackFadeOutDurationSeconds ==
+              other.soundtrackFadeOutDurationSeconds);
 
   @override
   int get hashCode => Object.hash(
@@ -73,6 +82,7 @@ class Settings extends Model {
     startSoundtrackMaxDurationSeconds,
     questionSoundtrackMaxDurationSeconds,
     endSoundtrackMaxDurationSeconds,
+    soundtrackFadeOutDurationSeconds,
   );
 
   @override

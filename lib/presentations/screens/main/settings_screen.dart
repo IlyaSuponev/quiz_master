@@ -147,6 +147,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     options: const [0, 5, 10, 15, 20, 30, 45, 60, 90, 120],
                     onChanged: _isSaving ? null : _setEndSoundtrackLimit,
                   ),
+                  const SizedBox(height: 16),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('soundtrackFadeOutDropdown'),
+                    label: l10n.soundtrackFadeOutDuration,
+                    value: settings.soundtrackFadeOutDurationSeconds,
+                    options: const [0, 1, 2, 3, 5, 10],
+                    zeroValueLabel: l10n.noFade,
+                    onChanged: _isSaving ? null : _setSoundtrackFadeOutDuration,
+                  ),
                 ],
               ),
               if (_isSaving) ...[
@@ -183,6 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required int value,
     required List<int> options,
     required ValueChanged<int?>? onChanged,
+    String? zeroValueLabel,
   }) {
     final l10n = AppLocalizations.of(context)!;
     return DropdownButtonFormField<int>(
@@ -196,7 +206,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: seconds,
             child: Text(
               seconds == Settings.unlimitedSoundtrackDurationSeconds
-                  ? l10n.noDurationLimit
+                  ? zeroValueLabel ?? l10n.noDurationLimit
                   : l10n.soundtrackDurationSeconds(seconds),
             ),
           ),
@@ -221,6 +231,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isSaving = true);
     final result = await widget.controller
         .setQuestionSoundtrackMaxDurationSeconds(seconds);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setSoundtrackFadeOutDuration(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setSoundtrackFadeOutDurationSeconds(
+      seconds,
+    );
     if (!mounted) return;
     setState(() => _isSaving = false);
     _showSaveError(result);

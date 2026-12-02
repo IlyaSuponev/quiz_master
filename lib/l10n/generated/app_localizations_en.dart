@@ -61,6 +61,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'End-of-game sound maximum playback time';
 
   @override
+  String get soundtrackFadeOutDuration => 'Sound fade-out duration';
+
+  @override
+  String get noFade => 'No fade';
+
+  @override
   String get noDurationLimit => 'Unlimited';
 
   @override

@@ -194,6 +194,18 @@ abstract class AppLocalizations {
   /// **'End-of-game sound maximum playback time'**
   String get endSoundtrackMaxDuration;
 
+  /// No description provided for @soundtrackFadeOutDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound fade-out duration'**
+  String get soundtrackFadeOutDuration;
+
+  /// No description provided for @noFade.
+  ///
+  /// In en, this message translates to:
+  /// **'No fade'**
+  String get noFade;
+
   /// No description provided for @noDurationLimit.
   ///
   /// In en, this message translates to:

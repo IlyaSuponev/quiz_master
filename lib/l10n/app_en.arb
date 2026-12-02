@@ -16,6 +16,8 @@
   "startSoundtrackMaxDuration": "Start sound maximum playback time",
   "questionSoundtrackMaxDuration": "Question sound maximum playback time",
   "endSoundtrackMaxDuration": "End-of-game sound maximum playback time",
+  "soundtrackFadeOutDuration": "Sound fade-out duration",
+  "noFade": "No fade",
   "noDurationLimit": "Unlimited",
   "soundtrackDurationSeconds": "{seconds} sec",
   "@soundtrackDurationSeconds": { "placeholders": { "seconds": { "type": "int" } } },

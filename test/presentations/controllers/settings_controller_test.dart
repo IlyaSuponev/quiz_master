@@ -86,6 +86,7 @@ void main() {
       );
 
       await controller.setStartSoundtrackMaxDurationSeconds(0);
+      await controller.setSoundtrackFadeOutDurationSeconds(3);
       await controller.setQuestionSoundtrackMaxDurationSeconds(5);
       await controller.setEndSoundtrackMaxDurationSeconds(20);
 
@@ -95,6 +96,7 @@ void main() {
       );
       expect(controller.settings.questionSoundtrackMaxDurationSeconds, 5);
       expect(controller.settings.endSoundtrackMaxDurationSeconds, 20);
+      expect(controller.settings.soundtrackFadeOutDurationSeconds, 3);
       expect(repository.savedSettings, controller.settings);
       controller.dispose();
     });

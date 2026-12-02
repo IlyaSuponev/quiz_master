@@ -81,6 +81,17 @@ void main() {
     await tester.tap(find.text('20 sec').last);
     await tester.pumpAndSettle();
     expect(controller.settings.endSoundtrackMaxDurationSeconds, 20);
+
+    final fadeOutFinder = find.byKey(
+      const ValueKey('soundtrackFadeOutDropdown'),
+    );
+    await tester.ensureVisible(fadeOutFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(fadeOutFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 sec').last);
+    await tester.pumpAndSettle();
+    expect(controller.settings.soundtrackFadeOutDurationSeconds, 3);
     controller.dispose();
   });
 

@@ -18,6 +18,7 @@ class SettingsDto {
   int? zzQuestionSoundtrackMaxDurationSeconds;
   int? zzStartSoundtrackMaxDurationSeconds;
   int? zzzEndSoundtrackMaxDurationSeconds;
+  int? zzzzSoundtrackFadeOutDurationSeconds;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
@@ -31,7 +32,9 @@ class SettingsDto {
       ..zzStartSoundtrackMaxDurationSeconds =
           settings.startSoundtrackMaxDurationSeconds
       ..zzzEndSoundtrackMaxDurationSeconds =
-          settings.endSoundtrackMaxDurationSeconds;
+          settings.endSoundtrackMaxDurationSeconds
+      ..zzzzSoundtrackFadeOutDurationSeconds =
+          settings.soundtrackFadeOutDurationSeconds;
   }
 
   @ignore
@@ -51,5 +54,8 @@ class SettingsDto {
     endSoundtrackMaxDurationSeconds:
         zzzEndSoundtrackMaxDurationSeconds ??
         Settings.defaultEndSoundtrackMaxDurationSeconds,
+    soundtrackFadeOutDurationSeconds:
+        zzzzSoundtrackFadeOutDurationSeconds ??
+        Settings.defaultSoundtrackFadeOutDurationSeconds,
   );
 }

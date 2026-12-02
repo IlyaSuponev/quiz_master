@@ -52,6 +52,11 @@ const SettingsDtoSchema = CollectionSchema(
       name: r'zzzEndSoundtrackMaxDurationSeconds',
       type: IsarType.long,
     ),
+    r'zzzzSoundtrackFadeOutDurationSeconds': PropertySchema(
+      id: 7,
+      name: r'zzzzSoundtrackFadeOutDurationSeconds',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _settingsDtoEstimateSize,
@@ -98,6 +103,7 @@ void _settingsDtoSerialize(
   writer.writeLong(offsets[4], object.zzQuestionSoundtrackMaxDurationSeconds);
   writer.writeLong(offsets[5], object.zzStartSoundtrackMaxDurationSeconds);
   writer.writeLong(offsets[6], object.zzzEndSoundtrackMaxDurationSeconds);
+  writer.writeLong(offsets[7], object.zzzzSoundtrackFadeOutDurationSeconds);
 }
 
 SettingsDto _settingsDtoDeserialize(
@@ -119,6 +125,9 @@ SettingsDto _settingsDtoDeserialize(
     offsets[5],
   );
   object.zzzEndSoundtrackMaxDurationSeconds = reader.readLongOrNull(offsets[6]);
+  object.zzzzSoundtrackFadeOutDurationSeconds = reader.readLongOrNull(
+    offsets[7],
+  );
   return object;
 }
 
@@ -142,6 +151,8 @@ P _settingsDtoDeserializeProp<P>(
     case 5:
       return (reader.readLongOrNull(offset)) as P;
     case 6:
+      return (reader.readLongOrNull(offset)) as P;
+    case 7:
       return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -967,6 +978,92 @@ extension SettingsDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryObject
@@ -1076,6 +1173,23 @@ extension SettingsDtoQuerySortBy
   sortByZzzEndSoundtrackMaxDurationSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'zzzEndSoundtrackMaxDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzzSoundtrackFadeOutDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzSoundtrackFadeOutDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzzSoundtrackFadeOutDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzzSoundtrackFadeOutDurationSeconds',
+        Sort.desc,
+      );
     });
   }
 }
@@ -1195,6 +1309,23 @@ extension SettingsDtoQuerySortThenBy
       return query.addSortBy(r'zzzEndSoundtrackMaxDurationSeconds', Sort.desc);
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzzSoundtrackFadeOutDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzSoundtrackFadeOutDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzzSoundtrackFadeOutDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzzSoundtrackFadeOutDurationSeconds',
+        Sort.desc,
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryWhereDistinct
@@ -1252,6 +1383,13 @@ extension SettingsDtoQueryWhereDistinct
       return query.addDistinctBy(r'zzzEndSoundtrackMaxDurationSeconds');
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZzzzSoundtrackFadeOutDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzzzSoundtrackFadeOutDurationSeconds');
+    });
+  }
 }
 
 extension SettingsDtoQueryProperty
@@ -1307,6 +1445,13 @@ extension SettingsDtoQueryProperty
   zzzEndSoundtrackMaxDurationSecondsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'zzzEndSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  zzzzSoundtrackFadeOutDurationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzzzSoundtrackFadeOutDurationSeconds');
     });
   }
 }
