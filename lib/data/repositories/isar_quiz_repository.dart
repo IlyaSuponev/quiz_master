@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
@@ -6,6 +8,7 @@ import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
@@ -22,6 +25,28 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
   final VideoFileStorage videoStorage;
   final ManagedMediaCleanupService _mediaCleanup;
 
+  Set<String?> _audioIds(QuizSoundtrack? soundtrack) => {
+    soundtrack?.fileId,
+    ...?soundtrack?.pattern?.samples.values.map((sample) => sample.fileId),
+  };
+
+  Set<String> _patternAudioIds(String? json) {
+    if (json == null) return const {};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! Map<String, dynamic>) return const {};
+      return {
+        for (final value in decoded.values)
+          for (final sample in MusicPatternSoundtrack.fromJson(
+            value,
+          ).samples.values)
+            if (sample.fileId != null) sample.fileId!,
+      };
+    } on FormatException {
+      return const {};
+    }
+  }
+
   Future<Quiz> _saveQuiz(
     Isar isar,
     Quiz model,
@@ -31,6 +56,37 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
     final importedIds = <String>[];
     Future<QuizSoundtrack?> persist(QuizSoundtrack? soundtrack) async {
       if (soundtrack == null) return null;
+      final pattern = soundtrack.pattern;
+      if (pattern != null) {
+        pattern.validatedPattern;
+        final persistedSamples = <String, MusicPatternSample>{};
+        for (final entry in pattern.samples.entries) {
+          final sample = entry.value;
+          final sourcePath = sample.sourcePath;
+          if (sourcePath == null) {
+            if (sample.fileId == null) {
+              throw FormatException(
+                'Pattern sample "${sample.fileName}" has no audio file.',
+              );
+            }
+            persistedSamples[entry.key] = sample;
+          } else {
+            final fileId = await videoStorage.importAudio(
+              sourcePath: sourcePath,
+              fileName: sample.fileName,
+            );
+            importedIds.add(fileId);
+            persistedSamples[entry.key] = MusicPatternSample(
+              fileName: sample.fileName,
+              fileId: fileId,
+            );
+          }
+        }
+        return QuizSoundtrack(
+          fileName: soundtrack.fileName,
+          pattern: pattern.copy(samples: persistedSamples),
+        );
+      }
       final sourcePath = soundtrack.sourcePath;
       if (sourcePath == null) return soundtrack;
       final fileId = await videoStorage.importAudio(
@@ -60,17 +116,21 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       final newId = await isar.quizDtos.put(dto);
       await dto.topics.save();
 
-      final retainedIds = {
-        storedQuiz.startSoundtrack?.fileId,
-        storedQuiz.questionSoundtrack?.fileId,
-        storedQuiz.winnerSoundtrack?.fileId,
-        storedQuiz.drawSoundtrack?.fileId,
+      final retainedIds = <String?>{
+        for (final soundtrack in [
+          storedQuiz.startSoundtrack,
+          storedQuiz.questionSoundtrack,
+          storedQuiz.winnerSoundtrack,
+          storedQuiz.drawSoundtrack,
+        ])
+          ..._audioIds(soundtrack),
       };
       for (final oldId in [
         oldDto?.trackStartSoundtrackFileId,
         oldDto?.trackQuestionSoundtrackFileId,
         oldDto?.zWinnerSoundtrackFileId,
         oldDto?.zDrawSoundtrackFileId,
+        ..._patternAudioIds(oldDto?.zzSoundtrackPatternsJson),
       ]) {
         if (oldId != null && !retainedIds.contains(oldId)) {
           obsoleteAudioFileIds.add(oldId);
@@ -191,6 +251,7 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       dto.trackQuestionSoundtrackFileId!,
     if (dto.zWinnerSoundtrackFileId != null) dto.zWinnerSoundtrackFileId!,
     if (dto.zDrawSoundtrackFileId != null) dto.zDrawSoundtrackFileId!,
+    ..._patternAudioIds(dto.zzSoundtrackPatternsJson),
   };
 
   Future<void> _deleteUnusedAudioFiles(Set<String> fileIds) async {

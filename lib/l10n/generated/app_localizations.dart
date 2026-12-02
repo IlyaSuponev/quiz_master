@@ -974,6 +974,96 @@ abstract class AppLocalizations {
   /// **'Draw sound'**
   String get drawSound;
 
+  /// No description provided for @createMusicPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or edit pattern'**
+  String get createMusicPattern;
+
+  /// No description provided for @musicPatternEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Music pattern'**
+  String get musicPatternEditorTitle;
+
+  /// No description provided for @customPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom pattern'**
+  String get customPattern;
+
+  /// No description provided for @patternName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern name'**
+  String get patternName;
+
+  /// No description provided for @patternNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the pattern'**
+  String get patternNameRequired;
+
+  /// No description provided for @patternNotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern notation'**
+  String get patternNotation;
+
+  /// No description provided for @patternNotationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane; use one space-separated cell per sixteenth-note step. Use K9 for a sample at strength 9 and . for silence.'**
+  String get patternNotationHelp;
+
+  /// No description provided for @patternInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern syntax is invalid'**
+  String get patternInvalid;
+
+  /// No description provided for @patternSyntaxError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern could not be parsed: {error}'**
+  String patternSyntaxError(Object error);
+
+  /// No description provided for @patternSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples'**
+  String get patternSamples;
+
+  /// No description provided for @patternSamplesAppearAfterValidNotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid sample declarations appear here.'**
+  String get patternSamplesAppearAfterValidNotation;
+
+  /// No description provided for @patternSampleNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No sample selected'**
+  String get patternSampleNotSelected;
+
+  /// No description provided for @choosePatternSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sample'**
+  String get choosePatternSample;
+
+  /// No description provided for @patternSamplesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an audio sample for: {samples}'**
+  String patternSamplesMissing(Object samples);
+
+  /// No description provided for @savePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pattern'**
+  String get savePattern;
+
   /// No description provided for @playStartSound.
   ///
   /// In en, this message translates to:

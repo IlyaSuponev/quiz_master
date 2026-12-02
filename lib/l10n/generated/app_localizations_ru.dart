@@ -485,6 +485,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String get drawSound => 'Звук ничьей';
 
   @override
+  String get createMusicPattern => 'Создать или изменить паттерн';
+
+  @override
+  String get musicPatternEditorTitle => 'Музыкальный паттерн';
+
+  @override
+  String get customPattern => 'Собственный паттерн';
+
+  @override
+  String get patternName => 'Название паттерна';
+
+  @override
+  String get patternNameRequired => 'Введите название паттерна';
+
+  @override
+  String get patternNotation => 'Запись паттерна';
+
+  @override
+  String get patternNotationHelp =>
+      'До --- укажите темп, такты и символы семплов. Каждая строка — параллельная дорожка; разделяйте шаги пробелами. K9 запускает семпл с силой 9, точка означает паузу.';
+
+  @override
+  String get patternInvalid => 'Некорректная запись паттерна';
+
+  @override
+  String patternSyntaxError(Object error) {
+    return 'Не удалось разобрать паттерн: $error';
+  }
+
+  @override
+  String get patternSamples => 'Семплы';
+
+  @override
+  String get patternSamplesAppearAfterValidNotation =>
+      'Здесь появятся семплы из корректных объявлений.';
+
+  @override
+  String get patternSampleNotSelected => 'Семпл не выбран';
+
+  @override
+  String get choosePatternSample => 'Выбрать семпл';
+
+  @override
+  String patternSamplesMissing(Object samples) {
+    return 'Выберите аудиосемпл для: $samples';
+  }
+
+  @override
+  String get savePattern => 'Сохранить паттерн';
+
+  @override
   String get playStartSound => 'Воспроизвести звук начала';
 
   @override

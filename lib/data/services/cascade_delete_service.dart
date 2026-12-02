@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
@@ -9,6 +11,7 @@ import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 
@@ -166,6 +169,13 @@ class CascadeDeleteService {
       quiz.trackQuestionSoundtrackFileId!,
     if (quiz.zWinnerSoundtrackFileId != null) quiz.zWinnerSoundtrackFileId!,
     if (quiz.zDrawSoundtrackFileId != null) quiz.zDrawSoundtrackFileId!,
+    if (quiz.zzSoundtrackPatternsJson != null)
+      for (final value in (jsonDecode(
+        quiz.zzSoundtrackPatternsJson!,
+      ) as Map<String, dynamic>).values)
+        ...MusicPatternSoundtrack.fromJson(value).samples.values
+            .where((sample) => sample.fileId != null)
+            .map((sample) => sample.fileId!),
   };
 
   Future<void> _deleteUnreferencedQuestions(

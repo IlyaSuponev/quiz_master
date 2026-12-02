@@ -379,6 +379,36 @@ class QuizTransferService {
         quiz.drawSoundtrack,
       ]) {
         if (soundtrack == null) continue;
+        final pattern = soundtrack.pattern;
+        if (pattern != null) {
+          for (final sample in pattern.samples.values) {
+            final reference = sample.sourcePath ?? sample.fileId ?? '';
+            var exists = false;
+            try {
+              final path =
+                  sample.sourcePath ??
+                  await videoStorage.resolveAudio(sample.fileId!);
+              exists = await File(path).exists();
+            } on FileSystemException {
+              exists = false;
+            } on FormatException {
+              exists = false;
+            }
+            if (!exists) {
+              missing.add(
+                MissingMediaAttachment(
+                  mediaType: QuestionMediaType.audio,
+                  quizTitle: quiz.title,
+                  topicTitle: 'Pattern sample',
+                  questionText: sample.fileName,
+                  fileName: sample.fileName,
+                  reference: reference,
+                ),
+              );
+            }
+          }
+          continue;
+        }
         final reference = soundtrack.sourcePath ?? soundtrack.fileId ?? '';
         var exists = false;
         try {
@@ -788,6 +818,20 @@ class QuizTransferService {
 
   Future<String?> _soundtrackKey(QuizSoundtrack? soundtrack) async {
     if (soundtrack == null) return null;
+    final pattern = soundtrack.pattern;
+    if (pattern != null) {
+      final sampleHashes = <String, String>{};
+      for (final entry in pattern.samples.entries) {
+        final path =
+            entry.value.sourcePath ??
+            await videoStorage.resolveAudio(entry.value.fileId!);
+        sampleHashes[entry.key] =
+            (await sha256.bind(File(path).openRead()).first).toString();
+      }
+      return sha256
+          .convert(utf8.encode(jsonEncode([pattern.source, sampleHashes])))
+          .toString();
+    }
     final path =
         soundtrack.sourcePath ??
         await videoStorage.resolveAudio(soundtrack.fileId!);

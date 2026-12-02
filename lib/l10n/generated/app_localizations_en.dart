@@ -486,6 +486,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawSound => 'Draw sound';
 
   @override
+  String get createMusicPattern => 'Create or edit pattern';
+
+  @override
+  String get musicPatternEditorTitle => 'Music pattern';
+
+  @override
+  String get customPattern => 'Custom pattern';
+
+  @override
+  String get patternName => 'Pattern name';
+
+  @override
+  String get patternNameRequired => 'Enter a name for the pattern';
+
+  @override
+  String get patternNotation => 'Pattern notation';
+
+  @override
+  String get patternNotationHelp =>
+      'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane; use one space-separated cell per sixteenth-note step. Use K9 for a sample at strength 9 and . for silence.';
+
+  @override
+  String get patternInvalid => 'Pattern syntax is invalid';
+
+  @override
+  String patternSyntaxError(Object error) {
+    return 'Pattern could not be parsed: $error';
+  }
+
+  @override
+  String get patternSamples => 'Samples';
+
+  @override
+  String get patternSamplesAppearAfterValidNotation =>
+      'Valid sample declarations appear here.';
+
+  @override
+  String get patternSampleNotSelected => 'No sample selected';
+
+  @override
+  String get choosePatternSample => 'Choose sample';
+
+  @override
+  String patternSamplesMissing(Object samples) {
+    return 'Choose an audio sample for: $samples';
+  }
+
+  @override
+  String get savePattern => 'Save pattern';
+
+  @override
   String get playStartSound => 'Play start sound';
 
   @override

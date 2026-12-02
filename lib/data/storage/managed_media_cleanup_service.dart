@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 
 class ManagedMediaCleanupService {
   const ManagedMediaCleanupService({
@@ -34,13 +37,15 @@ class ManagedMediaCleanupService {
 
       if (type == QuestionMediaType.audio) {
         final quizzes = await isar.quizDtos.where().findAll();
-        return !quizzes.any(
-          (quiz) =>
-              quiz.trackQuestionSoundtrackFileId == fileId ||
+        return !quizzes.any((quiz) {
+          if (quiz.trackQuestionSoundtrackFileId == fileId ||
               quiz.trackStartSoundtrackFileId == fileId ||
               quiz.zWinnerSoundtrackFileId == fileId ||
-              quiz.zDrawSoundtrackFileId == fileId,
-        );
+              quiz.zDrawSoundtrackFileId == fileId) {
+            return true;
+          }
+          return _patternUsesAudio(quiz.zzSoundtrackPatternsJson, fileId);
+        });
       }
       return true;
     });
@@ -59,6 +64,22 @@ class ManagedMediaCleanupService {
       }
     } catch (_) {
       // Keeping an orphaned managed file is safer than reporting a failed record deletion.
+    }
+  }
+
+  bool _patternUsesAudio(String? json, String fileId) {
+    if (json == null) return false;
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! Map<String, dynamic>) return true;
+      return decoded.values.any(
+        (value) =>
+            MusicPatternSoundtrack.fromJson(value).samples.values
+                .any((sample) => sample.fileId == fileId),
+      );
+    } on Object {
+      // Invalid metadata must not make a potentially referenced asset deletable.
+      return true;
     }
   }
 }
