@@ -60,6 +60,30 @@ class IsarMusicSampleRepository implements MusicSampleCatalog {
       fileName: 'closed_hat.wav',
       assetPath: 'assets/music_samples/closed_hat.wav',
     ),
+    BuiltInMusicSample(
+      key: 'low_kick',
+      name: 'Low kick',
+      fileName: 'low_kick.wav',
+      assetPath: 'assets/music_samples/low_kick.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'open_hat',
+      name: 'Open hi-hat',
+      fileName: 'open_hat.wav',
+      assetPath: 'assets/music_samples/open_hat.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'clap',
+      name: 'Clap',
+      fileName: 'clap.wav',
+      assetPath: 'assets/music_samples/clap.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'low_tom',
+      name: 'Low tom',
+      fileName: 'low_tom.wav',
+      assetPath: 'assets/music_samples/low_tom.wav',
+    ),
   ];
 
   final IsarDatabase db;

@@ -1034,6 +1034,36 @@ abstract class AppLocalizations {
   /// **'Closed hi-hat'**
   String get sampleClosedHat;
 
+  /// No description provided for @sampleLowKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Low kick'**
+  String get sampleLowKick;
+
+  /// No description provided for @sampleOpenHat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open hi-hat'**
+  String get sampleOpenHat;
+
+  /// No description provided for @sampleClap.
+  ///
+  /// In en, this message translates to:
+  /// **'Clap'**
+  String get sampleClap;
+
+  /// No description provided for @sampleLowTom.
+  ///
+  /// In en, this message translates to:
+  /// **'Low tom'**
+  String get sampleLowTom;
+
+  /// No description provided for @createPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Create pattern'**
+  String get createPattern;
+
   /// No description provided for @savedPattern.
   ///
   /// In en, this message translates to:
@@ -1127,7 +1157,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternNotationHelp.
   ///
   /// In en, this message translates to:
-  /// **'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane; use one space-separated cell per sixteenth-note step. Use K9 for a sample at strength 9 and . for silence.'**
+  /// **'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane with bars × 16 steps. Separate cells with spaces or write them compactly; declared aliases are matched longest-first. Use K9 for a sample at strength 9 and . for silence.'**
   String get patternNotationHelp;
 
   /// No description provided for @patternInvalid.

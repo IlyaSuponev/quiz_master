@@ -412,7 +412,15 @@ void main() {
       final builtIns = await sampleRepository.readAll();
       expect(
         builtIns.map((sample) => sample.builtInKey).whereType<String>().toSet(),
-        {'kick', 'snare', 'closed_hat'},
+        {
+          'kick',
+          'snare',
+          'closed_hat',
+          'low_kick',
+          'open_hat',
+          'clap',
+          'low_tom',
+        },
       );
       for (final sample in builtIns.where((sample) => sample.isBuiltIn)) {
         expect(

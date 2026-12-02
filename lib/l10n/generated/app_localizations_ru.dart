@@ -517,6 +517,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sampleClosedHat => 'Закрытый хай-хэт';
 
   @override
+  String get sampleLowKick => 'Низкая бочка (low kick)';
+
+  @override
+  String get sampleOpenHat => 'Открытый хай-хэт';
+
+  @override
+  String get sampleClap => 'Хлопок (clap)';
+
+  @override
+  String get sampleLowTom => 'Низкий том (low tom)';
+
+  @override
+  String get createPattern => 'Создать паттерн';
+
+  @override
   String get savedPattern => 'Паттерн';
 
   @override
@@ -569,7 +584,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get patternNotationHelp =>
-      'До --- укажите темп, такты и символы семплов. Каждая строка — параллельная дорожка; разделяйте шаги пробелами. K9 запускает семпл с силой 9, точка означает паузу.';
+      'До --- укажите темп, такты и символы семплов. Каждая строка — параллельная дорожка из bars × 16 шагов. Шаги можно разделять пробелами или записывать слитно; сначала распознаются наиболее длинные объявленные псевдонимы. K9 запускает семпл с силой 9, точка означает паузу.';
 
   @override
   String get patternInvalid => 'Некорректная запись паттерна';

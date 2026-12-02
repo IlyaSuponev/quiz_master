@@ -87,11 +87,15 @@ class MusicPatternParser {
     r'^([A-Z][A-Z0-9_]{0,7})\s*=\s*([A-Za-z][A-Za-z0-9_-]*)$',
   );
   static final RegExp _hit = RegExp(r'^([A-Z][A-Z0-9_]{0,7})([1-9])$');
+  static final RegExp _whitespace = RegExp(r'\s');
+  static final RegExp _strengthCharacter = RegExp(r'[1-9]');
+  static final RegExp _tokenBoundary = RegExp(r'[\s.]');
 
   static MusicPattern parse(String source) {
     final lines = source.split('\n');
     final aliases = <String, String>{};
     final lanes = <List<String?>>[];
+    final laneColumns = <List<int>>[];
     int? tempo;
     int? bars;
     int? separatorLine;
@@ -170,7 +174,14 @@ class MusicPatternParser {
           line: lineNumber,
         );
       }
-      final cells = trimmed.split(RegExp(r'\s+'));
+      final sourceLine = lines[index];
+      final leadingWhitespace =
+          sourceLine.length - sourceLine.trimLeft().length;
+      final (cells, columns) = _tokenizeLane(
+        trimmed,
+        aliases.keys,
+        leadingWhitespace,
+      );
       if (lanes.length >= maxLanes) {
         throw MusicPatternFormatException(
           'A pattern may contain at most $maxLanes lanes.',
@@ -178,6 +189,7 @@ class MusicPatternParser {
         );
       }
       lanes.add(cells);
+      laneColumns.add(columns);
     }
 
     if (!inPattern) {
@@ -222,7 +234,7 @@ class MusicPatternParser {
             'Expected . for silence or a sample symbol followed by a strength '
             'from 1 to 9 (for example K7).',
             line: sourceLine,
-            column: _cellColumn(lines, sourceLine, step),
+            column: laneColumns[laneIndex][step],
           );
         }
         final alias = match.group(1)!;
@@ -230,7 +242,7 @@ class MusicPatternParser {
           throw MusicPatternFormatException(
             'Sample symbol "$alias" has not been declared.',
             line: sourceLine,
-            column: _cellColumn(lines, sourceLine, step),
+            column: laneColumns[laneIndex][step],
           );
         }
         hits.add(
@@ -266,9 +278,54 @@ class MusicPatternParser {
     return lines.length;
   }
 
-  static int _cellColumn(List<String> lines, int line, int cellIndex) {
-    final source = lines[line - 1];
-    final cells = RegExp(r'\S+').allMatches(source).toList();
-    return cellIndex < cells.length ? cells[cellIndex].start + 1 : 1;
+  static (List<String>, List<int>) _tokenizeLane(
+    String source,
+    Iterable<String> declaredAliases,
+    int leadingWhitespace,
+  ) {
+    final aliases = declaredAliases.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    final cells = <String>[];
+    final columns = <int>[];
+    var offset = 0;
+
+    while (offset < source.length) {
+      if (_whitespace.hasMatch(source[offset])) {
+        offset++;
+        continue;
+      }
+
+      final start = offset;
+      if (source[offset] == '.') {
+        cells.add('.');
+        columns.add(leadingWhitespace + start + 1);
+        offset++;
+        continue;
+      }
+
+      String? matchedCell;
+      for (final alias in aliases) {
+        if (!source.startsWith(alias, offset)) continue;
+        final strengthIndex = offset + alias.length;
+        if (strengthIndex < source.length &&
+            _strengthCharacter.hasMatch(source[strengthIndex])) {
+          matchedCell = source.substring(offset, strengthIndex + 1);
+          offset = strengthIndex + 1;
+          break;
+        }
+      }
+      if (matchedCell == null) {
+        while (offset < source.length &&
+            !_tokenBoundary.hasMatch(source[offset])) {
+          offset++;
+        }
+        if (offset == start) offset++;
+        matchedCell = source.substring(start, offset);
+      }
+      cells.add(matchedCell);
+      columns.add(leadingWhitespace + start + 1);
+    }
+
+    return (cells, columns);
   }
 }

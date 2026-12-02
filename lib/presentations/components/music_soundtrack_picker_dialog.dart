@@ -47,6 +47,10 @@ class _MusicSoundtrackPickerDialogState
         'kick' => l10n.sampleKick,
         'snare' => l10n.sampleSnare,
         'closed_hat' => l10n.sampleClosedHat,
+        'low_kick' => l10n.sampleLowKick,
+        'open_hat' => l10n.sampleOpenHat,
+        'clap' => l10n.sampleClap,
+        'low_tom' => l10n.sampleLowTom,
         _ => item.name,
       };
 

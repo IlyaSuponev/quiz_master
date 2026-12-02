@@ -68,6 +68,32 @@ K9 . . . KZ7 . . . K9 . . . KZ1 . . .
       );
     });
 
+    test('parses a longer alias at lane end and supports compact lanes', () {
+      final spaced = MusicPatternParser.parse('''
+K=kick
+KZ=kick-z
+---
+K8 . . . . . . . . . . . . . . KZ7
+''');
+      final compactCells = ['K8', ...List<String>.filled(14, '.'), 'KZ7'];
+      final compact = MusicPatternParser.parse('''
+K=kick
+KZ=kick-z
+---
+${compactCells.join()}
+''');
+
+      expect(spaced.hits.map((hit) => (hit.step, hit.sampleAlias)), [
+        (0, 'K'),
+        (15, 'KZ'),
+      ]);
+      expect(compact.hits.map((hit) => (hit.step, hit.sampleAlias)), [
+        (0, 'K'),
+        (15, 'KZ'),
+      ]);
+      expect(compact.lanes.single, compactCells);
+    });
+
     test('defaults tempo and bar count and accepts the strength range', () {
       final pattern = MusicPatternParser.parse('''
 K = kick

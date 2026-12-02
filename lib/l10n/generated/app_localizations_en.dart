@@ -517,6 +517,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sampleClosedHat => 'Closed hi-hat';
 
   @override
+  String get sampleLowKick => 'Low kick';
+
+  @override
+  String get sampleOpenHat => 'Open hi-hat';
+
+  @override
+  String get sampleClap => 'Clap';
+
+  @override
+  String get sampleLowTom => 'Low tom';
+
+  @override
+  String get createPattern => 'Create pattern';
+
+  @override
   String get savedPattern => 'Pattern';
 
   @override
@@ -568,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patternNotationHelp =>
-      'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane; use one space-separated cell per sixteenth-note step. Use K9 for a sample at strength 9 and . for silence.';
+      'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane with bars × 16 steps. Separate cells with spaces or write them compactly; declared aliases are matched longest-first. Use K9 for a sample at strength 9 and . for silence.';
 
   @override
   String get patternInvalid => 'Pattern syntax is invalid';

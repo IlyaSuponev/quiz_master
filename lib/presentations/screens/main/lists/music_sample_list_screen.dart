@@ -8,6 +8,7 @@ import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart'
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/music_sample.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/music_pattern_editor_dialog.dart';
 import 'package:quiz_master/presentations/services/music_pattern_playback_service.dart';
 
 class MusicSampleListScreen extends StatefulWidget {
@@ -174,6 +175,10 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
         'kick' => l10n.sampleKick,
         'snare' => l10n.sampleSnare,
         'closed_hat' => l10n.sampleClosedHat,
+        'low_kick' => l10n.sampleLowKick,
+        'open_hat' => l10n.sampleOpenHat,
+        'clap' => l10n.sampleClap,
+        'low_tom' => l10n.sampleLowTom,
         _ => sample.name,
       };
 
@@ -198,7 +203,23 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.musicSampleLibrary)),
+      appBar: AppBar(
+        title: Text(l10n.musicSampleLibrary),
+        actions: [
+          TextButton.icon(
+            onPressed: _busy
+                ? null
+                : () => showDialog<void>(
+                    context: context,
+                    builder: (_) =>
+                        MusicPatternEditorDialog(sampleCatalog: _repository),
+                  ),
+            icon: const Icon(Icons.queue_music),
+            label: Text(l10n.createPattern),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: StreamBuilder<List<MusicSample>>(
         stream: _sampleStream,
         builder: (context, snapshot) {
