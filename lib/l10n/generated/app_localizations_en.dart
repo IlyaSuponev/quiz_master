@@ -34,6 +34,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get themeSeedColor => 'Theme seed color';
+
+  @override
+  String get autoStartProjector => 'Automatically start projector';
+
+  @override
+  String get autoStartProjectorDescription =>
+      'Open the projector window when a game starts';
+
+  @override
+  String get systemSettings => 'System settings';
+
+  @override
+  String get gameSettings => 'Game settings';
+
+  @override
+  String get startSoundtrackMaxDuration => 'Start sound maximum playback time';
+
+  @override
+  String get questionSoundtrackMaxDuration =>
+      'Question sound maximum playback time';
+
+  @override
+  String get endSoundtrackMaxDuration =>
+      'End-of-game sound maximum playback time';
+
+  @override
+  String get soundtrackFadeOutDuration => 'Sound fade-out duration';
+
+  @override
+  String get noFade => 'No fade';
+
+  @override
+  String get noDurationLimit => 'Unlimited';
+
+  @override
+  String soundtrackDurationSeconds(int seconds) {
+    return '$seconds sec';
+  }
+
+  @override
+  String get chooseThemeSeedColor => 'Choose theme seed color';
+
+  @override
   String get systemLanguage => 'System default';
 
   @override
@@ -291,6 +335,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attachAudio => 'Add audio';
+
+  @override
+  String get startSound => 'Start sound';
+
+  @override
+  String get questionSound => 'Question sound';
+
+  @override
+  String get winnerSound => 'Winner sound';
+
+  @override
+  String get drawSound => 'Draw sound';
+
+  @override
+  String get playStartSound => 'Play start sound';
 
   @override
   String get playAudio => 'Play audio';

@@ -15,13 +15,14 @@ class WinnerAnnouncement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     if (winners.isEmpty) {
       return Center(child: Text(l10n.noWinnerAvailable));
     }
 
     final isTie = winners.length > 1;
     final titleStyle = Theme.of(context).textTheme.displaySmall?.copyWith(
-      color: Colors.amber,
+      color: colorScheme.primary,
       fontWeight: FontWeight.bold,
       fontSize: compact ? 26 : 56,
     );
@@ -37,7 +38,7 @@ class WinnerAnnouncement extends StatelessWidget {
           children: [
             Icon(
               isTie ? Icons.emoji_events_outlined : Icons.emoji_events,
-              color: Colors.amber,
+              color: colorScheme.primary,
               size: compact ? 44 : 88,
             ),
             const SizedBox(height: 12),
@@ -61,7 +62,7 @@ class WinnerAnnouncement extends StatelessWidget {
             Text(
               l10n.points(winners.first.score),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.teal,
+                color: colorScheme.secondary,
                 fontWeight: FontWeight.bold,
                 fontSize: compact ? 18 : 30,
               ),

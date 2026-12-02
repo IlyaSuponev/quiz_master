@@ -119,6 +119,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
   }
 
   Widget _buildTopicsGrid(BuildContext context, GameSession session) {
+    final colorScheme = Theme.of(context).colorScheme;
     final topics = session.quiz.topics.toList();
     final teams = session.teams;
 
@@ -129,19 +130,23 @@ class _PresentationScreenState extends State<PresentationScreen> {
         children: [
           Text(
             session.quiz.title,
-            style: const TextStyle(fontSize: 42, fontWeight: FontWeight.bold, color: Colors.amber),
+            style: TextStyle(
+              fontSize: 42,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.primary,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             session.quiz.description, 
-            style: const TextStyle(fontSize: 18, color: Colors.blueAccent),
+            style: TextStyle(fontSize: 18, color: colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
           _topicsGrid(topics, session.topicsMetadata),
           const SizedBox(height: 24),
-          const Divider(color: Colors.black26, height: 1),
+          Divider(color: colorScheme.outlineVariant, height: 1),
           const SizedBox(height: 20),
           ..._teamsScores(context, teams)
         ]
@@ -168,8 +173,10 @@ class _PresentationScreenState extends State<PresentationScreen> {
                       final meta = metadatas[topic] ?? TopicMetadata.init();
                       return SizedBox(
                         width: cardWidth,
-                        height: 130,
-                        child: _topicCard(context, topic, meta),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 130),
+                          child: _topicCard(context, topic, meta),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -186,15 +193,19 @@ class _PresentationScreenState extends State<PresentationScreen> {
     TopicMetadata meta,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     final isEasyApproved = meta.easyQuestionMetadata == QuestionMetadata.approved;
     final isHardApproved = meta.hardQuestionMetadata == QuestionMetadata.approved;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.black.withValues(alpha: 0.4), width: 2),
+        color: colorScheme.primaryContainer,
+        border: Border.all(color: colorScheme.outline, width: 2),
         borderRadius: BorderRadius.circular(16),
-        
-        boxShadow: const [
-          BoxShadow(color: Colors.amber, blurRadius: 8),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.25),
+            blurRadius: 8,
+          ),
         ],
       ),
       padding: const EdgeInsets.all(20),
@@ -203,34 +214,31 @@ class _PresentationScreenState extends State<PresentationScreen> {
         children: [
           Text(
             topic.title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onPrimaryContainer,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),
-          const Divider(color: Colors.black26, height: 1),
+          Divider(color: colorScheme.outlineVariant, height: 1),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                l10n.easy,
-                style: TextStyle(
-                  fontSize: 16, 
-                  fontWeight: FontWeight.bold, 
-                  color: Colors.lightGreen.withAlpha(isEasyApproved ? 120 : 255)
-                ),
+              _difficultyChip(
+                label: l10n.easy,
+                isEasy: true,
+                isApproved: isEasyApproved,
+                colorScheme: colorScheme,
               ),
               const SizedBox(width: 10),
-              const VerticalDivider(color: Colors.black26, width: 1,),
-              const SizedBox(width: 10),
-              Text(
-                l10n.hard,
-                style: TextStyle(
-                  fontSize: 16, 
-                  fontWeight: 
-                  FontWeight.bold, 
-                  color: Colors.red.withAlpha(isHardApproved ? 120 : 255)
-                ),
+              _difficultyChip(
+                label: l10n.hard,
+                isEasy: false,
+                isApproved: isHardApproved,
+                colorScheme: colorScheme,
               )
             ],
           )
@@ -239,12 +247,51 @@ class _PresentationScreenState extends State<PresentationScreen> {
     );
   }
 
+  Widget _difficultyChip({
+    required String label,
+    required bool isEasy,
+    required bool isApproved,
+    required ColorScheme colorScheme,
+  }) {
+    final backgroundColor = isApproved
+        ? colorScheme.surfaceContainerHighest
+        : isEasy
+        ? colorScheme.primary
+        : colorScheme.errorContainer;
+    final foregroundColor = isApproved
+        ? colorScheme.onSurfaceVariant
+        : isEasy
+        ? colorScheme.onPrimary
+        : colorScheme.onErrorContainer;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: foregroundColor,
+        ),
+      ),
+    );
+  }
+
   List<Widget> _teamsScores(BuildContext context, List<Team> teams) {
     if (teams.isEmpty) return [];
+    final colorScheme = Theme.of(context).colorScheme;
     return [
       Text(
         AppLocalizations.of(context)!.scoresOfTeams,
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1.5,
+          color: colorScheme.onSurface,
+        ),
       ),
       const SizedBox(height: 12),
       SizedBox(
@@ -257,7 +304,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 12.0),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.teal.withValues(alpha: 0.3), width: 1.5),
+                border: Border.all(color: colorScheme.outlineVariant, width: 1.5),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Column(
@@ -265,7 +312,11 @@ class _PresentationScreenState extends State<PresentationScreen> {
                 children: [
                   Text(
                     team.name,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.amberAccent),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: colorScheme.onSurface,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -275,7 +326,11 @@ class _PresentationScreenState extends State<PresentationScreen> {
                     children: [
                       Text(
                         team.score.toString(),
-                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.tealAccent),
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.primary,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       const Text("🏆", style: TextStyle(fontSize: 22)),
@@ -293,6 +348,16 @@ class _PresentationScreenState extends State<PresentationScreen> {
   Widget _buildQuestionView(BuildContext context, Question question, GameSession session) {
     final l10n = AppLocalizations.of(context)!;
     final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+    final colorScheme = Theme.of(context).colorScheme;
+    final statusColor = isActiveQuestionEasy
+        ? colorScheme.primary
+        : colorScheme.error;
+    final statusContainerColor = isActiveQuestionEasy
+        ? colorScheme.primaryContainer
+        : colorScheme.errorContainer;
+    final statusOnContainerColor = isActiveQuestionEasy
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onErrorContainer;
     return Padding(
       padding: const EdgeInsets.all(60.0),
       child: Column(
@@ -302,9 +367,9 @@ class _PresentationScreenState extends State<PresentationScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(
-              color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.15) : Colors.red.withValues(alpha: 0.15),
+              color: statusContainerColor,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red, width: 1.5),
+              border: Border.all(color: statusColor, width: 1.5),
             ),
             child: Text(
               l10n.activeQuestionTitle(
@@ -314,7 +379,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
               style: TextStyle(
                 fontSize: 20, 
                 fontWeight: FontWeight.bold, 
-                color: isActiveQuestionEasy ? Colors.greenAccent : Colors.redAccent,
+                color: statusOnContainerColor,
               ),
             ),
           ),

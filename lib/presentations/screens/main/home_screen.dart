@@ -119,7 +119,26 @@ class HomeScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) => GameControlScreen(
-                              repo: sessionRepo, // Передаем репо для управления на лету
+                              repo: sessionRepo,
+                              autoStartProjector: settingsController
+                                  .settings
+                                  .autoStartProjector,
+                              startSoundtrackMaxDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .startSoundtrackMaxDurationSeconds,
+                              questionSoundtrackMaxDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .questionSoundtrackMaxDurationSeconds,
+                              endSoundtrackMaxDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .endSoundtrackMaxDurationSeconds,
+                              soundtrackFadeOutDurationSeconds:
+                                  settingsController
+                                      .settings
+                                      .soundtrackFadeOutDurationSeconds,
                             ),
                           ),
                         );
@@ -133,7 +152,9 @@ class HomeScreen extends StatelessWidget {
                             content: Text(
                               l10n.gameStartError(exception.toString()),
                             ),
-                            backgroundColor: Colors.red,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
                           ),
                         );
                       }

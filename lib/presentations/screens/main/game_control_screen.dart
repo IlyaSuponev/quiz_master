@@ -1,17 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
+import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
+import 'package:quiz_master/presentations/services/playback_duration_limiter.dart';
 
 class _UndoGameActionIntent extends Intent {
   const _UndoGameActionIntent();
@@ -23,15 +27,43 @@ class _RedoGameActionIntent extends Intent {
 
 class GameControlScreen extends StatefulWidget {
   final IsarGameSessionRepository repo;
+  final bool autoStartProjector;
+  final int startSoundtrackMaxDurationSeconds;
+  final int questionSoundtrackMaxDurationSeconds;
+  final int endSoundtrackMaxDurationSeconds;
+  final int soundtrackFadeOutDurationSeconds;
 
-  const GameControlScreen({super.key, required this.repo});
+  const GameControlScreen({
+    super.key,
+    required this.repo,
+    this.autoStartProjector = false,
+    this.startSoundtrackMaxDurationSeconds = 15,
+    this.questionSoundtrackMaxDurationSeconds = 3,
+    this.endSoundtrackMaxDurationSeconds = 15,
+    this.soundtrackFadeOutDurationSeconds = 2,
+  });
 
   @override
   State<GameControlScreen> createState() => _GameControlScreenState();
 }
 
 class _GameControlScreenState extends State<GameControlScreen> {
-  void _changeTeamScore(GameSession session, Team team, int idx, int modifier) async {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoStartProjector) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_toggleProjector());
+      });
+    }
+  }
+
+  void _changeTeamScore(
+    GameSession session,
+    Team team,
+    int idx,
+    int modifier,
+  ) async {
     if (session.status == GameStatus.finish) return;
     final newTeam = team.copy(score: team.score + modifier);
     final updatedTeams = List<Team>.from(session.teams);
@@ -39,7 +71,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
     var updatedSession = session.withUndoSnapshot();
     final activeTopic = session.activeTopic;
     if (activeTopic != null) {
-      final meta = updatedSession.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+      final meta =
+          updatedSession.topicsMetadata[activeTopic] ?? TopicMetadata.init();
       updatedSession = updatedSession
           .switchTopicMetadata(topic: activeTopic, meta: meta.approveActive())
           .copy(activeTopicGenerator: () => null);
@@ -51,7 +84,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
     final activeTopic = session.activeTopic;
     if (activeTopic == null) return;
 
-    final metadata = session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
+    final metadata =
+        session.topicsMetadata[activeTopic] ?? TopicMetadata.init();
     final completedSession = session
         .withUndoSnapshot()
         .switchTopicMetadata(topic: activeTopic, meta: metadata.approveActive())
@@ -67,16 +101,24 @@ class _GameControlScreenState extends State<GameControlScreen> {
     );
     if (!mounted) return;
     result.fold(
-      (_) {},
+      (_) => _playGameEndSoundtrack(session),
       (error) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context)!.couldNotAnnounceWinner(
-              error.toString(),
-            ),
+            AppLocalizations.of(context)!
+                .couldNotAnnounceWinner(error.toString()),
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
+      ),
+    );
+  }
+
+  void _playGameEndSoundtrack(GameSession session) {
+    unawaited(
+      _playSoundtrack(
+        session.endGameSoundtrack,
+        maxDurationSeconds: widget.endSoundtrackMaxDurationSeconds,
       ),
     );
   }
@@ -96,7 +138,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
           content: Text(
             AppLocalizations.of(context)!.couldNotUndoAction(error.toString()),
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       ),
     );
@@ -105,40 +147,137 @@ class _GameControlScreenState extends State<GameControlScreen> {
   Future<void> _redoLastAction(GameSession session) async {
     if (!session.canRedo) return;
 
-    final result = await widget.repo.update(session.redoLastAction());
+    final redoneSession = session.redoLastAction();
+    final announcesWinner =
+        session.status != GameStatus.finish &&
+        redoneSession.status == GameStatus.finish;
+    final result = await widget.repo.update(redoneSession);
     if (!mounted) return;
 
     result.fold(
-      (_) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.actionRedone)),
-      ),
+      (_) {
+        if (announcesWinner) _playGameEndSoundtrack(redoneSession);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.actionRedone)),
+        );
+      },
       (error) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             AppLocalizations.of(context)!.couldNotRedoAction(error.toString()),
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       ),
     );
   }
 
-  void _activateQuestion(GameSession session, Topic topic, ActiveQuestionType type) async {
+  Future<void> _activateQuestion(
+    GameSession session,
+    Topic topic,
+    ActiveQuestionType type,
+  ) async {
     if (type == ActiveQuestionType.none) {
       debugPrint("Can't activate topic without activation question");
       return;
     }
     debugPrint("Activate ${type.name} question form topic '${topic.title}'");
-    
+
     final updatedSession = session.withUndoSnapshot().copy(
       activeTopicGenerator: () => topic,
     );
-    final activeTopicMetadata = updatedSession.topicsMetadata[topic] ?? TopicMetadata.init();
-    await widget.repo.update(
+    final activeTopicMetadata =
+        updatedSession.topicsMetadata[topic] ?? TopicMetadata.init();
+    final result = await widget.repo.update(
       updatedSession.switchTopicMetadata(
-        topic: topic, 
-        meta: activeTopicMetadata.activate(type)
-      )
+        topic: topic,
+        meta: activeTopicMetadata.activate(type),
+      ),
+    );
+    result.fold(
+      (_) => unawaited(
+        _playSoundtrack(
+          session.quiz.questionSoundtrack,
+          maxDurationSeconds: widget.questionSoundtrackMaxDurationSeconds,
+        ),
+      ),
+      (_) {},
+    );
+  }
+
+  AudioPlayer? _soundtrackPlayer;
+  final PlaybackDurationLimiter _soundtrackDurationLimiter =
+      PlaybackDurationLimiter();
+  int _soundtrackRequestGeneration = 0;
+  int _activeSoundtrackGeneration = 0;
+
+  Future<void> _playSoundtrack(
+    QuizSoundtrack? soundtrack, {
+    required int maxDurationSeconds,
+  }) async {
+    if (soundtrack == null) return;
+    final requestGeneration = ++_soundtrackRequestGeneration;
+    try {
+      final path =
+          soundtrack.sourcePath ??
+          await VideoFileStorage.instance.resolveAudio(soundtrack.fileId!);
+      if (!mounted || requestGeneration != _soundtrackRequestGeneration) return;
+
+      _activeSoundtrackGeneration = requestGeneration;
+      _soundtrackDurationLimiter.cancel();
+      final player = _soundtrackPlayer ??= AudioPlayer();
+      await player.stop();
+      await player.setReleaseMode(ReleaseMode.stop);
+      await player.setVolume(1);
+      await player.setSource(DeviceFileSource(path));
+      Duration? trackDuration;
+      try {
+        trackDuration = await player.getDuration();
+      } catch (error) {
+        debugPrint('Could not read soundtrack duration: $error');
+      }
+      await player.resume();
+
+      final playbackLimit = maxDurationSeconds > 0
+          ? Duration(seconds: maxDurationSeconds)
+          : null;
+      final exceedsLimit = shouldApplyPlaybackLimit(
+        trackDuration: trackDuration,
+        playbackLimit: playbackLimit,
+      );
+      if (_activeSoundtrackGeneration == requestGeneration && exceedsLimit) {
+        _soundtrackDurationLimiter.start(
+          duration: playbackLimit,
+          fadeOutDuration: Duration(
+            seconds: widget.soundtrackFadeOutDurationSeconds,
+          ),
+          onVolumeChanged: (volume) =>
+              _setSoundtrackVolume(requestGeneration, player, volume),
+          onLimit: () => _stopSoundtrackAtLimit(requestGeneration),
+        );
+      }
+    } catch (error) {
+      debugPrint('Could not play quiz soundtrack: $error');
+    }
+  }
+
+  void _setSoundtrackVolume(int generation, AudioPlayer player, double volume) {
+    if (generation != _activeSoundtrackGeneration) return;
+    unawaited(
+      player.setVolume(volume).catchError((Object error) {
+        debugPrint('Could not fade quiz soundtrack: $error');
+      }),
+    );
+  }
+
+  void _stopSoundtrackAtLimit(int generation) {
+    if (generation != _activeSoundtrackGeneration) return;
+    final player = _soundtrackPlayer;
+    if (player == null) return;
+    unawaited(
+      player.stop().catchError((Object error) {
+        debugPrint('Could not stop quiz soundtrack: $error');
+      }),
     );
   }
 
@@ -166,13 +305,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
     try {
       controlServer = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final connectionFuture = controlServer.first;
-      startedProcess = await Process.start(
-        Platform.resolvedExecutable,
-        [
-          '--second-window',
-          '--parent-port=${controlServer.port}',
-        ],
-      );
+      startedProcess = await Process.start(Platform.resolvedExecutable, [
+        '--second-window',
+        '--parent-port=${controlServer.port}',
+      ]);
       controlConnection = await connectionFuture.timeout(
         const Duration(seconds: 10),
       );
@@ -210,11 +346,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context)!.couldNotActivateProjector(
-                e.toString(),
-              ),
+              AppLocalizations.of(context)!
+                  .couldNotActivateProjector(e.toString()),
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -225,34 +360,37 @@ class _GameControlScreenState extends State<GameControlScreen> {
   void dispose() {
     _projectorControlConnection?.destroy();
     _projectorProcess?.kill();
+    _soundtrackDurationLimiter.cancel();
+    _activeSoundtrackGeneration = ++_soundtrackRequestGeneration;
+    final soundtrackPlayer = _soundtrackPlayer;
+    _soundtrackPlayer = null;
+    if (soundtrackPlayer != null) unawaited(soundtrackPlayer.dispose());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
-      stream: widget.repo.watch(), 
+      stream: widget.repo.watch(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _onLoading(context);
-        } 
+        }
         final data = snapshot.data;
         if (!snapshot.hasData || snapshot.hasError || data == null) {
           return _onErrorOnLoading(context);
         }
-        return data.fold(
-          (sessions) {
-            if (sessions.isEmpty) return _onErrorOnLoading(context);
-            return _onSuccess(context, sessions.first);
-          },
-          (ex) => _onErrorOnLoading(context)
-        );
-      }
+        return data.fold((sessions) {
+          if (sessions.isEmpty) return _onErrorOnLoading(context);
+          return _onSuccess(context, sessions.first);
+        }, (ex) => _onErrorOnLoading(context));
+      },
     );
   }
 
   Widget _onSuccess(BuildContext context, GameSession session) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.keyZ, control: true):
@@ -298,19 +436,32 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   tooltip: l10n.redoLastAction,
                   icon: const Icon(Icons.redo),
                 ),
+                if (session.quiz.startSoundtrack != null)
+                  Tooltip(
+                    message: l10n.playStartSound,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _playSoundtrack(
+                        session.quiz.startSoundtrack,
+                        maxDurationSeconds:
+                            widget.startSoundtrackMaxDurationSeconds,
+                      ),
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(l10n.startSound),
+                    ),
+                  ),
                 OutlinedButton.icon(
                   onPressed: _toggleProjector,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: isProjectorLive
-                        ? Colors.green.shade700
-                        : Colors.black87,
+                        ? colorScheme.onTertiaryContainer
+                        : colorScheme.onSurface,
                     side: BorderSide(
                       color: isProjectorLive
-                          ? Colors.green.shade600
-                          : Colors.grey.shade400,
+                          ? colorScheme.tertiary
+                          : colorScheme.outline,
                     ),
                     backgroundColor: isProjectorLive
-                        ? Colors.green.shade50
+                        ? colorScheme.tertiaryContainer
                         : null,
                   ),
                   icon: Icon(
@@ -365,30 +516,35 @@ class _GameControlScreenState extends State<GameControlScreen> {
     );
   }
 
-  Widget _scoreControler(
-    BuildContext context, 
-    GameSession session, 
-  ) => SizedBox(
+  Widget _scoreControler(BuildContext context, GameSession session) => SizedBox(
     height: 150,
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: session.teams.mapIndexed(
-        (idx, team) => Expanded(child: _teamScoreController(context, session, team, idx))
-      ).toList(),
-    )
+      children: session.teams
+          .mapIndexed(
+            (idx, team) => Expanded(
+              child: _teamScoreController(context, session, team, idx),
+            ),
+          )
+          .toList(),
+    ),
   );
 
   Widget _teamScoreController(
     BuildContext context,
     GameSession session,
     Team team,
-    int idx
+    int idx,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     List<Widget> l = [];
     if (session.activeQuestionType != ActiveQuestionType.none) {
-      final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
-      final points = isActiveQuestionEasy ? session.scorePointsForEasy : session.scorePointsForHard;
+      final isActiveQuestionEasy =
+          session.activeQuestionType == ActiveQuestionType.easy;
+      final points = isActiveQuestionEasy
+          ? session.scorePointsForEasy
+          : session.scorePointsForHard;
       l = [
         OutlinedButton(
           onPressed: () => _changeTeamScore(session, team, idx, points),
@@ -399,7 +555,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
           ),
           child: Text("+$points"),
         ),
-        const SizedBox(width: 6)
+        const SizedBox(width: 6),
       ];
     }
     return Card(
@@ -412,120 +568,147 @@ class _GameControlScreenState extends State<GameControlScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              team.name, 
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+              team.name,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                color: colorScheme.onSurface,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
-            
+
             Text(
-              "${team.score} 🏆", 
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.teal),
+              "${team.score} 🏆",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 6),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ...l,
                 IconButton(
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  icon: Icon(
+                    Icons.remove_circle_outline,
+                    color: Theme.of(context).colorScheme.error,
+                    size: 18,
+                  ),
                   onPressed: session.status == GameStatus.finish
                       ? null
                       : () => _changeTeamScore(session, team, idx, -5),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _gameControler(
-    BuildContext context, 
-    GameSession session,
-  ) => Expanded(
+  Widget _gameControler(BuildContext context, GameSession session) => Expanded(
     flex: 1,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-      child: session.activeTopic == null 
-        ? _onNotHaveActiveTopic(context, session)
-        : _onHaveActiveTopic(context, session),
+      child: session.activeTopic == null
+          ? _onNotHaveActiveTopic(context, session)
+          : _onHaveActiveTopic(context, session),
     ),
   );
 
-  Widget _onNotHaveActiveTopic(
-    BuildContext context,
-    GameSession session,
-  ) {
+  Widget _onNotHaveActiveTopic(BuildContext context, GameSession session) {
     final topicSet = session.quiz.topics;
-    
+
     if (topicSet.isEmpty) {
       return Center(
         child: Text(
           AppLocalizations.of(context)!.noTopicsInQuiz,
-          style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontStyle: FontStyle.italic,
+          ),
         ),
       );
     }
 
-    return _topicList(
-      context: context,
-      session: session,
-      topics: topicSet
-    );
+    return _topicList(context: context, session: session, topics: topicSet);
   }
 
   Widget _topicList({
     required BuildContext context,
     required GameSession session,
-    required Set<Topic> topics
+    required Set<Topic> topics,
   }) {
     return ListView.builder(
       scrollDirection: Axis.vertical,
       itemCount: topics.length,
       itemBuilder: (context, idx) {
         final currentTopic = topics.elementAt(idx);
-        final meta = session.topicsMetadata[currentTopic] ?? TopicMetadata.init();
+        final meta =
+            session.topicsMetadata[currentTopic] ?? TopicMetadata.init();
         return TopicCard.game(
           model: currentTopic,
           easyQuestionGameInfo: QuestionGameInfo(
-            meta: meta.easyQuestionMetadata, 
-            onActivateQuestion: (_) => _activateQuestion(session, currentTopic, ActiveQuestionType.easy)
+            meta: meta.easyQuestionMetadata,
+            onActivateQuestion: (_) => _activateQuestion(
+              session,
+              currentTopic,
+              ActiveQuestionType.easy,
+            ),
           ),
           hardQuestionGameInfo: QuestionGameInfo(
-            meta: meta.hardQuestionMetadata, 
-            onActivateQuestion: (_) => _activateQuestion(session, currentTopic, ActiveQuestionType.hard)
+            meta: meta.hardQuestionMetadata,
+            onActivateQuestion: (_) => _activateQuestion(
+              session,
+              currentTopic,
+              ActiveQuestionType.hard,
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _onHaveActiveTopic(
-    BuildContext context,
-    GameSession session,
-  ) {
+  Widget _onHaveActiveTopic(BuildContext context, GameSession session) {
     final l10n = AppLocalizations.of(context)!;
-    final isActiveQuestionEasy = session.activeQuestionType == ActiveQuestionType.easy;
+    final isActiveQuestionEasy =
+        session.activeQuestionType == ActiveQuestionType.easy;
     final liveQuestion = isActiveQuestionEasy
         ? session.activeTopic!.easyQuestion
         : session.activeTopic!.hardQuestion;
 
     final int currentPoints = isActiveQuestionEasy
-        ? session.scorePointsForEasy 
+        ? session.scorePointsForEasy
         : session.scorePointsForHard;
+    final colorScheme = Theme.of(context).colorScheme;
+    final statusColor = isActiveQuestionEasy
+        ? colorScheme.primary
+        : colorScheme.error;
+    final statusContainerColor = isActiveQuestionEasy
+        ? colorScheme.primaryContainer
+        : colorScheme.errorContainer;
+    final statusOnContainerColor = isActiveQuestionEasy
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onErrorContainer;
 
     return Padding(
       padding: const EdgeInsets.only(left: 8.0),
       child: Card(
         elevation: 3,
-        color: Colors.orange.shade50,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        color: colorScheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(20.0),
           child: Column(
@@ -533,11 +716,14 @@ class _GameControlScreenState extends State<GameControlScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: isActiveQuestionEasy ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
+                  color: statusContainerColor,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: isActiveQuestionEasy ? Colors.green : Colors.red),
+                  border: Border.all(color: statusColor),
                 ),
                 child: Text(
                   l10n.activeQuestionWithPoints(
@@ -545,55 +731,68 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     currentPoints,
                   ),
                   style: TextStyle(
-                    fontSize: 13, 
-                    fontWeight: FontWeight.bold, 
-                  color: isActiveQuestionEasy ? Colors.green.shade900 : Colors.red.shade900
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: statusOnContainerColor,
                   ),
                 ),
               ),
               const Spacer(),
               Text(
                 l10n.questionLabel,
-                style: TextStyle(color: Colors.black54, fontSize: 12, fontStyle: FontStyle.italic),
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 liveQuestion.text,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                  height: 1.3,
+                ),
                 textAlign: TextAlign.center,
               ),
               if (liveQuestion.media != null) ...[
                 const SizedBox(height: 8),
-                QuestionMediaView(
-                  media: liveQuestion.media!,
-                  maxHeight: 100,
-                ),
+                QuestionMediaView(media: liveQuestion.media!, maxHeight: 100),
               ],
               const SizedBox(height: 16),
-              
+
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade100.withValues(alpha: 0.4),
+                  color: colorScheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: colorScheme.onSecondaryContainer,
+                    ),
                     children: [
                       TextSpan(
                         text: '${l10n.answerLabel}\n',
-                        style: const TextStyle(
-                          color: Colors.black54,
+                        style: TextStyle(
+                          color: colorScheme.onSecondaryContainer,
                           fontSize: 12,
                           height: 1.5,
                         ),
                       ),
                       TextSpan(
-                        text: liveQuestion.answer, 
-                        style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold, fontSize: 16)
+                        text: liveQuestion.answer,
+                        style: TextStyle(
+                          color: colorScheme.onSecondaryContainer,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
                     ],
                   ),
@@ -602,7 +801,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
               const Spacer(),
               const Divider(),
               const SizedBox(height: 6),
-              
+
               SizedBox(
                 width: double.infinity,
                 height: 40,
@@ -612,12 +811,17 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     await _closeActiveQuestion(session);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blueGrey.shade700,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   icon: const Icon(Icons.grid_view, size: 16),
-                  label: Text(l10n.closeQuestion, style: const TextStyle(fontSize: 13)),
+                  label: Text(
+                    l10n.closeQuestion,
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ),
               ),
             ],
@@ -626,13 +830,13 @@ class _GameControlScreenState extends State<GameControlScreen> {
       ),
     );
   }
- 
+
   Widget _onLoading(BuildContext context) => Scaffold(
     appBar: titleBar(
       context: context,
       subtitle: AppLocalizations.of(context)!.gameLoading,
     ),
-    body: Center(child: CircularProgressIndicator())
+    body: Center(child: CircularProgressIndicator()),
   );
 
   Widget _onErrorOnLoading(BuildContext context) => Scaffold(
@@ -640,8 +844,6 @@ class _GameControlScreenState extends State<GameControlScreen> {
       context: context,
       subtitle: AppLocalizations.of(context)!.gameLoadingError,
     ),
-    body: Center(
-      child: Text(AppLocalizations.of(context)!.noGameFound),
-    )
+    body: Center(child: Text(AppLocalizations.of(context)!.noGameFound)),
   );
 }

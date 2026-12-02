@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
@@ -14,6 +15,7 @@ import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
 import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 void main() {
@@ -64,7 +66,10 @@ void main() {
       videoStorage: videoStorage,
     );
     topicRepository = IsarTopicRepository(db: database);
-    quizRepository = IsarQuizRepository(db: database);
+    quizRepository = IsarQuizRepository(
+      db: database,
+      videoStorage: videoStorage,
+    );
   });
 
   tearDown(() async {
@@ -79,7 +84,9 @@ void main() {
     existingResult.fold((quiz) => quiz, (error) => throw error);
 
     final videoSource = File('${sourceDirectory.path}/preview.mp4');
+    final soundtrackSource = File('${sourceDirectory.path}/quiz-start.mp3');
     await videoSource.writeAsBytes([11, 22, 33], flush: true);
+    await soundtrackSource.writeAsBytes([12, 24, 36], flush: true);
     final duplicateByTitle = Quiz.empty(
       title: ' shared   TITLE ',
       description: 'Different content',
@@ -87,6 +94,18 @@ void main() {
     final selectedQuiz = Quiz(
       title: 'Selected quiz',
       description: 'Package details',
+      startSoundtrack: QuizSoundtrack(
+        fileName: 'quiz-start.mp3',
+        sourcePath: soundtrackSource.path,
+      ),
+      winnerSoundtrack: QuizSoundtrack(
+        fileName: 'quiz-winner.mp3',
+        sourcePath: soundtrackSource.path,
+      ),
+      drawSoundtrack: QuizSoundtrack(
+        fileName: 'quiz-draw.mp3',
+        sourcePath: soundtrackSource.path,
+      ),
       topics: {
         Topic(
           title: 'Media topic',
@@ -159,6 +178,20 @@ void main() {
           .readAsBytes(),
       [11, 22, 33],
     );
+    expect(importedQuizzes.last.startSoundtrack?.fileId, isNotNull);
+    expect(importedQuizzes.last.winnerSoundtrack?.fileId, isNotNull);
+    expect(importedQuizzes.last.drawSoundtrack?.fileId, isNotNull);
+    for (final soundtrack in [
+      importedQuizzes.last.startSoundtrack!,
+      importedQuizzes.last.winnerSoundtrack!,
+      importedQuizzes.last.drawSoundtrack!,
+    ]) {
+      expect(
+        await File(await videoStorage.resolveAudio(soundtrack.fileId!))
+            .readAsBytes(),
+        [12, 24, 36],
+      );
+    }
   });
 
   test('cancels import and rolls back the package in progress', () async {
@@ -288,6 +321,89 @@ void main() {
     expect(restoredQuestion.media?.audioFileId, savedMedia.audioFileId);
     expect(restoredQuestion.media?.type, QuestionMediaType.audio);
   });
+
+  test('quiz soundtracks use managed storage and are cleaned up', () async {
+    final startSource = File('${sourceDirectory.path}/start.mp3');
+    final questionSource = File('${sourceDirectory.path}/question.wav');
+    await startSource.writeAsBytes([1, 3, 5], flush: true);
+    await questionSource.writeAsBytes([2, 4, 6], flush: true);
+
+    final created = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Soundtrack quiz',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'start.mp3',
+          sourcePath: startSource.path,
+        ),
+        questionSoundtrack: QuizSoundtrack(
+          fileName: 'question.wav',
+          sourcePath: questionSource.path,
+        ),
+        winnerSoundtrack: QuizSoundtrack(
+          fileName: 'winner.mp3',
+          sourcePath: startSource.path,
+        ),
+        drawSoundtrack: QuizSoundtrack(
+          fileName: 'draw.wav',
+          sourcePath: questionSource.path,
+        ),
+      ),
+    )).getOrThrow();
+
+    expect(created.startSoundtrack?.fileId, isNotNull);
+    expect(created.questionSoundtrack?.fileId, isNotNull);
+    expect(created.winnerSoundtrack?.fileId, isNotNull);
+    expect(created.drawSoundtrack?.fileId, isNotNull);
+    expect(created.startSoundtrack?.sourcePath, isNull);
+    expect(
+      await File(
+        await videoStorage.resolveAudio(created.startSoundtrack!.fileId!),
+      ).readAsBytes(),
+      [1, 3, 5],
+    );
+
+    final restored = (await quizRepository.read(created.id)).getOrThrow();
+    expect(restored.startSoundtrack?.fileName, 'start.mp3');
+    expect(restored.questionSoundtrack?.fileName, 'question.wav');
+    expect(restored.winnerSoundtrack?.fileName, 'winner.mp3');
+    expect(restored.drawSoundtrack?.fileName, 'draw.wav');
+
+    final updated = (await quizRepository.update(
+      restored.copy(clearStartSoundtrack: true),
+    )).getOrThrow();
+    expect(updated.startSoundtrack, isNull);
+    expect(
+      await File(
+        await videoStorage.resolveAudio(restored.questionSoundtrack!.fileId!),
+      ).exists(),
+      isTrue,
+    );
+    await quizRepository.delete(updated);
+    for (final soundtrack in [
+      restored.questionSoundtrack!,
+      restored.winnerSoundtrack!,
+      restored.drawSoundtrack!,
+    ]) {
+      expect(
+        await File(
+          '${root.path}/support/quiz_master/media/${soundtrack.fileId}',
+        ).exists(),
+        isFalse,
+      );
+    }
+  });
+
+  test(
+    'quiz schema keeps existing property IDs for backwards compatibility',
+    () {
+      expect(QuizDtoSchema.properties['description']?.id, 0);
+      expect(QuizDtoSchema.properties['title']?.id, 1);
+      expect(QuizDtoSchema.properties['trackQuestionSoundtrackFileId']?.id, 2);
+      expect(QuizDtoSchema.properties['trackStartSoundtrackFileId']?.id, 4);
+      expect(QuizDtoSchema.properties['zDrawSoundtrackFileId']?.id, 6);
+      expect(QuizDtoSchema.properties['zWinnerSoundtrackFileId']?.id, 8);
+    },
+  );
 
   test('question video is persisted and remains exportable', () async {
     final sourceVideo = File('${sourceDirectory.path}/original.mp4');

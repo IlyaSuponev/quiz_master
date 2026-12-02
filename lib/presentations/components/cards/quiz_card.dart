@@ -69,13 +69,14 @@ class QuizCard extends ModelCard<Quiz> {
   );
 
   List<Widget> _trailingActions(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     var action = onDelete;
     var icon = Icons.delete;
-    var color = Colors.red;
+    var color = colorScheme.error;
     if (action == null) {
       action = onPlay;
       icon = Icons.play_arrow;
-      color = Colors.green;
+      color = colorScheme.primary;
     }
     final resultAction = action;
     if (resultAction == null) {

@@ -59,6 +59,7 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
   @override
   Widget body(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       children: [
         TextFormField(
@@ -103,8 +104,8 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
             );
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.teal.shade700,
-            foregroundColor: Colors.white,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
           ),
           icon: const Icon(Icons.add_box),
           label: Text(l10n.addNewQuestion),
@@ -190,6 +191,7 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
     required Question? question,
     required bool isEasy,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -202,10 +204,12 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: question == null
-                ? Colors.grey.shade100
-                : Colors.teal.shade50,
+                ? colorScheme.surfaceContainerHighest
+                : colorScheme.primaryContainer,
             border: Border.all(
-              color: question == null ? Colors.grey.shade300 : Colors.teal,
+              color: question == null
+                  ? colorScheme.outline
+                  : colorScheme.primary,
             ),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -213,7 +217,9 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
             children: [
               Icon(
                 question == null ? Icons.error_outline : Icons.check_circle,
-                color: question == null ? Colors.orange : Colors.teal,
+                color: question == null
+                    ? colorScheme.error
+                    : colorScheme.primary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -222,8 +228,8 @@ class _TopicEditFormState extends ModelEditFormState<Topic, TopicEditForm> {
                       AppLocalizations.of(context)!.questionIsNotChosen,
                   style: TextStyle(
                     color: question == null
-                        ? Colors.black54
-                        : Colors.teal.shade900,
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.onPrimaryContainer,
                     fontStyle: question == null
                         ? FontStyle.italic
                         : FontStyle.normal,

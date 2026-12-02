@@ -146,6 +146,84 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @themeSeedColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme seed color'**
+  String get themeSeedColor;
+
+  /// No description provided for @autoStartProjector.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start projector'**
+  String get autoStartProjector;
+
+  /// No description provided for @autoStartProjectorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the projector window when a game starts'**
+  String get autoStartProjectorDescription;
+
+  /// No description provided for @systemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'System settings'**
+  String get systemSettings;
+
+  /// No description provided for @gameSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Game settings'**
+  String get gameSettings;
+
+  /// No description provided for @startSoundtrackMaxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sound maximum playback time'**
+  String get startSoundtrackMaxDuration;
+
+  /// No description provided for @questionSoundtrackMaxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Question sound maximum playback time'**
+  String get questionSoundtrackMaxDuration;
+
+  /// No description provided for @endSoundtrackMaxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'End-of-game sound maximum playback time'**
+  String get endSoundtrackMaxDuration;
+
+  /// No description provided for @soundtrackFadeOutDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound fade-out duration'**
+  String get soundtrackFadeOutDuration;
+
+  /// No description provided for @noFade.
+  ///
+  /// In en, this message translates to:
+  /// **'No fade'**
+  String get noFade;
+
+  /// No description provided for @noDurationLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get noDurationLimit;
+
+  /// No description provided for @soundtrackDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String soundtrackDurationSeconds(int seconds);
+
+  /// No description provided for @chooseThemeSeedColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose theme seed color'**
+  String get chooseThemeSeedColor;
+
   /// No description provided for @systemLanguage.
   ///
   /// In en, this message translates to:
@@ -601,6 +679,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add audio'**
   String get attachAudio;
+
+  /// No description provided for @startSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sound'**
+  String get startSound;
+
+  /// No description provided for @questionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Question sound'**
+  String get questionSound;
+
+  /// No description provided for @winnerSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner sound'**
+  String get winnerSound;
+
+  /// No description provided for @drawSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw sound'**
+  String get drawSound;
+
+  /// No description provided for @playStartSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play start sound'**
+  String get playStartSound;
 
   /// No description provided for @playAudio.
   ///

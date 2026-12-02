@@ -34,6 +34,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
+  String get themeSeedColor => 'Цвет-семя темы';
+
+  @override
+  String get autoStartProjector => 'Автоматически включать проектор';
+
+  @override
+  String get autoStartProjectorDescription =>
+      'Открывать окно проектора при запуске игры';
+
+  @override
+  String get systemSettings => 'Системные настройки';
+
+  @override
+  String get gameSettings => 'Игровые настройки';
+
+  @override
+  String get startSoundtrackMaxDuration => 'Максимальное время звука начала';
+
+  @override
+  String get questionSoundtrackMaxDuration =>
+      'Максимальное время звука выбора вопроса';
+
+  @override
+  String get endSoundtrackMaxDuration =>
+      'Максимальная длительность финального звука';
+
+  @override
+  String get soundtrackFadeOutDuration => 'Длительность затухания треков';
+
+  @override
+  String get noFade => 'Без затухания';
+
+  @override
+  String get noDurationLimit => 'Без ограничений';
+
+  @override
+  String soundtrackDurationSeconds(int seconds) {
+    return '$seconds сек.';
+  }
+
+  @override
+  String get chooseThemeSeedColor => 'Выберите цвет-семя темы';
+
+  @override
   String get systemLanguage => 'Как в системе';
 
   @override
@@ -291,6 +335,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get attachAudio => 'Добавить аудио';
+
+  @override
+  String get startSound => 'Звук начала';
+
+  @override
+  String get questionSound => 'Звук выбора вопроса';
+
+  @override
+  String get winnerSound => 'Звук победителя';
+
+  @override
+  String get drawSound => 'Звук ничьей';
+
+  @override
+  String get playStartSound => 'Воспроизвести звук начала';
 
   @override
   String get playAudio => 'Воспроизвести аудио';

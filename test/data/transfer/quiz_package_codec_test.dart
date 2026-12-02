@@ -7,6 +7,7 @@ import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 void main() {
@@ -43,6 +44,22 @@ void main() {
           id: 10,
           title: 'Science',
           description: 'Quiz description',
+          startSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
+          questionSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
+          winnerSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
+          drawSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
           topics: {
             Topic(
               id: 20,
@@ -96,6 +113,22 @@ void main() {
       expect(decoded.quizzes, hasLength(2));
       final decodedQuiz = decoded.quizzes.first;
       expect(decodedQuiz.title, 'Science');
+      expect(decodedQuiz.startSoundtrack?.fileName, 'song.mp3');
+      expect(
+        await File(decodedQuiz.startSoundtrack!.sourcePath!).readAsBytes(),
+        [9, 8, 7, 6, 5],
+      );
+      expect(decodedQuiz.questionSoundtrack?.fileName, 'song.mp3');
+      expect(decodedQuiz.winnerSoundtrack?.fileName, 'song.mp3');
+      expect(
+        await File(decodedQuiz.winnerSoundtrack!.sourcePath!).readAsBytes(),
+        [9, 8, 7, 6, 5],
+      );
+      expect(decodedQuiz.drawSoundtrack?.fileName, 'song.mp3');
+      expect(
+        await File(decodedQuiz.drawSoundtrack!.sourcePath!).readAsBytes(),
+        [9, 8, 7, 6, 5],
+      );
       final decodedTopic = decodedQuiz.topics.single;
       expect(decodedTopic.title, 'Space');
       expect(decodedTopic.easyQuestion.media?.imageBytes, [0, 10, 20, 255]);
@@ -165,6 +198,32 @@ void main() {
 
     await expectLater(codec.encode([quiz]), throwsFormatException);
   });
+
+  test(
+    'decodes version 1 packages without optional quiz soundtrack fields',
+    () async {
+      final archive = Archive()
+        ..add(
+          ArchiveFile.string(
+            'manifest.json',
+            '{"format":"quizmaster","formatVersion":1,"quizCount":1}',
+          ),
+        )
+        ..add(
+          ArchiveFile.string(
+            'quizzes.json',
+            '{"quizzes":[{"title":"Legacy","description":"","topics":[]}]}',
+          ),
+        );
+      final decoded = await codec.decode(ZipEncoder().encodeBytes(archive));
+      addTearDown(decoded.dispose);
+
+      expect(decoded.quizzes.single.startSoundtrack, isNull);
+      expect(decoded.quizzes.single.questionSoundtrack, isNull);
+      expect(decoded.quizzes.single.winnerSoundtrack, isNull);
+      expect(decoded.quizzes.single.drawSoundtrack, isNull);
+    },
+  );
 
   test('rejects unsupported package versions', () async {
     final archive = Archive()

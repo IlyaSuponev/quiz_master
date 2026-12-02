@@ -1,6 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
@@ -10,6 +12,8 @@ import 'package:quiz_master/presentations/components/model_edit_form.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_form.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
+
+enum _QuizSoundtrackSlot { start, question, winner, draw }
 
 class QuizEditForm extends ModelEditForm<Quiz> {
   final ModelRepository<Question> questionRepo;
@@ -37,6 +41,10 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late Set<Topic> _topics;
+  QuizSoundtrack? _startSoundtrack;
+  QuizSoundtrack? _questionSoundtrack;
+  QuizSoundtrack? _winnerSoundtrack;
+  QuizSoundtrack? _drawSoundtrack;
 
   @override
   void initState() {
@@ -46,6 +54,10 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
       text: widget.model?.description ?? "",
     );
     _topics = widget.model?.topics ?? {};
+    _startSoundtrack = widget.model?.startSoundtrack;
+    _questionSoundtrack = widget.model?.questionSoundtrack;
+    _winnerSoundtrack = widget.model?.winnerSoundtrack;
+    _drawSoundtrack = widget.model?.drawSoundtrack;
   }
 
   @override
@@ -59,6 +71,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   @override
   Widget body(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       children: [
         TextFormField(
@@ -78,6 +91,38 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           minLines: 4,
           keyboardType: TextInputType.multiline,
         ),
+        const SizedBox(height: 20),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.startSound,
+          soundtrack: _startSoundtrack,
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.start),
+          onRemove: () => setState(() => _startSoundtrack = null),
+        ),
+        const SizedBox(height: 8),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.questionSound,
+          soundtrack: _questionSoundtrack,
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.question),
+          onRemove: () => setState(() => _questionSoundtrack = null),
+        ),
+        const SizedBox(height: 8),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.winnerSound,
+          soundtrack: _winnerSoundtrack,
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.winner),
+          onRemove: () => setState(() => _winnerSoundtrack = null),
+        ),
+        const SizedBox(height: 8),
+        _buildSoundtrackControl(
+          context,
+          label: l10n.drawSound,
+          soundtrack: _drawSoundtrack,
+          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.draw),
+          onRemove: () => setState(() => _drawSoundtrack = null),
+        ),
         const SizedBox(height: 24),
         const Divider(),
         const SizedBox(height: 12),
@@ -92,8 +137,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Text(
               l10n.noTopicsAttached,
-              style: const TextStyle(
-                color: Colors.grey,
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -105,12 +150,16 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             children: _topics.map((topic) {
               return Chip(
                 label: Text(topic.title),
-                avatar: const Icon(Icons.folder, size: 16, color: Colors.teal),
-                backgroundColor: Colors.teal.shade50,
-                deleteIcon: const Icon(
+                avatar: Icon(
+                  Icons.folder,
+                  size: 16,
+                  color: colorScheme.primary,
+                ),
+                backgroundColor: colorScheme.primaryContainer,
+                deleteIcon: Icon(
                   Icons.cancel,
                   size: 16,
-                  color: Colors.redAccent,
+                  color: colorScheme.error,
                 ),
                 onDeleted: () {
                   // Удаление топика из текущего набора викторины
@@ -148,8 +197,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal.shade700,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                 ),
                 icon: const Icon(Icons.add_box),
                 // ИСПРАВЛЕНО: Текст изменен на Create new topic
@@ -175,6 +224,14 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           title: _titleController.text,
           description: _descriptionController.text,
           topics: _topics,
+          startSoundtrack: _startSoundtrack,
+          questionSoundtrack: _questionSoundtrack,
+          clearStartSoundtrack: _startSoundtrack == null,
+          clearQuestionSoundtrack: _questionSoundtrack == null,
+          winnerSoundtrack: _winnerSoundtrack,
+          drawSoundtrack: _drawSoundtrack,
+          clearWinnerSoundtrack: _winnerSoundtrack == null,
+          clearDrawSoundtrack: _drawSoundtrack == null,
         ),
       );
     }
@@ -184,8 +241,94 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         title: _titleController.text,
         description: _descriptionController.text,
         topics: _topics,
+        startSoundtrack: _startSoundtrack,
+        questionSoundtrack: _questionSoundtrack,
+        winnerSoundtrack: _winnerSoundtrack,
+        drawSoundtrack: _drawSoundtrack,
       ),
     );
+  }
+
+  Widget _buildSoundtrackControl(
+    BuildContext context, {
+    required String label,
+    required QuizSoundtrack? soundtrack,
+    required VoidCallback onPick,
+    required VoidCallback onRemove,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: onPick,
+            icon: const Icon(Icons.audio_file_outlined),
+            label: Text(
+              soundtrack == null
+                  ? label
+                  : l10n.attachedFile(soundtrack.fileName),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        if (soundtrack != null)
+          IconButton(
+            tooltip: l10n.removeAttachment,
+            onPressed: onRemove,
+            icon: const Icon(Icons.delete_outline),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _pickSoundtrack(_QuizSoundtrackSlot slot) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const [
+          'aac',
+          'flac',
+          'm4a',
+          'mp3',
+          'oga',
+          'ogg',
+          'opus',
+          'wav',
+        ],
+      );
+      if (file == null) return;
+      final sourcePath = file.path;
+      if (sourcePath == null) {
+        _showSelectionError(l10n.mediaUnavailable);
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        final soundtrack = QuizSoundtrack(
+          fileName: file.name,
+          sourcePath: sourcePath,
+        );
+        switch (slot) {
+          case _QuizSoundtrackSlot.start:
+            _startSoundtrack = soundtrack;
+          case _QuizSoundtrackSlot.question:
+            _questionSoundtrack = soundtrack;
+          case _QuizSoundtrackSlot.winner:
+            _winnerSoundtrack = soundtrack;
+          case _QuizSoundtrackSlot.draw:
+            _drawSoundtrack = soundtrack;
+        }
+      });
+    } catch (error) {
+      _showSelectionError(l10n.mediaSelectionError(error.toString()));
+    }
+  }
+
+  void _showSelectionError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _topicPickerDialog() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
@@ -15,6 +16,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  static const _systemLanguageValue = 'system';
+
   bool _isSaving = false;
 
   @override
@@ -22,70 +25,241 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: titleBar(context: context, subtitle: l10n.settings),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(l10n.appearance, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          AnimatedBuilder(
-            animation: widget.controller,
-            builder: (context, _) => RadioGroup<ThemeMode>(
-              groupValue: widget.controller.settings.themeMode,
-              onChanged: (mode) {
-                if (!_isSaving) _setThemeMode(mode);
-              },
-              child: Column(
+      body: AnimatedBuilder(
+        animation: widget.controller,
+        builder: (context, _) {
+          final settings = widget.controller.settings;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _settingsBlock(
+                title: l10n.systemSettings,
                 children: [
-                  RadioListTile<ThemeMode>(
-                    value: ThemeMode.system,
-                    title: Text(l10n.systemDefault),
-                    subtitle: Text(l10n.followDeviceAppearance),
+                  DropdownButtonFormField<ThemeMode>(
+                    key: const ValueKey('themeModeDropdown'),
+                    initialValue: settings.themeMode,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.appearance),
+                    items: [
+                      DropdownMenuItem(
+                        value: ThemeMode.system,
+                        child: Text(l10n.systemDefault),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.light,
+                        child: Text(l10n.lightTheme),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.dark,
+                        child: Text(l10n.darkTheme),
+                      ),
+                    ],
+                    onChanged: _isSaving ? null : _setThemeMode,
                   ),
-                  RadioListTile<ThemeMode>(
-                    value: ThemeMode.light,
-                    title: Text(l10n.lightTheme),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    key: const ValueKey('languageDropdown'),
+                    initialValue: settings.languageCode ?? _systemLanguageValue,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.language),
+                    items: [
+                      DropdownMenuItem(
+                        value: _systemLanguageValue,
+                        child: Text(l10n.systemLanguage),
+                      ),
+                      DropdownMenuItem(
+                        value: 'en',
+                        child: Text(l10n.englishLanguage),
+                      ),
+                      DropdownMenuItem(
+                        value: 'ru',
+                        child: Text(l10n.russianLanguage),
+                      ),
+                    ],
+                    onChanged: _isSaving
+                        ? null
+                        : (value) => _setLanguageCode(
+                            value == _systemLanguageValue ? null : value,
+                          ),
                   ),
-                  RadioListTile<ThemeMode>(
-                    value: ThemeMode.dark,
-                    title: Text(l10n.darkTheme),
+                  const SizedBox(height: 16),
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.themeSeedColor,
+                      border: const OutlineInputBorder(),
+                    ),
+                    child: InkWell(
+                      key: const ValueKey('themeSeedColorPicker'),
+                      onTap: _isSaving ? null : _chooseThemeSeedColor,
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 12,
+                              backgroundColor: settings.themeSeedColor,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(_hexColor(settings.themeSeedColorValue)),
+                            const Spacer(),
+                            const Icon(Icons.colorize),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.language, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          AnimatedBuilder(
-            animation: widget.controller,
-            builder: (context, _) => RadioGroup<String?>(
-              groupValue: widget.controller.settings.languageCode,
-              onChanged: (languageCode) {
-                if (!_isSaving) _setLanguageCode(languageCode);
-              },
-              child: Column(
+              const SizedBox(height: 16),
+              _settingsBlock(
+                title: l10n.gameSettings,
                 children: [
-                  RadioListTile<String?>(
-                    value: null,
-                    title: Text(l10n.systemLanguage),
+                  SwitchListTile(
+                    key: const ValueKey('autoStartProjectorSwitch'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.autoStartProjector),
+                    subtitle: Text(l10n.autoStartProjectorDescription),
+                    value: settings.autoStartProjector,
+                    onChanged: _isSaving ? null : _setAutoStartProjector,
                   ),
-                  RadioListTile<String?>(
-                    value: 'en',
-                    title: Text(l10n.englishLanguage),
+                  const SizedBox(height: 8),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('startSoundtrackLimitDropdown'),
+                    label: l10n.startSoundtrackMaxDuration,
+                    value: settings.startSoundtrackMaxDurationSeconds,
+                    options: const [0, 5, 10, 15, 20, 30, 45, 60, 90, 120],
+                    onChanged: _isSaving ? null : _setStartSoundtrackLimit,
                   ),
-                  RadioListTile<String?>(
-                    value: 'ru',
-                    title: Text(l10n.russianLanguage),
+                  const SizedBox(height: 16),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('questionSoundtrackLimitDropdown'),
+                    label: l10n.questionSoundtrackMaxDuration,
+                    value: settings.questionSoundtrackMaxDurationSeconds,
+                    options: const [0, 1, 2, 3, 5, 10, 15, 30],
+                    onChanged: _isSaving ? null : _setQuestionSoundtrackLimit,
+                  ),
+                  const SizedBox(height: 16),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('endSoundtrackLimitDropdown'),
+                    label: l10n.endSoundtrackMaxDuration,
+                    value: settings.endSoundtrackMaxDurationSeconds,
+                    options: const [0, 5, 10, 15, 20, 30, 45, 60, 90, 120],
+                    onChanged: _isSaving ? null : _setEndSoundtrackLimit,
+                  ),
+                  const SizedBox(height: 16),
+                  _soundtrackLimitDropdown(
+                    key: const ValueKey('soundtrackFadeOutDropdown'),
+                    label: l10n.soundtrackFadeOutDuration,
+                    value: settings.soundtrackFadeOutDurationSeconds,
+                    options: const [0, 1, 2, 3, 5, 10],
+                    zeroValueLabel: l10n.noFade,
+                    onChanged: _isSaving ? null : _setSoundtrackFadeOutDuration,
                   ),
                 ],
               ),
-            ),
-          ),
-          if (_isSaving) const LinearProgressIndicator(),
-        ],
+              if (_isSaving) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
+
+  Widget _settingsBlock({
+    required String title,
+    required List<Widget> children,
+  }) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    ),
+  );
+
+  Widget _soundtrackLimitDropdown({
+    required Key key,
+    required String label,
+    required int value,
+    required List<int> options,
+    required ValueChanged<int?>? onChanged,
+    String? zeroValueLabel,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return DropdownButtonFormField<int>(
+      key: key,
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final seconds in options)
+          DropdownMenuItem(
+            value: seconds,
+            child: Text(
+              seconds == Settings.unlimitedSoundtrackDurationSeconds
+                  ? zeroValueLabel ?? l10n.noDurationLimit
+                  : l10n.soundtrackDurationSeconds(seconds),
+            ),
+          ),
+      ],
+      onChanged: onChanged,
+    );
+  }
+
+  Future<void> _setStartSoundtrackLimit(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setStartSoundtrackMaxDurationSeconds(
+      seconds,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setQuestionSoundtrackLimit(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller
+        .setQuestionSoundtrackMaxDurationSeconds(seconds);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setSoundtrackFadeOutDuration(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setSoundtrackFadeOutDurationSeconds(
+      seconds,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setEndSoundtrackLimit(int? seconds) async {
+    if (seconds == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setEndSoundtrackMaxDurationSeconds(
+      seconds,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  static String _hexColor(int colorValue) =>
+      '#${(colorValue & 0x00FFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   Future<void> _setThemeMode(ThemeMode? mode) async {
     if (mode == null || _isSaving) return;
@@ -105,6 +279,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _showSaveError(result);
   }
 
+  Future<void> _setAutoStartProjector(bool enabled) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setAutoStartProjector(enabled);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _chooseThemeSeedColor() async {
+    final selectedColor = await showDialog<Color>(
+      context: context,
+      builder: (context) => _ThemeSeedColorDialog(
+        initialColor: widget.controller.settings.themeSeedColor,
+      ),
+    );
+    if (selectedColor == null || !mounted) return;
+    await _setThemeSeedColor(selectedColor.toARGB32());
+  }
+
+  Future<void> _setThemeSeedColor(int colorValue) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setThemeSeedColor(colorValue);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
   void _showSaveError(Result<Settings> result) {
     result.fold((_) {}, (error) {
       final l10n = AppLocalizations.of(context)!;
@@ -115,5 +318,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
     });
+  }
+}
+
+class _ThemeSeedColorDialog extends StatefulWidget {
+  const _ThemeSeedColorDialog({required this.initialColor});
+
+  final Color initialColor;
+
+  @override
+  State<_ThemeSeedColorDialog> createState() => _ThemeSeedColorDialogState();
+}
+
+class _ThemeSeedColorDialogState extends State<_ThemeSeedColorDialog> {
+  late Color _selectedColor = widget.initialColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.chooseThemeSeedColor),
+      content: ColorPicker(
+        key: const ValueKey('colorPicker'),
+        pickerColor: _selectedColor,
+        onColorChanged: (color) => setState(() => _selectedColor = color),
+        colorPickerWidth: 320,
+        pickerAreaHeightPercent: 0.55,
+        paletteType: PaletteType.hsvWithHue,
+        enableAlpha: false,
+        displayThumbColor: true,
+        hexInputBar: true,
+        labelTypes: const [
+          ColorLabelType.rgb,
+          ColorLabelType.hsv,
+          ColorLabelType.hsl,
+        ],
+        pickerAreaBorderRadius: BorderRadius.circular(8),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_selectedColor),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
   }
 }

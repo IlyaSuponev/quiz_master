@@ -20,10 +20,155 @@ class SettingsController extends ChangeNotifier {
         id: _settings.id,
         themeMode: themeMode,
         languageCode: _settings.languageCode,
+        themeSeedColorValue: _settings.themeSeedColorValue,
+        autoStartProjector: _settings.autoStartProjector,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
+        soundtrackFadeOutDurationSeconds:
+            _settings.soundtrackFadeOutDurationSeconds,
       ),
     );
     result.fold((settings) {
       _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setThemeSeedColor(int colorValue) async {
+    final result = await repository.save(
+      Settings(
+        id: _settings.id,
+        themeMode: _settings.themeMode,
+        languageCode: _settings.languageCode,
+        themeSeedColorValue: colorValue,
+        autoStartProjector: _settings.autoStartProjector,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
+        soundtrackFadeOutDurationSeconds:
+            _settings.soundtrackFadeOutDurationSeconds,
+      ),
+    );
+    result.fold((settings) {
+      _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setAutoStartProjector(bool enabled) async {
+    final result = await repository.save(
+      Settings(
+        id: _settings.id,
+        themeMode: _settings.themeMode,
+        languageCode: _settings.languageCode,
+        themeSeedColorValue: _settings.themeSeedColorValue,
+        autoStartProjector: enabled,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
+        soundtrackFadeOutDurationSeconds:
+            _settings.soundtrackFadeOutDurationSeconds,
+      ),
+    );
+    result.fold((settings) {
+      _settings = settings;
+      notifyListeners();
+    }, (_) {});
+    return result;
+  }
+
+  Future<Result<Settings>> setStartSoundtrackMaxDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds: seconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds:
+          _settings.endSoundtrackMaxDurationSeconds,
+      soundtrackFadeOutDurationSeconds:
+          _settings.soundtrackFadeOutDurationSeconds,
+    ),
+  );
+
+  Future<Result<Settings>> setQuestionSoundtrackMaxDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds: seconds,
+      endSoundtrackMaxDurationSeconds:
+          _settings.endSoundtrackMaxDurationSeconds,
+      soundtrackFadeOutDurationSeconds:
+          _settings.soundtrackFadeOutDurationSeconds,
+    ),
+  );
+
+  Future<Result<Settings>> setEndSoundtrackMaxDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds: seconds,
+      soundtrackFadeOutDurationSeconds:
+          _settings.soundtrackFadeOutDurationSeconds,
+    ),
+  );
+
+  Future<Result<Settings>> setSoundtrackFadeOutDurationSeconds(
+    int seconds,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds:
+          _settings.endSoundtrackMaxDurationSeconds,
+      soundtrackFadeOutDurationSeconds: seconds,
+    ),
+  );
+
+  Future<Result<Settings>> _saveSettings(Settings settings) async {
+    final result = await repository.save(settings);
+    result.fold((saved) {
+      _settings = saved;
       notifyListeners();
     }, (_) {});
     return result;
@@ -35,6 +180,16 @@ class SettingsController extends ChangeNotifier {
         id: _settings.id,
         themeMode: _settings.themeMode,
         languageCode: languageCode,
+        themeSeedColorValue: _settings.themeSeedColorValue,
+        autoStartProjector: _settings.autoStartProjector,
+        startSoundtrackMaxDurationSeconds:
+            _settings.startSoundtrackMaxDurationSeconds,
+        questionSoundtrackMaxDurationSeconds:
+            _settings.questionSoundtrackMaxDurationSeconds,
+        endSoundtrackMaxDurationSeconds:
+            _settings.endSoundtrackMaxDurationSeconds,
+        soundtrackFadeOutDurationSeconds:
+            _settings.soundtrackFadeOutDurationSeconds,
       ),
     );
     result.fold((settings) {

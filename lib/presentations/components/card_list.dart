@@ -165,13 +165,16 @@ class _ModelCardListState<M extends Model> extends State<ModelCardList<M>> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, color: Colors.red),
+                Icon(
+                  Icons.error_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 const SizedBox(height: 16.0),
                 Text(
                   AppLocalizations.of(context)!
                       .databaseError(exception.toString()),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
             ),

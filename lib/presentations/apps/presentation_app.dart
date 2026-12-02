@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
+import 'package:quiz_master/presentations/apps/app_theme.dart';
 import 'package:quiz_master/presentations/apps/projector_parent_guard.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/presentations/screens/presentation/presentation_screen.dart';
@@ -12,11 +13,13 @@ class PresentationApp extends StatelessWidget {
     super.key,
     required this.themeMode,
     required this.locale,
+    required this.themeSeedColor,
     this.parentConnection,
   });
 
   final ThemeMode themeMode;
   final Locale? locale;
+  final Color themeSeedColor;
   final Socket? parentConnection;
 
   @override
@@ -24,8 +27,14 @@ class PresentationApp extends StatelessWidget {
     final repo = IsarGameSessionRepository(db: IsarDatabase.instance);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.light(useMaterial3: true),
-      darkTheme: ThemeData.dark(useMaterial3: true),
+      theme: buildAppTheme(
+        seedColor: themeSeedColor,
+        brightness: Brightness.light,
+      ),
+      darkTheme: buildAppTheme(
+        seedColor: themeSeedColor,
+        brightness: Brightness.dark,
+      ),
       themeMode: themeMode,
       locale: locale,
       localeResolutionCallback: resolveAppLocale,

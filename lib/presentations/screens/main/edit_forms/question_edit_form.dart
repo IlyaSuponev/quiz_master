@@ -96,7 +96,9 @@ class _QuestionEditFormState
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               l10n.noAttachment,
-              style: const TextStyle(color: Colors.grey),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           )
         else ...[

@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 class DecodedQuizPackage {
@@ -74,6 +75,26 @@ class QuizPackageCodec {
       encodedQuizzes.add({
         'title': quiz.title,
         'description': quiz.description,
+        'startSoundtrack': await _encodeSoundtrack(
+          quiz.startSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
+        'questionSoundtrack': await _encodeSoundtrack(
+          quiz.questionSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
+        'winnerSoundtrack': await _encodeSoundtrack(
+          quiz.winnerSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
+        'drawSoundtrack': await _encodeSoundtrack(
+          quiz.drawSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
         'topics': [
           for (final topic in topics)
             {
@@ -257,11 +278,39 @@ class QuizPackageCodec {
             ),
           );
         }
+        final startSoundtrack = await _decodeSoundtrack(
+          quizJson['startSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
+        final questionSoundtrack = await _decodeSoundtrack(
+          quizJson['questionSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
+        final winnerSoundtrack = await _decodeSoundtrack(
+          quizJson['winnerSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
+        final drawSoundtrack = await _decodeSoundtrack(
+          quizJson['drawSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
         quizzes.add(
           Quiz(
             title: _requiredString(quizJson, 'title', 'quiz'),
             description: _optionalString(quizJson, 'description'),
             topics: topics,
+            startSoundtrack: startSoundtrack,
+            questionSoundtrack: questionSoundtrack,
+            winnerSoundtrack: winnerSoundtrack,
+            drawSoundtrack: drawSoundtrack,
           ),
         );
       }
@@ -280,6 +329,64 @@ class QuizPackageCodec {
       }
       rethrow;
     }
+  }
+
+  Future<Map<String, Object?>?> _encodeSoundtrack(
+    QuizSoundtrack? soundtrack,
+    Map<String, Uint8List> assets,
+    Set<String> omittedMediaReferences,
+  ) async {
+    if (soundtrack == null) return null;
+    final reference = soundtrack.sourcePath ?? soundtrack.fileId ?? '';
+    if (omittedMediaReferences.contains(reference)) return null;
+    final path =
+        soundtrack.sourcePath ??
+        await _videoStorage.resolveAudio(soundtrack.fileId!);
+    final content = await File(path).readAsBytes();
+    if (content.length > maxMediaBytes) {
+      throw FormatException('Media file ${soundtrack.fileName} is too large.');
+    }
+    final extension = _safeExtension(soundtrack.fileName);
+    if (!_audioExtensions.contains(extension)) {
+      throw FormatException('Unsupported audio format: $extension.');
+    }
+    final checksum = sha256.convert(content).toString();
+    final assetPath = 'media/$checksum.$extension';
+    assets.putIfAbsent(assetPath, () => Uint8List.fromList(content));
+    return {
+      'fileName': soundtrack.fileName,
+      'asset': assetPath,
+      'sha256': checksum,
+    };
+  }
+
+  Future<QuizSoundtrack?> _decodeSoundtrack(
+    Object? value,
+    Map<String, Uint8List> mediaEntries,
+    Set<String> referencedAssets,
+    Directory temporaryDirectory,
+  ) async {
+    if (value == null) return null;
+    final json = _asStringMap(value, 'quiz soundtrack');
+    final fileName = _requiredString(json, 'fileName', 'quiz soundtrack');
+    final assetPath = _requiredString(json, 'asset', 'quiz soundtrack');
+    final checksum = _requiredString(json, 'sha256', 'quiz soundtrack');
+    if (!_assetNamePattern.hasMatch(assetPath) ||
+        !_audioExtensions.contains(_safeExtension(fileName))) {
+      throw const FormatException(
+        'A quiz soundtrack has an invalid media path.',
+      );
+    }
+    final bytes = mediaEntries[assetPath];
+    if (bytes == null || sha256.convert(bytes).toString() != checksum) {
+      throw FormatException('Missing or invalid media asset: $assetPath.');
+    }
+    referencedAssets.add(assetPath);
+    final file = File(
+      '${temporaryDirectory.path}${Platform.pathSeparator}${assetPath.split('/').last}',
+    );
+    await file.writeAsBytes(bytes, flush: true);
+    return QuizSoundtrack(fileName: fileName, sourcePath: file.path);
   }
 
   Future<Map<String, Object?>> _encodeQuestion(

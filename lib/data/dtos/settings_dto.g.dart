@@ -27,6 +27,36 @@ const SettingsDtoSchema = CollectionSchema(
       name: r'userLanguageCode',
       type: IsarType.string,
     ),
+    r'userThemeSeedColorValue': PropertySchema(
+      id: 2,
+      name: r'userThemeSeedColorValue',
+      type: IsarType.long,
+    ),
+    r'zAutoStartProjector': PropertySchema(
+      id: 3,
+      name: r'zAutoStartProjector',
+      type: IsarType.bool,
+    ),
+    r'zzQuestionSoundtrackMaxDurationSeconds': PropertySchema(
+      id: 4,
+      name: r'zzQuestionSoundtrackMaxDurationSeconds',
+      type: IsarType.long,
+    ),
+    r'zzStartSoundtrackMaxDurationSeconds': PropertySchema(
+      id: 5,
+      name: r'zzStartSoundtrackMaxDurationSeconds',
+      type: IsarType.long,
+    ),
+    r'zzzEndSoundtrackMaxDurationSeconds': PropertySchema(
+      id: 6,
+      name: r'zzzEndSoundtrackMaxDurationSeconds',
+      type: IsarType.long,
+    ),
+    r'zzzzSoundtrackFadeOutDurationSeconds': PropertySchema(
+      id: 7,
+      name: r'zzzzSoundtrackFadeOutDurationSeconds',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _settingsDtoEstimateSize,
@@ -68,6 +98,12 @@ void _settingsDtoSerialize(
 ) {
   writer.writeString(offsets[0], object.themeMode);
   writer.writeString(offsets[1], object.userLanguageCode);
+  writer.writeLong(offsets[2], object.userThemeSeedColorValue);
+  writer.writeBool(offsets[3], object.zAutoStartProjector);
+  writer.writeLong(offsets[4], object.zzQuestionSoundtrackMaxDurationSeconds);
+  writer.writeLong(offsets[5], object.zzStartSoundtrackMaxDurationSeconds);
+  writer.writeLong(offsets[6], object.zzzEndSoundtrackMaxDurationSeconds);
+  writer.writeLong(offsets[7], object.zzzzSoundtrackFadeOutDurationSeconds);
 }
 
 SettingsDto _settingsDtoDeserialize(
@@ -80,6 +116,18 @@ SettingsDto _settingsDtoDeserialize(
   object.id = id;
   object.themeMode = reader.readString(offsets[0]);
   object.userLanguageCode = reader.readStringOrNull(offsets[1]);
+  object.userThemeSeedColorValue = reader.readLongOrNull(offsets[2]);
+  object.zAutoStartProjector = reader.readBoolOrNull(offsets[3]);
+  object.zzQuestionSoundtrackMaxDurationSeconds = reader.readLongOrNull(
+    offsets[4],
+  );
+  object.zzStartSoundtrackMaxDurationSeconds = reader.readLongOrNull(
+    offsets[5],
+  );
+  object.zzzEndSoundtrackMaxDurationSeconds = reader.readLongOrNull(offsets[6]);
+  object.zzzzSoundtrackFadeOutDurationSeconds = reader.readLongOrNull(
+    offsets[7],
+  );
   return object;
 }
 
@@ -94,6 +142,18 @@ P _settingsDtoDeserializeProp<P>(
       return (reader.readString(offset)) as P;
     case 1:
       return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readLongOrNull(offset)) as P;
+    case 3:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 4:
+      return (reader.readLongOrNull(offset)) as P;
+    case 5:
+      return (reader.readLongOrNull(offset)) as P;
+    case 6:
+      return (reader.readLongOrNull(offset)) as P;
+    case 7:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -557,6 +617,453 @@ extension SettingsDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'userThemeSeedColorValue'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'userThemeSeedColorValue'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'userThemeSeedColorValue',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'userThemeSeedColorValue',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'userThemeSeedColorValue',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  userThemeSeedColorValueBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'userThemeSeedColorValue',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zAutoStartProjectorIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zAutoStartProjector'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zAutoStartProjectorIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zAutoStartProjector'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zAutoStartProjectorEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'zAutoStartProjector', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzQuestionSoundtrackMaxDurationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzQuestionSoundtrackMaxDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzQuestionSoundtrackMaxDurationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzQuestionSoundtrackMaxDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzQuestionSoundtrackMaxDurationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzQuestionSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzQuestionSoundtrackMaxDurationSecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzQuestionSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzQuestionSoundtrackMaxDurationSecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzQuestionSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzQuestionSoundtrackMaxDurationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzQuestionSoundtrackMaxDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzStartSoundtrackMaxDurationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzStartSoundtrackMaxDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzStartSoundtrackMaxDurationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzStartSoundtrackMaxDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzStartSoundtrackMaxDurationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzStartSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzStartSoundtrackMaxDurationSecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzStartSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzStartSoundtrackMaxDurationSecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzStartSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzStartSoundtrackMaxDurationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzStartSoundtrackMaxDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzEndSoundtrackMaxDurationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzzEndSoundtrackMaxDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzEndSoundtrackMaxDurationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzzEndSoundtrackMaxDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzEndSoundtrackMaxDurationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzzEndSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzEndSoundtrackMaxDurationSecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzzEndSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzEndSoundtrackMaxDurationSecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzzEndSoundtrackMaxDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzEndSoundtrackMaxDurationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzzEndSoundtrackMaxDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzSoundtrackFadeOutDurationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzzzSoundtrackFadeOutDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryObject
@@ -590,6 +1097,99 @@ extension SettingsDtoQuerySortBy
   sortByUserLanguageCodeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userLanguageCode', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByUserThemeSeedColorValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByUserThemeSeedColorValueDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZAutoStartProjector() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZAutoStartProjectorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzQuestionSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzQuestionSoundtrackMaxDurationSeconds',
+        Sort.asc,
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzQuestionSoundtrackMaxDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzQuestionSoundtrackMaxDurationSeconds',
+        Sort.desc,
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzStartSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzStartSoundtrackMaxDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzStartSoundtrackMaxDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzStartSoundtrackMaxDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzEndSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzEndSoundtrackMaxDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzEndSoundtrackMaxDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzEndSoundtrackMaxDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzzSoundtrackFadeOutDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzSoundtrackFadeOutDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzzSoundtrackFadeOutDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzzSoundtrackFadeOutDurationSeconds',
+        Sort.desc,
+      );
     });
   }
 }
@@ -633,6 +1233,99 @@ extension SettingsDtoQuerySortThenBy
       return query.addSortBy(r'userLanguageCode', Sort.desc);
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByUserThemeSeedColorValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByUserThemeSeedColorValueDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'userThemeSeedColorValue', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZAutoStartProjector() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZAutoStartProjectorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAutoStartProjector', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzQuestionSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzQuestionSoundtrackMaxDurationSeconds',
+        Sort.asc,
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzQuestionSoundtrackMaxDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzQuestionSoundtrackMaxDurationSeconds',
+        Sort.desc,
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzStartSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzStartSoundtrackMaxDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzStartSoundtrackMaxDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzStartSoundtrackMaxDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzEndSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzEndSoundtrackMaxDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzEndSoundtrackMaxDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzEndSoundtrackMaxDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzzSoundtrackFadeOutDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzSoundtrackFadeOutDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzzSoundtrackFadeOutDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzzSoundtrackFadeOutDurationSeconds',
+        Sort.desc,
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryWhereDistinct
@@ -655,6 +1348,48 @@ extension SettingsDtoQueryWhereDistinct
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByUserThemeSeedColorValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'userThemeSeedColorValue');
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZAutoStartProjector() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zAutoStartProjector');
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZzQuestionSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzQuestionSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZzStartSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzStartSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZzzEndSoundtrackMaxDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzzEndSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZzzzSoundtrackFadeOutDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzzzSoundtrackFadeOutDurationSeconds');
+    });
+  }
 }
 
 extension SettingsDtoQueryProperty
@@ -675,6 +1410,48 @@ extension SettingsDtoQueryProperty
   userLanguageCodeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'userLanguageCode');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  userThemeSeedColorValueProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'userThemeSeedColorValue');
+    });
+  }
+
+  QueryBuilder<SettingsDto, bool?, QQueryOperations>
+  zAutoStartProjectorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zAutoStartProjector');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  zzQuestionSoundtrackMaxDurationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzQuestionSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  zzStartSoundtrackMaxDurationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzStartSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  zzzEndSoundtrackMaxDurationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzzEndSoundtrackMaxDurationSeconds');
+    });
+  }
+
+  QueryBuilder<SettingsDto, int?, QQueryOperations>
+  zzzzSoundtrackFadeOutDurationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzzzSoundtrackFadeOutDurationSeconds');
     });
   }
 }

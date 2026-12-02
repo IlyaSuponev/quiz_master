@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
 enum GameStatus {
@@ -337,4 +338,8 @@ class GameSession extends Model {
         .reduce((highest, score) => score > highest ? score : highest);
     return teams.where((team) => team.score == highestScore).toList();
   }
+
+  QuizSoundtrack? get endGameSoundtrack => winners.length > 1
+      ? quiz.drawSoundtrack
+      : quiz.winnerSoundtrack;
 }
