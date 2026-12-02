@@ -61,7 +61,7 @@ void main(List<String> args) async {
         ? PresentationApp(
             themeMode: settings.themeMode,
             locale: settings.locale,
-            themeSeedColor: settings.themeSeedColor,
+            presentationStyle: settings.presentationStyle,
             parentConnection: parentConnection,
           )
         : MainApp(

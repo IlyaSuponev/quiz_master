@@ -12,6 +12,8 @@ class PresentationStyle {
     this.seedColorValue = defaultSeedColorValue,
     this.backgroundColorValue,
     this.cardColorValue,
+    this.cardTextColorValue,
+    this.cardBorderColorValue,
     this.textColorValue,
     this.secondaryTextColorValue,
     this.accentColorValue,
@@ -35,6 +37,8 @@ class PresentationStyle {
   final int seedColorValue;
   final int? backgroundColorValue;
   final int? cardColorValue;
+  final int? cardTextColorValue;
+  final int? cardBorderColorValue;
   final int? textColorValue;
   final int? secondaryTextColorValue;
   final int? accentColorValue;
@@ -57,6 +61,10 @@ class PresentationStyle {
     bool clearBackgroundColor = false,
     int? cardColorValue,
     bool clearCardColor = false,
+    int? cardTextColorValue,
+    bool clearCardTextColor = false,
+    int? cardBorderColorValue,
+    bool clearCardBorderColor = false,
     int? textColorValue,
     bool clearTextColor = false,
     int? secondaryTextColorValue,
@@ -86,6 +94,12 @@ class PresentationStyle {
     cardColorValue: clearCardColor
         ? null
         : cardColorValue ?? this.cardColorValue,
+    cardTextColorValue: clearCardTextColor
+        ? null
+        : cardTextColorValue ?? this.cardTextColorValue,
+    cardBorderColorValue: clearCardBorderColor
+        ? null
+        : cardBorderColorValue ?? this.cardBorderColorValue,
     textColorValue: clearTextColor
         ? null
         : textColorValue ?? this.textColorValue,
@@ -120,6 +134,8 @@ class PresentationStyle {
     'seedColorValue': seedColorValue,
     'backgroundColorValue': backgroundColorValue,
     'cardColorValue': cardColorValue,
+    'cardTextColorValue': cardTextColorValue,
+    'cardBorderColorValue': cardBorderColorValue,
     'textColorValue': textColorValue,
     'secondaryTextColorValue': secondaryTextColorValue,
     'accentColorValue': accentColorValue,
@@ -145,6 +161,8 @@ class PresentationStyle {
         seedColorValue: json['seedColorValue'] as int? ?? defaultSeedColorValue,
         backgroundColorValue: json['backgroundColorValue'] as int?,
         cardColorValue: json['cardColorValue'] as int?,
+        cardTextColorValue: json['cardTextColorValue'] as int?,
+        cardBorderColorValue: json['cardBorderColorValue'] as int?,
         textColorValue: json['textColorValue'] as int?,
         secondaryTextColorValue: json['secondaryTextColorValue'] as int?,
         accentColorValue: json['accentColorValue'] as int?,
@@ -182,6 +200,8 @@ class PresentationStyle {
           seedColorValue == other.seedColorValue &&
           backgroundColorValue == other.backgroundColorValue &&
           cardColorValue == other.cardColorValue &&
+          cardTextColorValue == other.cardTextColorValue &&
+          cardBorderColorValue == other.cardBorderColorValue &&
           textColorValue == other.textColorValue &&
           secondaryTextColorValue == other.secondaryTextColorValue &&
           accentColorValue == other.accentColorValue &&
@@ -203,6 +223,8 @@ class PresentationStyle {
     seedColorValue,
     backgroundColorValue,
     cardColorValue,
+    cardTextColorValue,
+    cardBorderColorValue,
     textColorValue,
     secondaryTextColorValue,
     accentColorValue,

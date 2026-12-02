@@ -125,6 +125,8 @@ void main() {
       seedColorValue: 0xFF123456,
       backgroundColorValue: 0xFF101820,
       cardColorValue: 0xFF243040,
+      cardTextColorValue: 0xFFFFFFFF,
+      cardBorderColorValue: 0xFF506070,
       fontFamily: PresentationFontFamily.serif,
       questionScale: 1.25,
       cardCornerRadius: 24,
