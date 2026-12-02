@@ -912,6 +912,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get questionTimerDuration => 'Question timer duration';
+
+  @override
+  String questionTimerDurationOption(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String get questionTimerLabel => 'Question timer';
+
+  @override
+  String get startQuestionTimer => 'Start timer';
+
+  @override
+  String get pauseQuestionTimer => 'Pause timer';
+
+  @override
+  String get resetQuestionTimer => 'Reset timer';
+
+  @override
+  String couldNotUpdateQuestionTimer(Object error) {
+    return 'Could not update the question timer: $error';
+  }
+
+  @override
   String get quizPreflightTitle => 'Review quiz before starting';
 
   @override

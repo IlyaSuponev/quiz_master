@@ -78,6 +78,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'timer stays stopped until the host starts it for an active question',
+    (tester) async {
+      final topic = Topic(
+        id: 1,
+        title: 'Topic',
+        easyQuestion: const Question(text: 'Question', answer: 'Answer'),
+        hardQuestion: const Question(text: 'Hard question', answer: 'Answer'),
+      );
+      final repository = _InMemoryGameSessionRepository(
+        GameSession.start(
+          quiz: Quiz(title: 'Quiz', topics: {topic}),
+          scorePointsForEasy: 1,
+          scorePointsForHard: 2,
+          teamNames: const ['Team'],
+          questionTimerDurationSeconds: 30,
+        ).copy(
+          activeTopicGenerator: () => topic,
+          topicsMetadata: {
+            topic: TopicMetadata(
+              easyQuestionMetadata: QuestionMetadata.active,
+              hardQuestionMetadata: QuestionMetadata.inGame,
+            ),
+          },
+        ),
+      );
+      addTearDown(repository.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationDelegates,
+          home: GameControlScreen(repo: repository),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.session.questionTimerDeadlineEpochMilliseconds, isNull);
+      expect(find.byTooltip('Start timer'), findsOneWidget);
+      await tester.tap(find.byTooltip('Start timer'));
+      await tester.pump();
+      expect(
+        repository.session.questionTimerDeadlineEpochMilliseconds,
+        isNotNull,
+      );
+
+      await tester.tap(find.byTooltip('Pause timer'));
+      await tester.pump();
+      expect(repository.session.questionTimerDeadlineEpochMilliseconds, isNull);
+      expect(
+        repository.session.questionTimerRemainingMilliseconds,
+        greaterThan(0),
+      );
+      expect(
+        repository.session.questionTimerRemainingMilliseconds,
+        lessThanOrEqualTo(30000),
+      );
+
+      await tester.tap(find.byTooltip('Reset timer'));
+      await tester.pump();
+      expect(repository.session.questionTimerRemainingMilliseconds, 30000);
+    },
+  );
+
   testWidgets('Ctrl+Z undoes and Ctrl+Y or Ctrl+Shift+Z redoes', (
     tester,
   ) async {

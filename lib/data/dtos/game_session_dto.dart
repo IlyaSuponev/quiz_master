@@ -17,7 +17,7 @@ class TopicMetadataKeyValueDto {
 
   factory TopicMetadataKeyValueDto.fromDomain(
     Id topicId,
-    TopicMetadata metadata
+    TopicMetadata metadata,
   ) {
     final dto = TopicMetadataKeyValueDto();
     dto
@@ -41,23 +41,32 @@ class GameSessionDto {
   late String status;
   String? undoHistoryJson;
   String? redoHistoryJson;
+  int? zQuestionTimerDurationSeconds;
+  int? zzQuestionTimerRemainingMilliseconds;
+  int? zzzQuestionTimerDeadlineEpochMilliseconds;
 
   factory GameSessionDto.fromDomain(GameSession session) {
     final dto = GameSessionDto();
     dto
       ..scorePointsForEasy = session.scorePointsForEasy
       ..scorePointsForHard = session.scorePointsForHard
-      ..teams = session.teams.map(
-        (t) => TeamDto.fromDomain(t)
-      ).toList()
-      ..topicsMetadata = session.topicsMetadata.entries.map(
-        (entry) => TopicMetadataKeyValueDto.fromDomain(entry.key.id, entry.value)
-      ).toList()
-      ..activeTopicId = session.activeTopic?.id ?? 0 
+      ..teams = session.teams.map((t) => TeamDto.fromDomain(t)).toList()
+      ..topicsMetadata = session.topicsMetadata.entries
+          .map(
+            (entry) =>
+                TopicMetadataKeyValueDto.fromDomain(entry.key.id, entry.value),
+          )
+          .toList()
+      ..activeTopicId = session.activeTopic?.id ?? 0
       ..status = session.status.name
       ..undoHistoryJson = _encodeHistory(session.undoHistory)
-      ..redoHistoryJson = _encodeHistory(session.redoHistory);
-    
+      ..redoHistoryJson = _encodeHistory(session.redoHistory)
+      ..zQuestionTimerDurationSeconds = session.questionTimerDurationSeconds
+      ..zzQuestionTimerRemainingMilliseconds =
+          session.questionTimerRemainingMilliseconds
+      ..zzzQuestionTimerDeadlineEpochMilliseconds =
+          session.questionTimerDeadlineEpochMilliseconds;
+
     dto.quiz.value = QuizDto.fromDomain(session.quiz);
     return dto;
   }
@@ -70,7 +79,9 @@ class GameSessionDto {
     }
     Topic? activeTopic;
     if (activeTopicId != 0 && quiz.topics.isNotEmpty) {
-      final matchedTopicDto = quiz.topics.where((t) => t.id == activeTopicId).firstOrNull;
+      final matchedTopicDto = quiz.topics
+          .where((t) => t.id == activeTopicId)
+          .firstOrNull;
       activeTopic = matchedTopicDto?.domain;
     }
     final Map<Topic, TopicMetadata> meta = {};
@@ -81,16 +92,24 @@ class GameSessionDto {
       if (matchedTopicDto == null) continue;
       meta[matchedTopicDto.domain] = metaDto.domain;
     }
+    final timerDuration =
+        zQuestionTimerDurationSeconds ??
+        GameSession.defaultQuestionTimerDurationSeconds;
     return GameSession(
-      quiz: quiz.domain, 
-      activeTopic: activeTopic, 
-      scorePointsForEasy: scorePointsForEasy, 
-      scorePointsForHard: scorePointsForHard, 
+      quiz: quiz.domain,
+      activeTopic: activeTopic,
+      scorePointsForEasy: scorePointsForEasy,
+      scorePointsForHard: scorePointsForHard,
       teams: teams.map((t) => t.domain).toList(),
       topicsMetadata: meta,
       status: GameStatus.values.byName(status),
       undoHistory: _decodeHistory(undoHistoryJson),
       redoHistory: _decodeHistory(redoHistoryJson),
+      questionTimerDurationSeconds: timerDuration,
+      questionTimerRemainingMilliseconds:
+          zzQuestionTimerRemainingMilliseconds ?? timerDuration * 1000,
+      questionTimerDeadlineEpochMilliseconds:
+          zzzQuestionTimerDeadlineEpochMilliseconds,
     );
   }
 }

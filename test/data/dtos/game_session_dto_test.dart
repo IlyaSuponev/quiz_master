@@ -58,4 +58,41 @@ void main() {
     expect(restoredRedoSnapshot.teams.single.score, 5);
     expect(restoredRedoSnapshot.status, GameStatus.inGame);
   });
+
+  test('persists question timer duration and shared countdown state', () {
+    final session = GameSession(
+      quiz: Quiz.empty(title: 'Timer'),
+      activeTopic: null,
+      scorePointsForEasy: 1,
+      scorePointsForHard: 2,
+      teams: const [],
+      topicsMetadata: const {},
+      status: GameStatus.inGame,
+      questionTimerDurationSeconds: 90,
+      questionTimerRemainingMilliseconds: 42500,
+      questionTimerDeadlineEpochMilliseconds: 123456789,
+    );
+
+    final dto = GameSessionDto.fromDomain(session);
+
+    expect(dto.zQuestionTimerDurationSeconds, 90);
+    expect(dto.zzQuestionTimerRemainingMilliseconds, 42500);
+    expect(dto.zzzQuestionTimerDeadlineEpochMilliseconds, 123456789);
+    expect(
+      GameSessionDtoSchema.properties['zQuestionTimerDurationSeconds']?.id,
+      8,
+    );
+    expect(
+      GameSessionDtoSchema
+          .properties['zzQuestionTimerRemainingMilliseconds']
+          ?.id,
+      9,
+    );
+    expect(
+      GameSessionDtoSchema
+          .properties['zzzQuestionTimerDeadlineEpochMilliseconds']
+          ?.id,
+      10,
+    );
+  });
 }

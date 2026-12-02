@@ -915,6 +915,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get questionTimerDuration => 'Длительность таймера вопроса';
+
+  @override
+  String questionTimerDurationOption(int seconds) {
+    return '$seconds сек.';
+  }
+
+  @override
+  String get questionTimerLabel => 'Таймер вопроса';
+
+  @override
+  String get startQuestionTimer => 'Запустить таймер';
+
+  @override
+  String get pauseQuestionTimer => 'Пауза таймера';
+
+  @override
+  String get resetQuestionTimer => 'Сбросить таймер';
+
+  @override
+  String couldNotUpdateQuestionTimer(Object error) {
+    return 'Не удалось обновить таймер вопроса: $error';
+  }
+
+  @override
   String get quizPreflightTitle => 'Проверка перед началом игры';
 
   @override

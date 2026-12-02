@@ -4,27 +4,16 @@ import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 
-enum GameStatus {
-  inGame,
-  finish
-}
+enum GameStatus { inGame, finish }
 
-enum QuestionMetadata {
-  inGame,
-  active,
-  approved
-}
+enum QuestionMetadata { inGame, active, approved }
 
-enum ActiveQuestionType {
-  easy,
-  hard,
-  none
-}
+enum ActiveQuestionType { easy, hard, none }
 
 class TopicMetadata {
   final QuestionMetadata easyQuestionMetadata;
   final QuestionMetadata hardQuestionMetadata;
-  
+
   bool get isFullApproved =>
       easyQuestionMetadata == QuestionMetadata.approved &&
       hardQuestionMetadata == QuestionMetadata.approved;
@@ -41,20 +30,21 @@ class TopicMetadata {
 
   TopicMetadata({
     required this.easyQuestionMetadata,
-    required this.hardQuestionMetadata
+    required this.hardQuestionMetadata,
   });
 
-  TopicMetadata.init(): this(
-    easyQuestionMetadata: QuestionMetadata.inGame,
-    hardQuestionMetadata: QuestionMetadata.inGame
-  );
+  TopicMetadata.init()
+    : this(
+        easyQuestionMetadata: QuestionMetadata.inGame,
+        hardQuestionMetadata: QuestionMetadata.inGame,
+      );
 
   TopicMetadata copy({
     QuestionMetadata? easyQuestionMetadata,
-    QuestionMetadata? hardQuestionMetadata
+    QuestionMetadata? hardQuestionMetadata,
   }) => TopicMetadata(
     easyQuestionMetadata: easyQuestionMetadata ?? this.easyQuestionMetadata,
-    hardQuestionMetadata: hardQuestionMetadata ?? this.hardQuestionMetadata
+    hardQuestionMetadata: hardQuestionMetadata ?? this.hardQuestionMetadata,
   );
 
   TopicMetadata activate(ActiveQuestionType type) {
@@ -62,17 +52,21 @@ class TopicMetadata {
       return this;
     }
     if (type == ActiveQuestionType.easy) {
-      final hardState = hardQuestionMetadata == QuestionMetadata.active ? QuestionMetadata.approved : hardQuestionMetadata;
+      final hardState = hardQuestionMetadata == QuestionMetadata.active
+          ? QuestionMetadata.approved
+          : hardQuestionMetadata;
       return copy(
         easyQuestionMetadata: QuestionMetadata.active,
-        hardQuestionMetadata: hardState
+        hardQuestionMetadata: hardState,
       );
     }
     // type == ActiveQuestionType.hard
-    final easyState = easyQuestionMetadata == QuestionMetadata.active ? QuestionMetadata.approved : easyQuestionMetadata;
+    final easyState = easyQuestionMetadata == QuestionMetadata.active
+        ? QuestionMetadata.approved
+        : easyQuestionMetadata;
     return copy(
       easyQuestionMetadata: easyState,
-      hardQuestionMetadata: QuestionMetadata.active
+      hardQuestionMetadata: QuestionMetadata.active,
     );
   }
 
@@ -101,15 +95,10 @@ class Team {
   final String name;
   final int score;
 
-  const Team({
-    required this.name, 
-    required this.score
-  });
+  const Team({required this.name, required this.score});
 
-  Team copy({String? name, int? score}) => Team(
-    name: name ?? this.name, 
-    score: score ?? this.score
-  );
+  Team copy({String? name, int? score}) =>
+      Team(name: name ?? this.name, score: score ?? this.score);
 }
 
 class GameSessionUndoSnapshot {
@@ -144,7 +133,10 @@ class GameSessionUndoSnapshot {
       teams: List.unmodifiable(
         (json['teams'] as List<dynamic>? ?? const []).map((team) {
           final data = team as Map<String, dynamic>;
-          return Team(name: data['name'] as String, score: data['score'] as int);
+          return Team(
+            name: data['name'] as String,
+            score: data['score'] as int,
+          );
         }),
       ),
       topicsMetadataById: Map.unmodifiable({
@@ -180,6 +172,7 @@ class GameSessionUndoSnapshot {
 
 class GameSession extends Model {
   static const maxUndoHistoryLength = 20;
+  static const defaultQuestionTimerDurationSeconds = 30;
 
   final Quiz quiz;
   final Topic? activeTopic;
@@ -190,6 +183,22 @@ class GameSession extends Model {
   final GameStatus status;
   final List<GameSessionUndoSnapshot> undoHistory;
   final List<GameSessionUndoSnapshot> redoHistory;
+  final int questionTimerDurationSeconds;
+  final int questionTimerRemainingMilliseconds;
+  final int? questionTimerDeadlineEpochMilliseconds;
+
+  bool get isQuestionTimerRunning =>
+      activeTopic != null && questionTimerDeadlineEpochMilliseconds != null;
+
+  int questionTimerRemainingAt([DateTime? now]) {
+    final deadline = questionTimerDeadlineEpochMilliseconds;
+    if (deadline == null) {
+      return questionTimerRemainingMilliseconds.clamp(0, 1 << 31).toInt();
+    }
+    return (deadline - (now ?? DateTime.now()).millisecondsSinceEpoch)
+        .clamp(0, 1 << 31)
+        .toInt();
+  }
 
   const GameSession({
     required this.quiz,
@@ -201,19 +210,27 @@ class GameSession extends Model {
     required this.status,
     this.undoHistory = const [],
     this.redoHistory = const [],
-  }): super(id: 1);
+    this.questionTimerDurationSeconds = defaultQuestionTimerDurationSeconds,
+    this.questionTimerRemainingMilliseconds =
+        defaultQuestionTimerDurationSeconds * 1000,
+    this.questionTimerDeadlineEpochMilliseconds,
+  }) : super(id: 1);
 
   GameSession.start({
     required this.quiz,
     required this.scorePointsForEasy,
     required this.scorePointsForHard,
     required List<String> teamNames,
-  }): activeTopic = null, 
-      status = GameStatus.inGame,
-      topicsMetadata = {},
-      undoHistory = const [],
-      redoHistory = const [],
-      teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
+    int questionTimerDurationSeconds = defaultQuestionTimerDurationSeconds,
+  }) : questionTimerDurationSeconds = questionTimerDurationSeconds,
+       questionTimerRemainingMilliseconds = questionTimerDurationSeconds * 1000,
+       questionTimerDeadlineEpochMilliseconds = null,
+       activeTopic = null,
+       status = GameStatus.inGame,
+       topicsMetadata = {},
+       undoHistory = const [],
+       redoHistory = const [],
+       teams = teamNames.map((name) => Team(name: name, score: 0)).toList();
 
   GameSession copy({
     Quiz? quiz,
@@ -225,16 +242,31 @@ class GameSession extends Model {
     GameStatus? status,
     List<GameSessionUndoSnapshot>? undoHistory,
     List<GameSessionUndoSnapshot>? redoHistory,
+    int? questionTimerDurationSeconds,
+    int? questionTimerRemainingMilliseconds,
+    int? questionTimerDeadlineEpochMilliseconds,
+    bool clearQuestionTimerDeadline = false,
   }) => GameSession(
-    quiz: quiz ?? this.quiz, 
-    activeTopic: activeTopicGenerator == null ? activeTopic : activeTopicGenerator(),
-    scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy, 
-    scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard, 
+    quiz: quiz ?? this.quiz,
+    activeTopic: activeTopicGenerator == null
+        ? activeTopic
+        : activeTopicGenerator(),
+    scorePointsForEasy: scorePointsForEasy ?? this.scorePointsForEasy,
+    scorePointsForHard: scorePointsForHard ?? this.scorePointsForHard,
     teams: teams ?? this.teams,
     topicsMetadata: topicsMetadata ?? this.topicsMetadata,
     status: status ?? this.status,
     undoHistory: undoHistory ?? this.undoHistory,
     redoHistory: redoHistory ?? this.redoHistory,
+    questionTimerDurationSeconds:
+        questionTimerDurationSeconds ?? this.questionTimerDurationSeconds,
+    questionTimerRemainingMilliseconds:
+        questionTimerRemainingMilliseconds ??
+        this.questionTimerRemainingMilliseconds,
+    questionTimerDeadlineEpochMilliseconds: clearQuestionTimerDeadline
+        ? null
+        : questionTimerDeadlineEpochMilliseconds ??
+              this.questionTimerDeadlineEpochMilliseconds,
   );
 
   bool get canUndo => undoHistory.isNotEmpty;
@@ -245,10 +277,7 @@ class GameSession extends Model {
     if (history.length > maxUndoHistoryLength) {
       history.removeAt(0);
     }
-    return copy(
-      undoHistory: List.unmodifiable(history),
-      redoHistory: const [],
-    );
+    return copy(undoHistory: List.unmodifiable(history), redoHistory: const []);
   }
 
   GameSession undoLastAction() {
@@ -301,18 +330,46 @@ class GameSession extends Model {
       status: snapshot.status,
       undoHistory: List.unmodifiable(undoHistory),
       redoHistory: List.unmodifiable(redoHistory),
+    ).resetQuestionTimer();
+  }
+
+  GameSession startQuestionTimer({DateTime? now}) {
+    if (activeTopic == null || status != GameStatus.inGame) return this;
+    final startedAt = now ?? DateTime.now();
+    var remaining = questionTimerRemainingAt(startedAt);
+    if (remaining == 0) remaining = questionTimerDurationSeconds * 1000;
+    return copy(
+      questionTimerRemainingMilliseconds: remaining,
+      questionTimerDeadlineEpochMilliseconds:
+          startedAt.millisecondsSinceEpoch + remaining,
     );
   }
 
+  GameSession pauseQuestionTimer({DateTime? now}) {
+    if (questionTimerDeadlineEpochMilliseconds == null) return this;
+    return copy(
+      questionTimerRemainingMilliseconds: questionTimerRemainingAt(now),
+      clearQuestionTimerDeadline: true,
+    );
+  }
+
+  GameSession resetQuestionTimer() => copy(
+    questionTimerRemainingMilliseconds: questionTimerDurationSeconds * 1000,
+    clearQuestionTimerDeadline: true,
+  );
+
+  GameSession completeQuestionTimer() => copy(
+    questionTimerRemainingMilliseconds: 0,
+    clearQuestionTimerDeadline: true,
+  );
+
   GameSession switchTopicMetadata({
     required Topic topic,
-    required TopicMetadata meta
+    required TopicMetadata meta,
   }) {
     final newMap = Map<Topic, TopicMetadata>.from(topicsMetadata);
     newMap[topic] = meta;
-    return copy(
-      topicsMetadata: newMap
-    );
+    return copy(topicsMetadata: newMap);
   }
 
   ActiveQuestionType get activeQuestionType {
@@ -326,10 +383,14 @@ class GameSession extends Model {
 
   bool get haveCompletedAllQuestions =>
       quiz.topics.isNotEmpty &&
-      quiz.topics.every((topic) => topicsMetadata[topic]?.isFullApproved ?? false);
+      quiz.topics.every(
+        (topic) => topicsMetadata[topic]?.isFullApproved ?? false,
+      );
 
   bool get canAnnounceWinner =>
-      status == GameStatus.inGame && haveCompletedAllQuestions && teams.isNotEmpty;
+      status == GameStatus.inGame &&
+      haveCompletedAllQuestions &&
+      teams.isNotEmpty;
 
   List<Team> get winners {
     if (teams.isEmpty) return const [];
@@ -339,7 +400,6 @@ class GameSession extends Model {
     return teams.where((team) => team.score == highestScore).toList();
   }
 
-  QuizSoundtrack? get endGameSoundtrack => winners.length > 1
-      ? quiz.drawSoundtrack
-      : quiz.winnerSoundtrack;
+  QuizSoundtrack? get endGameSoundtrack =>
+      winners.length > 1 ? quiz.drawSoundtrack : quiz.winnerSoundtrack;
 }

@@ -1706,6 +1706,48 @@ abstract class AppLocalizations {
   /// **'Delete error: {error}'**
   String deleteError(Object error);
 
+  /// No description provided for @questionTimerDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Question timer duration'**
+  String get questionTimerDuration;
+
+  /// No description provided for @questionTimerDurationOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String questionTimerDurationOption(int seconds);
+
+  /// No description provided for @questionTimerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question timer'**
+  String get questionTimerLabel;
+
+  /// No description provided for @startQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get startQuestionTimer;
+
+  /// No description provided for @pauseQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause timer'**
+  String get pauseQuestionTimer;
+
+  /// No description provided for @resetQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timer'**
+  String get resetQuestionTimer;
+
+  /// No description provided for @couldNotUpdateQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the question timer: {error}'**
+  String couldNotUpdateQuestionTimer(Object error);
+
   /// No description provided for @quizPreflightTitle.
   ///
   /// In en, this message translates to:

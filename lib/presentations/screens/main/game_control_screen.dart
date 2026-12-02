@@ -13,6 +13,7 @@ import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/question_media_view.dart';
+import 'package:quiz_master/presentations/components/question_countdown_display.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 import 'package:quiz_master/presentations/services/playback_duration_limiter.dart';
@@ -76,9 +77,69 @@ class _GameControlScreenState extends State<GameControlScreen> {
           updatedSession.topicsMetadata[activeTopic] ?? TopicMetadata.init();
       updatedSession = updatedSession
           .switchTopicMetadata(topic: activeTopic, meta: meta.approveActive())
-          .copy(activeTopicGenerator: () => null);
+          .copy(activeTopicGenerator: () => null)
+          .resetQuestionTimer();
     }
     await widget.repo.update(updatedSession.copy(teams: updatedTeams));
+  }
+
+  void _monitorQuestionTimer(GameSession session) {
+    final deadline = session.questionTimerDeadlineEpochMilliseconds;
+    if (_monitoredQuestionTimerDeadline == deadline) return;
+    _monitoredQuestionTimerDeadline = deadline;
+    _questionTimerExpiryMonitor?.cancel();
+    _questionTimerExpiryMonitor = null;
+    if (deadline == null || !session.isQuestionTimerRunning) return;
+    final remaining = deadline - DateTime.now().millisecondsSinceEpoch;
+    _questionTimerExpiryMonitor = Timer(
+      Duration(milliseconds: remaining > 0 ? remaining : 0),
+      () => unawaited(_completeQuestionTimerAtDeadline(deadline)),
+    );
+  }
+
+  Future<void> _completeQuestionTimerAtDeadline(int deadline) async {
+    if (!mounted) return;
+    final result = await widget.repo.read(1);
+    result.fold((latestSession) {
+      if (latestSession.questionTimerDeadlineEpochMilliseconds != deadline ||
+          latestSession.questionTimerRemainingAt() > 0) {
+        return;
+      }
+      unawaited(widget.repo.update(latestSession.completeQuestionTimer()));
+    }, (_) {});
+  }
+
+  Future<void> _toggleQuestionTimer(GameSession session) async {
+    if (session.activeTopic == null) return;
+    final updated = session.isQuestionTimerRunning
+        ? session.pauseQuestionTimer()
+        : session.startQuestionTimer();
+    final result = await widget.repo.update(updated);
+    result.fold(
+      _monitorQuestionTimer,
+      (error) => _showTimerError(error.toString()),
+    );
+  }
+
+  Future<void> _resetQuestionTimer(GameSession session) async {
+    if (session.activeTopic == null) return;
+    final result = await widget.repo.update(session.resetQuestionTimer());
+    result.fold(
+      _monitorQuestionTimer,
+      (error) => _showTimerError(error.toString()),
+    );
+  }
+
+  void _showTimerError(String error) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context)!.couldNotUpdateQuestionTimer(error),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ),
+    );
   }
 
   Future<void> _closeActiveQuestion(GameSession session) async {
@@ -90,7 +151,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
     final completedSession = session
         .withUndoSnapshot()
         .switchTopicMetadata(topic: activeTopic, meta: metadata.approveActive())
-        .copy(activeTopicGenerator: () => null);
+        .copy(activeTopicGenerator: () => null)
+        .resetQuestionTimer();
     await widget.repo.update(completedSession);
   }
 
@@ -98,7 +160,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
     if (!session.canAnnounceWinner) return;
 
     final result = await widget.repo.update(
-      session.withUndoSnapshot().copy(status: GameStatus.finish),
+      session
+          .withUndoSnapshot()
+          .copy(status: GameStatus.finish)
+          .resetQuestionTimer(),
     );
     if (!mounted) return;
     result.fold(
@@ -184,9 +249,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
     }
     debugPrint("Activate ${type.name} question form topic '${topic.title}'");
 
-    final updatedSession = session.withUndoSnapshot().copy(
-      activeTopicGenerator: () => topic,
-    );
+    final updatedSession = session
+        .withUndoSnapshot()
+        .copy(activeTopicGenerator: () => topic)
+        .resetQuestionTimer();
     final activeTopicMetadata =
         updatedSession.topicsMetadata[topic] ?? TopicMetadata.init();
     final result = await widget.repo.update(
@@ -213,6 +279,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
       PlaybackDurationLimiter();
   int _soundtrackRequestGeneration = 0;
   int _activeSoundtrackGeneration = 0;
+  Timer? _questionTimerExpiryMonitor;
+  int? _monitoredQuestionTimerDeadline;
 
   Future<void> _playSoundtrack(
     QuizSoundtrack? soundtrack, {
@@ -388,6 +456,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   @override
   void dispose() {
+    _questionTimerExpiryMonitor?.cancel();
     _projectorControlConnection?.destroy();
     _projectorProcess?.kill();
     _soundtrackDurationLimiter.cancel();
@@ -420,6 +489,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   Widget _onSuccess(BuildContext context, GameSession session) {
+    _monitorQuestionTimer(session);
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     return Shortcuts(
@@ -767,6 +837,41 @@ class _GameControlScreenState extends State<GameControlScreen> {
                     color: statusOnContainerColor,
                   ),
                 ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(l10n.questionTimerLabel),
+                  const SizedBox(width: 12),
+                  QuestionCountdownDisplay(
+                    remainingMilliseconds:
+                        session.questionTimerRemainingMilliseconds,
+                    deadlineEpochMilliseconds:
+                        session.questionTimerDeadlineEpochMilliseconds,
+                    isRunning: session.isQuestionTimerRunning,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: session.isQuestionTimerRunning
+                        ? l10n.pauseQuestionTimer
+                        : l10n.startQuestionTimer,
+                    onPressed: () => _toggleQuestionTimer(session),
+                    icon: Icon(
+                      session.isQuestionTimerRunning
+                          ? Icons.pause_circle_outline
+                          : Icons.play_circle_outline,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.resetQuestionTimer,
+                    onPressed: () => _resetQuestionTimer(session),
+                    icon: const Icon(Icons.restart_alt),
+                  ),
+                ],
               ),
               const Spacer(),
               Text(

@@ -221,6 +221,56 @@ void main() {
       expect(restored.status, GameStatus.inGame);
     });
 
+    test('question timer starts manually, pauses, resumes, and resets', () {
+      final timerSession =
+          GameSession.start(
+            quiz: Quiz(title: 'Timer', topics: {topicA}),
+            scorePointsForEasy: 1,
+            scorePointsForHard: 2,
+            teamNames: const ['Team'],
+            questionTimerDurationSeconds: 60,
+          ).copy(
+            activeTopicGenerator: () => topicA,
+            topicsMetadata: {
+              topicA: TopicMetadata(
+                easyQuestionMetadata: QuestionMetadata.active,
+                hardQuestionMetadata: QuestionMetadata.inGame,
+              ),
+            },
+          );
+      final origin = DateTime.fromMillisecondsSinceEpoch(1000);
+      expect(timerSession.questionTimerRemainingMilliseconds, 60000);
+      expect(timerSession.isQuestionTimerRunning, isFalse);
+
+      final running = timerSession.startQuestionTimer(now: origin);
+      expect(running.questionTimerDeadlineEpochMilliseconds, 61000);
+      expect(running.questionTimerRemainingAt(origin), 60000);
+      expect(running.isQuestionTimerRunning, isTrue);
+
+      final paused = running.pauseQuestionTimer(
+        now: DateTime.fromMillisecondsSinceEpoch(10000),
+      );
+      expect(paused.questionTimerDeadlineEpochMilliseconds, isNull);
+      expect(paused.questionTimerRemainingMilliseconds, 51000);
+      expect(paused.isQuestionTimerRunning, isFalse);
+
+      final resumed = paused.startQuestionTimer(
+        now: DateTime.fromMillisecondsSinceEpoch(20000),
+      );
+      expect(resumed.questionTimerDeadlineEpochMilliseconds, 71000);
+      expect(
+        resumed.questionTimerRemainingAt(
+          DateTime.fromMillisecondsSinceEpoch(71000),
+        ),
+        0,
+      );
+
+      final reset = resumed.resetQuestionTimer();
+      expect(reset.questionTimerDeadlineEpochMilliseconds, isNull);
+      expect(reset.questionTimerRemainingMilliseconds, 60000);
+      expect(reset.isQuestionTimerRunning, isFalse);
+    });
+
     test('keeps only the most recent 20 undo snapshots', () {
       var session = sessionWith(metadata: const {});
       for (
