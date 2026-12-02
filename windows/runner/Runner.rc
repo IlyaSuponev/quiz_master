@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "Ilia Suponev" "\0"
+            VALUE "CompanyName", "Ilya Suponev" "\0"
             VALUE "FileDescription", "QuizMaster" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "quiz_master" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Ilia Suponev. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Ilya Suponev. All rights reserved." "\0"
             VALUE "OriginalFilename", "quiz_master.exe" "\0"
             VALUE "ProductName", "QuizMaster" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

@@ -17,7 +17,7 @@ GitHub Actions разделён на две проверки:
 - Имя и контакт сопровождающего Linux-пакета: `Maintainer` в `packaging/linux/control`.
 - Издатель и версия Windows-установщика: секция `[Setup]` в `packaging/windows/QuizMaster.iss`.
 - Linux application ID: `APPLICATION_ID` в `linux/CMakeLists.txt` (сейчас задан как `com.github.ilyasuponev.quizmaster`, исходя из GitHub-репозитория).
-- Контакт издателя сейчас указан как Ilia Suponev / `suponeff.i@gmail.com`; перед публикацией стоит подтвердить имя и email.
+- Контакт издателя: Ilya Suponev / `suponeff.i@gmail.com`; перед публикацией стоит подтвердить email.
 - Исходная иконка: `assets/icon.png` (512×512 PNG). Она используется для Linux-пакета напрямую и преобразуется в Windows ICO.
 - Windows ICO генерируется в `windows/runner/resources/app_icon.ico` конфигурацией `flutter_launcher_icons` в `pubspec.yaml`; эту иконку также использует Inno Setup.
 

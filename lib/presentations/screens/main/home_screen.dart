@@ -6,6 +6,7 @@ import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/about_app_button.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
 import 'package:quiz_master/presentations/components/dialogs/game_setup_dialog.dart';
@@ -69,6 +70,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings),
           ),
+          const AboutAppButton(),
           IconButton(
             onPressed: () {
               debugPrint("Go to question list screen");

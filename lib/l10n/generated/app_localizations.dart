@@ -104,6 +104,24 @@ abstract class AppLocalizations {
   /// **'QuizMaster'**
   String get appTitle;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer: Ilya Suponev'**
+  String get aboutDeveloper;
+
+  /// No description provided for @appCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright © 2026 Ilya Suponev'**
+  String get appCopyright;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

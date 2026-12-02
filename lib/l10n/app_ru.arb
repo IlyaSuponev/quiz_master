@@ -1,6 +1,9 @@
 {
   "@@locale": "ru",
   "appTitle": "QuizMaster",
+  "about": "О программе",
+  "aboutDeveloper": "Разработчик: Ilya Suponev",
+  "appCopyright": "© 2026 Ilya Suponev",
   "settings": "Настройки",
   "appearance": "Внешний вид",
   "systemDefault": "Как в системе",

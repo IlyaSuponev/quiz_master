@@ -13,6 +13,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'QuizMaster';
 
   @override
+  String get about => 'About';
+
+  @override
+  String get aboutDeveloper => 'Developer: Ilya Suponev';
+
+  @override
+  String get appCopyright => 'Copyright © 2026 Ilya Suponev';
+
+  @override
   String get settings => 'Settings';
 
   @override
