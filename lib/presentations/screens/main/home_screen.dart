@@ -70,6 +70,8 @@ class HomeScreen extends StatelessWidget {
                   settingsController.settings.endSoundtrackMaxDurationSeconds,
               soundtrackFadeOutDurationSeconds:
                   settingsController.settings.soundtrackFadeOutDurationSeconds,
+              presenterShortcutsJson:
+                  settingsController.settings.presenterShortcutsJson,
             ),
           ),
         );
