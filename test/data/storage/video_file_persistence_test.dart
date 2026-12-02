@@ -10,6 +10,7 @@ import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
+import 'package:quiz_master/data/services/cascade_delete_service.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
 import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
@@ -29,6 +30,7 @@ void main() {
   late IsarTopicRepository topicRepository;
   late IsarQuizRepository quizRepository;
   late VideoFileStorage videoStorage;
+  late CascadeDeleteService cascadeDeleteService;
 
   setUpAll(() async {
     final packageConfig = jsonDecode(
@@ -68,6 +70,10 @@ void main() {
     topicRepository = IsarTopicRepository(db: database);
     quizRepository = IsarQuizRepository(
       db: database,
+      videoStorage: videoStorage,
+    );
+    cascadeDeleteService = CascadeDeleteService(
+      database: database,
       videoStorage: videoStorage,
     );
   });
@@ -559,6 +565,196 @@ void main() {
       expect(await managedFile.exists(), isTrue);
     },
   );
+
+  test(
+    'cascade delete removes an unreferenced question and its media',
+    () async {
+      final source = File('${sourceDirectory.path}/cascade-question.mp3');
+      await source.writeAsBytes([22, 23, 24], flush: true);
+      final question = (await questionRepository.create(
+        Question(
+          text: 'Question to cascade',
+          answer: 'Answer',
+          media: QuestionMedia.audioSource(
+            fileName: 'cascade-question.mp3',
+            sourcePath: source.path,
+          ),
+        ),
+      )).getOrThrow();
+      final managedFile = File(
+        '${root.path}/support/quiz_master/media/${question.media!.audioFileId}',
+      );
+
+      expect(
+        (await cascadeDeleteService.cascadeDelete(question)).getOrThrow(),
+        isTrue,
+      );
+      expect((await questionRepository.read(question.id)).isError(), isTrue);
+      expect(await managedFile.exists(), isFalse);
+    },
+  );
+
+  test('cascade delete of a topic keeps questions shared by another topic', () async {
+    final source = File('${sourceDirectory.path}/cascade-shared-question.mp3');
+    await source.writeAsBytes([25, 26, 27], flush: true);
+    final sharedQuestion = (await questionRepository.create(
+      Question(
+        text: 'Shared question',
+        answer: 'Shared answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'cascade-shared-question.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final rootOnlyQuestion = (await questionRepository.create(
+      const Question(text: 'Root-only question', answer: 'Answer'),
+    )).getOrThrow();
+    final otherQuestion = (await questionRepository.create(
+      const Question(text: 'Other question', answer: 'Answer'),
+    )).getOrThrow();
+    final rootTopic = (await topicRepository.create(
+      Topic(
+        title: 'Root topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: rootOnlyQuestion,
+      ),
+    )).getOrThrow();
+    final otherTopic = (await topicRepository.create(
+      Topic(
+        title: 'Other topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: otherQuestion,
+      ),
+    )).getOrThrow();
+    final managedFile = File(
+      '${root.path}/support/quiz_master/media/${sharedQuestion.media!.audioFileId}',
+    );
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(rootTopic)).getOrThrow(),
+      isTrue,
+    );
+    expect((await topicRepository.read(rootTopic.id)).isError(), isTrue);
+    expect(
+      (await questionRepository.read(rootOnlyQuestion.id)).isError(),
+      isTrue,
+    );
+    expect(
+      (await questionRepository.read(sharedQuestion.id)).isSuccess(),
+      isTrue,
+    );
+    expect(await managedFile.exists(), isTrue);
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(otherTopic)).getOrThrow(),
+      isTrue,
+    );
+    expect(
+      (await questionRepository.read(sharedQuestion.id)).isError(),
+      isTrue,
+    );
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('cascade delete of a quiz preserves topics and questions used elsewhere', () async {
+    final sharedSource = File('${sourceDirectory.path}/cascade-shared.mp3');
+    final uniqueSource = File('${sourceDirectory.path}/cascade-unique.mp3');
+    final soundtrackSource = File('${sourceDirectory.path}/cascade-quiz.mp3');
+    await sharedSource.writeAsBytes([28, 29, 30], flush: true);
+    await uniqueSource.writeAsBytes([31, 32, 33], flush: true);
+    await soundtrackSource.writeAsBytes([34, 35, 36], flush: true);
+
+    final sharedQuestion = (await questionRepository.create(
+      Question(
+        text: 'Shared quiz question',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'cascade-shared.mp3',
+          sourcePath: sharedSource.path,
+        ),
+      ),
+    )).getOrThrow();
+    final sharedHardQuestion = (await questionRepository.create(
+      const Question(text: 'Shared hard question', answer: 'Answer'),
+    )).getOrThrow();
+    final uniqueQuestion = (await questionRepository.create(
+      Question(
+        text: 'Unique quiz question',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'cascade-unique.mp3',
+          sourcePath: uniqueSource.path,
+        ),
+      ),
+    )).getOrThrow();
+    final sharedTopic = (await topicRepository.create(
+      Topic(
+        title: 'Shared quiz topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: sharedHardQuestion,
+      ),
+    )).getOrThrow();
+    final uniqueTopic = (await topicRepository.create(
+      Topic(
+        title: 'Unique quiz topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: uniqueQuestion,
+      ),
+    )).getOrThrow();
+    final quizToDelete = (await quizRepository.create(
+      Quiz(
+        title: 'Quiz to cascade',
+        topics: {sharedTopic, uniqueTopic},
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'cascade-quiz.mp3',
+          sourcePath: soundtrackSource.path,
+        ),
+      ),
+    )).getOrThrow();
+    final survivingQuiz = (await quizRepository.create(
+      Quiz(title: 'Surviving quiz', topics: {sharedTopic}),
+    )).getOrThrow();
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(sharedTopic)).isError(),
+      isTrue,
+    );
+    expect(
+      (await cascadeDeleteService.cascadeDelete(sharedQuestion)).isError(),
+      isTrue,
+    );
+
+    final sharedFile = File(
+      '${root.path}/support/quiz_master/media/${sharedQuestion.media!.audioFileId}',
+    );
+    final uniqueFile = File(
+      '${root.path}/support/quiz_master/media/${uniqueQuestion.media!.audioFileId}',
+    );
+    final soundtrackFile = File(
+      '${root.path}/support/quiz_master/media/${quizToDelete.startSoundtrack!.fileId}',
+    );
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(quizToDelete)).getOrThrow(),
+      isTrue,
+    );
+    expect((await quizRepository.read(quizToDelete.id)).isError(), isTrue);
+    expect((await quizRepository.read(survivingQuiz.id)).isSuccess(), isTrue);
+    expect((await topicRepository.read(sharedTopic.id)).isSuccess(), isTrue);
+    expect((await topicRepository.read(uniqueTopic.id)).isError(), isTrue);
+    expect(
+      (await questionRepository.read(sharedQuestion.id)).isSuccess(),
+      isTrue,
+    );
+    expect(
+      (await questionRepository.read(uniqueQuestion.id)).isError(),
+      isTrue,
+    );
+    expect(await sharedFile.exists(), isTrue);
+    expect(await uniqueFile.exists(), isFalse);
+    expect(await soundtrackFile.exists(), isFalse);
+  });
 
   test(
     'quiz schema keeps existing property IDs for backwards compatibility',

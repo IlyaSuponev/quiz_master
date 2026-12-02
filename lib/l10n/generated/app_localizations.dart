@@ -1154,6 +1154,18 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @cascadeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Cascade delete'**
+  String get cascadeDelete;
+
+  /// No description provided for @cascadeDeleteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes “{itemName}” and any related items and media that are not used elsewhere. Shared items will be kept. This action cannot be undone.'**
+  String cascadeDeleteWarning(Object itemName);
+
   /// No description provided for @itemDeleted.
   ///
   /// In en, this message translates to:

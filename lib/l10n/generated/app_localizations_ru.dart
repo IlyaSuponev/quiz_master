@@ -620,6 +620,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
+  String get cascadeDelete => 'Удалить каскадно';
+
+  @override
+  String cascadeDeleteWarning(Object itemName) {
+    return 'Каскадное удаление безвозвратно удалит «$itemName» и связанные с ним объекты и медиафайлы, которые больше нигде не используются. Общие объекты останутся. Это действие нельзя отменить.';
+  }
+
+  @override
   String get itemDeleted => 'Элемент успешно удалён';
 
   @override

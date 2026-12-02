@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
+import 'package:quiz_master/data/services/cascade_delete_service.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
@@ -18,6 +19,9 @@ class TopicListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = IsarTopicRepository(db: IsarDatabase.instance);
+    final cascadeDeleteService = CascadeDeleteService(
+      database: IsarDatabase.instance,
+    );
     final l10n = AppLocalizations.of(context)!;
     final qRepo = IsarQuestionRepository(db: IsarDatabase.instance);
 
@@ -71,6 +75,7 @@ class TopicListScreen extends StatelessWidget {
             repo,
             topic,
             (t) => t.title,
+            cascadeDelete: cascadeDeleteService.cascadeDelete,
           ),
         ),
         cardFabricWithItems: (topic, allTopics) {
@@ -91,6 +96,7 @@ class TopicListScreen extends StatelessWidget {
               repo,
               topic,
               (t) => t.title,
+              cascadeDelete: cascadeDeleteService.cascadeDelete,
             ),
           );
         },

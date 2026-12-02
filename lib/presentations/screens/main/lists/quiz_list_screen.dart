@@ -6,6 +6,7 @@ import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
+import 'package:quiz_master/data/services/cascade_delete_service.dart';
 import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
@@ -32,6 +33,7 @@ class _QuizListScreenState extends State<QuizListScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = IsarQuizRepository(db: _db);
+    final cascadeDeleteService = CascadeDeleteService(database: _db);
     final l10n = AppLocalizations.of(context)!;
     final questionRepo = IsarQuestionRepository(db: _db);
     final topicRepo = IsarTopicRepository(db: _db);
@@ -89,6 +91,7 @@ class _QuizListScreenState extends State<QuizListScreen> {
             repo,
             selectedQuiz,
             (q) => q.title,
+            cascadeDelete: cascadeDeleteService.cascadeDelete,
           ),
         ),
         cardFabricWithItems: (quiz, allQuizzes) {
@@ -116,6 +119,7 @@ class _QuizListScreenState extends State<QuizListScreen> {
               repo,
               selectedQuiz,
               (q) => q.title,
+              cascadeDelete: cascadeDeleteService.cascadeDelete,
             ),
           );
         },

@@ -618,6 +618,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get cascadeDelete => 'Cascade delete';
+
+  @override
+  String cascadeDeleteWarning(Object itemName) {
+    return 'This permanently deletes “$itemName” and any related items and media that are not used elsewhere. Shared items will be kept. This action cannot be undone.';
+  }
+
+  @override
   String get itemDeleted => 'Item deleted successfully';
 
   @override
