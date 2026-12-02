@@ -9,6 +9,7 @@ import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
 import 'package:quiz_master/data/services/cascade_delete_service.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
@@ -399,6 +400,67 @@ void main() {
       );
     }
   });
+
+  test(
+    'built-in samples seed the library and pattern references protect assets',
+    () async {
+      final sampleRepository = IsarMusicSampleRepository(
+        db: database,
+        videoStorage: videoStorage,
+      );
+      await sampleRepository.ensureBuiltIns();
+      final builtIns = await sampleRepository.readAll();
+      expect(
+        builtIns.map((sample) => sample.builtInKey).whereType<String>().toSet(),
+        {'kick', 'snare', 'closed_hat'},
+      );
+      for (final sample in builtIns.where((sample) => sample.isBuiltIn)) {
+        expect(
+          await File(await videoStorage.resolveAudio(sample.fileId)).exists(),
+          isTrue,
+        );
+      }
+
+      final source = File('${sourceDirectory.path}/library-kick.wav');
+      await source.writeAsBytes([3, 4, 5], flush: true);
+      final sample = await sampleRepository.importSample(
+        sourcePath: source.path,
+        fileName: 'library-kick.wav',
+      );
+      const patternSource = '''
+tempo 120
+bars 1
+K = kick
+---
+K9 . . . . . . . . . . . . . . .
+''';
+      final quiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Uses library sample',
+          startSoundtrack: QuizSoundtrack(
+            fileName: 'Library pattern',
+            pattern: MusicPatternSoundtrack(
+              source: patternSource,
+              samples: {
+                'kick': MusicPatternSample(
+                  fileName: sample.fileName,
+                  fileId: sample.fileId,
+                ),
+              },
+            ),
+          ),
+        ),
+      )).getOrThrow();
+      final managedSample = File(
+        await videoStorage.resolveAudio(sample.fileId),
+      );
+
+      await sampleRepository.deleteSample(sample);
+      expect(await managedSample.exists(), isTrue);
+      await quizRepository.delete(quiz);
+      expect(await managedSample.exists(), isFalse);
+    },
+  );
 
   test(
     'custom pattern samples persist and are cleaned up with their quiz',

@@ -1,13 +1,20 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
+import 'package:quiz_master/domain/models/music_sample.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/music/music_pattern.dart';
 import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/music_sample_picker_dialog.dart';
 
 class MusicPatternEditorDialog extends StatefulWidget {
-  const MusicPatternEditorDialog({super.key, this.initialSoundtrack});
+  const MusicPatternEditorDialog({
+    super.key,
+    required this.sampleCatalog,
+    this.initialSoundtrack,
+  });
 
+  final MusicSampleCatalog sampleCatalog;
   final QuizSoundtrack? initialSoundtrack;
 
   @override
@@ -28,17 +35,6 @@ bars 1
 K = kick
 ---
 K8 . . . . . . . . . . . . . . .''';
-  static const _sampleExtensions = [
-    'aac',
-    'flac',
-    'm4a',
-    'mp3',
-    'oga',
-    'ogg',
-    'opus',
-    'wav',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -86,20 +82,18 @@ K8 . . . . . . . . . . . . . . .''';
   Future<void> _pickSample(String name) async {
     final l10n = AppLocalizations.of(context)!;
     try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: _sampleExtensions,
+      final selected = await showDialog<MusicSample>(
+        context: context,
+        builder: (context) => MusicSamplePickerDialog(
+          catalog: widget.sampleCatalog,
+          selectedFileId: _samples[name]?.fileId,
+        ),
       );
-      if (file == null) return;
-      final sourcePath = file.path;
-      if (sourcePath == null) {
-        _showMessage(l10n.mediaUnavailable);
-        return;
-      }
+      if (selected == null || !mounted) return;
       setState(() {
         _samples[name] = MusicPatternSample(
-          fileName: file.name,
-          sourcePath: sourcePath,
+          fileName: selected.fileName,
+          fileId: selected.fileId,
         );
       });
     } catch (error) {

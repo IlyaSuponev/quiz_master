@@ -39,6 +39,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/music_samples/
 
 flutter_launcher_icons:
   windows:

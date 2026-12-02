@@ -488,6 +488,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createMusicPattern => 'Создать или изменить паттерн';
 
   @override
+  String get musicSampleLibrary => 'Музыкальные семплы';
+
+  @override
+  String get musicSamplesLoadError =>
+      'Не удалось загрузить библиотеку семплов.';
+
+  @override
+  String get musicSampleLibraryEmpty => 'Библиотека семплов пуста.';
+
+  @override
+  String get noMusicSamplesAvailable =>
+      'Нет доступных семплов. Добавьте их через экран «Музыкальные семплы» на главной странице.';
+
+  @override
+  String get addMusicSample => 'Добавить семпл';
+
+  @override
+  String get builtInSample => 'Встроенный';
+
+  @override
+  String get sampleKick => 'Бочка (kick)';
+
+  @override
+  String get sampleSnare => 'Малый барабан (snare)';
+
+  @override
+  String get sampleClosedHat => 'Закрытый хай-хэт';
+
+  @override
+  String get removeSample => 'Удалить семпл';
+
+  @override
+  String removeSampleConfirmation(Object sampleName) {
+    return 'Удалить «$sampleName» из библиотеки? Семпл останется доступным в уже созданных паттернах.';
+  }
+
+  @override
   String get musicPatternEditorTitle => 'Музыкальный паттерн';
 
   @override

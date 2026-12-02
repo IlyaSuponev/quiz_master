@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
+import 'package:quiz_master/domain/models/music_sample.dart';
+import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/music_pattern_editor_dialog.dart';
 
 void main() {
-  testWidgets('shows parse errors and requires a sample for each declaration', (
+  testWidgets('selects a ready sample and rejects invalid notation', (
     tester,
   ) async {
+    QuizSoundtrack? savedPattern;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -15,10 +19,12 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showDialog<void>(
+              onPressed: () => showDialog<QuizSoundtrack>(
                 context: context,
-                builder: (_) => const MusicPatternEditorDialog(),
-              ),
+                builder: (_) => MusicPatternEditorDialog(
+                  sampleCatalog: _FakeMusicSampleCatalog(),
+                ),
+              ).then((pattern) => savedPattern = pattern),
               child: const Text('Open editor'),
             ),
           ),
@@ -43,9 +49,30 @@ K8 . . . . . . . . . . . . . . .''');
     expect(find.text('Pattern syntax is invalid'), findsNothing);
     expect(find.text('No sample selected'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Choose sample'));
+    await tester.tap(find.text('Choose sample'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kick'), findsOneWidget);
+    await tester.tap(find.text('Kick'));
+    await tester.pumpAndSettle();
+    expect(find.text('kick.wav'), findsOneWidget);
+
     await tester.tap(find.text('Save pattern'));
     await tester.pumpAndSettle();
-    expect(find.text('Choose an audio sample for: kick'), findsOneWidget);
+    expect(savedPattern?.pattern?.samples['kick']?.fileId, 'builtin-kick.wav');
     expect(tester.takeException(), isNull);
   });
+}
+
+class _FakeMusicSampleCatalog implements MusicSampleCatalog {
+  @override
+  Future<List<MusicSample>> readAll() async => const [
+    MusicSample(
+      id: 1,
+      name: 'Kick',
+      fileName: 'kick.wav',
+      fileId: 'builtin-kick.wav',
+      builtInKey: 'kick',
+    ),
+  ];
 }

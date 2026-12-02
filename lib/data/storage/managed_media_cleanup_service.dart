@@ -4,6 +4,7 @@ import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
+import 'package:quiz_master/data/dtos/music_sample_dto.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
@@ -36,6 +37,10 @@ class ManagedMediaCleanupService {
       if (questionStillUsesFile) return false;
 
       if (type == QuestionMediaType.audio) {
+        final librarySamples = await isar.musicSampleDtos.where().findAll();
+        if (librarySamples.any((sample) => sample.fileId == fileId)) {
+          return false;
+        }
         final quizzes = await isar.quizDtos.where().findAll();
         return !quizzes.any((quiz) {
           if (quiz.trackQuestionSoundtrackFileId == fileId ||

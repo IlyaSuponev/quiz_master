@@ -14,6 +14,7 @@ import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/question_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/quiz_list_screen.dart';
+import 'package:quiz_master/presentations/screens/main/lists/music_sample_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/topic_list_screen.dart';
 import 'package:quiz_master/presentations/controllers/settings_controller.dart';
 import 'package:quiz_master/presentations/screens/main/settings_screen.dart';
@@ -43,6 +44,18 @@ class HomeScreen extends StatelessWidget {
             },
             tooltip: l10n.quizList,
             icon: const Icon(Icons.quiz),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MusicSampleListScreen(),
+                ),
+              );
+            },
+            tooltip: l10n.musicSampleLibrary,
+            icon: const Icon(Icons.graphic_eq),
           ),
           IconButton(
             onPressed: () {

@@ -1,5 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
@@ -302,6 +304,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     final soundtrack = await showDialog<QuizSoundtrack>(
       context: context,
       builder: (context) => MusicPatternEditorDialog(
+        sampleCatalog: IsarMusicSampleRepository(db: IsarDatabase.instance),
         initialSoundtrack: current?.pattern == null ? null : current,
       ),
     );

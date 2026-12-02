@@ -980,6 +980,72 @@ abstract class AppLocalizations {
   /// **'Create or edit pattern'**
   String get createMusicPattern;
 
+  /// No description provided for @musicSampleLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Music samples'**
+  String get musicSampleLibrary;
+
+  /// No description provided for @musicSamplesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the sample library.'**
+  String get musicSamplesLoadError;
+
+  /// No description provided for @musicSampleLibraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample library is empty.'**
+  String get musicSampleLibraryEmpty;
+
+  /// No description provided for @noMusicSamplesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples are available. Add samples from the Music samples screen on Home.'**
+  String get noMusicSamplesAvailable;
+
+  /// No description provided for @addMusicSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample'**
+  String get addMusicSample;
+
+  /// No description provided for @builtInSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get builtInSample;
+
+  /// No description provided for @sampleKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Kick'**
+  String get sampleKick;
+
+  /// No description provided for @sampleSnare.
+  ///
+  /// In en, this message translates to:
+  /// **'Snare'**
+  String get sampleSnare;
+
+  /// No description provided for @sampleClosedHat.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed hi-hat'**
+  String get sampleClosedHat;
+
+  /// No description provided for @removeSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample'**
+  String get removeSample;
+
+  /// No description provided for @removeSampleConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {sampleName} from the sample library? Existing patterns that use it will continue to work.'**
+  String removeSampleConfirmation(Object sampleName);
+
   /// No description provided for @musicPatternEditorTitle.
   ///
   /// In en, this message translates to:

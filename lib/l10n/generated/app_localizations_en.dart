@@ -489,6 +489,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createMusicPattern => 'Create or edit pattern';
 
   @override
+  String get musicSampleLibrary => 'Music samples';
+
+  @override
+  String get musicSamplesLoadError => 'Could not load the sample library.';
+
+  @override
+  String get musicSampleLibraryEmpty => 'The sample library is empty.';
+
+  @override
+  String get noMusicSamplesAvailable =>
+      'No samples are available. Add samples from the Music samples screen on Home.';
+
+  @override
+  String get addMusicSample => 'Add sample';
+
+  @override
+  String get builtInSample => 'Built-in';
+
+  @override
+  String get sampleKick => 'Kick';
+
+  @override
+  String get sampleSnare => 'Snare';
+
+  @override
+  String get sampleClosedHat => 'Closed hi-hat';
+
+  @override
+  String get removeSample => 'Remove sample';
+
+  @override
+  String removeSampleConfirmation(Object sampleName) {
+    return 'Remove $sampleName from the sample library? Existing patterns that use it will continue to work.';
+  }
+
+  @override
   String get musicPatternEditorTitle => 'Music pattern';
 
   @override
