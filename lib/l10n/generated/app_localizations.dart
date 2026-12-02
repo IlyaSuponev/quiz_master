@@ -1706,6 +1706,78 @@ abstract class AppLocalizations {
   /// **'Delete error: {error}'**
   String deleteError(Object error);
 
+  /// No description provided for @presenterShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Presenter keyboard shortcuts'**
+  String get presenterShortcutsTitle;
+
+  /// No description provided for @presenterShortcutsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts work only in the game-control window. They are ignored while typing or when a dialog is open.'**
+  String get presenterShortcutsDescription;
+
+  /// No description provided for @shortcutActivateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the focused question'**
+  String get shortcutActivateQuestion;
+
+  /// No description provided for @shortcutCloseQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the active question'**
+  String get shortcutCloseQuestion;
+
+  /// No description provided for @shortcutToggleTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start or pause the question timer'**
+  String get shortcutToggleTimer;
+
+  /// No description provided for @shortcutResetTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the question timer'**
+  String get shortcutResetTimer;
+
+  /// No description provided for @shortcutPlayStartSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the start sound'**
+  String get shortcutPlayStartSound;
+
+  /// No description provided for @shortcutStopSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the current sound'**
+  String get shortcutStopSound;
+
+  /// No description provided for @recordPresenterShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Record shortcut'**
+  String get recordPresenterShortcut;
+
+  /// No description provided for @pressShortcutNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the key or key combination to use.'**
+  String get pressShortcutNow;
+
+  /// No description provided for @shortcutConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This shortcut conflicts with another action or reserved Undo/Redo keys.'**
+  String get shortcutConflict;
+
+  /// No description provided for @resetPresenterShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default shortcuts'**
+  String get resetPresenterShortcuts;
+
   /// No description provided for @questionTimerDuration.
   ///
   /// In en, this message translates to:

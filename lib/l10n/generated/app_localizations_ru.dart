@@ -915,6 +915,44 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get presenterShortcutsTitle => 'Горячие клавиши ведущего';
+
+  @override
+  String get presenterShortcutsDescription =>
+      'Клавиши работают только в окне ведущего и игнорируются при вводе текста и в открытых диалогах.';
+
+  @override
+  String get shortcutActivateQuestion => 'Открыть вопрос в фокусе';
+
+  @override
+  String get shortcutCloseQuestion => 'Закрыть активный вопрос';
+
+  @override
+  String get shortcutToggleTimer => 'Запустить или приостановить таймер';
+
+  @override
+  String get shortcutResetTimer => 'Сбросить таймер вопроса';
+
+  @override
+  String get shortcutPlayStartSound => 'Воспроизвести звук начала';
+
+  @override
+  String get shortcutStopSound => 'Остановить текущий звук';
+
+  @override
+  String get recordPresenterShortcut => 'Записать сочетание клавиш';
+
+  @override
+  String get pressShortcutNow => 'Нажмите клавишу или сочетание клавиш.';
+
+  @override
+  String get shortcutConflict =>
+      'Это сочетание уже используется или зарезервировано для отмены/повтора.';
+
+  @override
+  String get resetPresenterShortcuts => 'Вернуть сочетания по умолчанию';
+
+  @override
   String get questionTimerDuration => 'Длительность таймера вопроса';
 
   @override

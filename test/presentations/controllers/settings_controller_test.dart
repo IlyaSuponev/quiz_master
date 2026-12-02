@@ -125,6 +125,26 @@ void main() {
       },
     );
 
+    test(
+      'persists presenter shortcuts and preserves them in later updates',
+      () async {
+        final repository = _InMemorySettingsRepository();
+        final controller = SettingsController(
+          repository: repository,
+          initialSettings: const Settings.system(),
+        );
+        const shortcuts = '{"activateQuestion":{"key":13}}';
+
+        await controller.setPresenterShortcutsJson(shortcuts);
+        await controller.setThemeMode(ThemeMode.dark);
+
+        expect(controller.settings.presenterShortcutsJson, shortcuts);
+        expect(repository.savedSettings?.presenterShortcutsJson, shortcuts);
+        expect(controller.settings.themeMode, ThemeMode.dark);
+        controller.dispose();
+      },
+    );
+
     test('persists the selected language without changing the theme', () async {
       final repository = _InMemorySettingsRepository();
       final controller = SettingsController(

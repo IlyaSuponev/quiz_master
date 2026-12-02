@@ -912,6 +912,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get presenterShortcutsTitle => 'Presenter keyboard shortcuts';
+
+  @override
+  String get presenterShortcutsDescription =>
+      'Shortcuts work only in the game-control window. They are ignored while typing or when a dialog is open.';
+
+  @override
+  String get shortcutActivateQuestion => 'Open the focused question';
+
+  @override
+  String get shortcutCloseQuestion => 'Close the active question';
+
+  @override
+  String get shortcutToggleTimer => 'Start or pause the question timer';
+
+  @override
+  String get shortcutResetTimer => 'Reset the question timer';
+
+  @override
+  String get shortcutPlayStartSound => 'Play the start sound';
+
+  @override
+  String get shortcutStopSound => 'Stop the current sound';
+
+  @override
+  String get recordPresenterShortcut => 'Record shortcut';
+
+  @override
+  String get pressShortcutNow => 'Press the key or key combination to use.';
+
+  @override
+  String get shortcutConflict =>
+      'This shortcut conflicts with another action or reserved Undo/Redo keys.';
+
+  @override
+  String get resetPresenterShortcuts => 'Restore default shortcuts';
+
+  @override
   String get questionTimerDuration => 'Question timer duration';
 
   @override
