@@ -416,7 +416,7 @@ void main() {
       );
       for (final sample in builtIns.where((sample) => sample.isBuiltIn)) {
         expect(
-          await File(await videoStorage.resolveAudio(sample.fileId)).exists(),
+          await File(await videoStorage.resolveAudio(sample.fileId!)).exists(),
           isTrue,
         );
       }
@@ -434,6 +434,24 @@ K = kick
 ---
 K9 . . . . . . . . . . . . . . .
 ''';
+      final reusablePattern = await sampleRepository.savePattern(
+        name: 'Reusable drum pattern',
+        pattern: MusicPatternSoundtrack(
+          source: patternSource,
+          samples: {
+            'kick': MusicPatternSample(
+              fileName: sample.fileName,
+              fileId: sample.fileId!,
+            ),
+          },
+        ),
+      );
+      final reloadedPattern = (await sampleRepository.readAll()).singleWhere(
+        (item) => item.id == reusablePattern.id,
+      );
+      expect(reloadedPattern.pattern?.source, patternSource);
+      expect(reloadedPattern.isPattern, isTrue);
+
       final quiz = (await quizRepository.create(
         Quiz.empty(
           title: 'Uses library sample',
@@ -444,7 +462,7 @@ K9 . . . . . . . . . . . . . . .
               samples: {
                 'kick': MusicPatternSample(
                   fileName: sample.fileName,
-                  fileId: sample.fileId,
+                  fileId: sample.fileId!,
                 ),
               },
             ),
@@ -452,10 +470,12 @@ K9 . . . . . . . . . . . . . . .
         ),
       )).getOrThrow();
       final managedSample = File(
-        await videoStorage.resolveAudio(sample.fileId),
+        await videoStorage.resolveAudio(sample.fileId!),
       );
 
       await sampleRepository.deleteSample(sample);
+      expect(await managedSample.exists(), isTrue);
+      await sampleRepository.deleteSample(reusablePattern);
       expect(await managedSample.exists(), isTrue);
       await quizRepository.delete(quiz);
       expect(await managedSample.exists(), isFalse);

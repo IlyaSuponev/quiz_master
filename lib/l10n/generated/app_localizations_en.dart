@@ -517,6 +517,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sampleClosedHat => 'Closed hi-hat';
 
   @override
+  String get savedPattern => 'Pattern';
+
+  @override
+  String savedPatternDescription(int tempo, int bars) {
+    return 'Pattern · $tempo BPM · $bars bars';
+  }
+
+  @override
+  String get samplePreviewRepeatHint =>
+      'Sample previews repeat with a short pause until you stop them.';
+
+  @override
+  String get chooseSoundtrack => 'Choose a sound';
+
+  @override
+  String get chooseAudioFile => 'Choose audio file…';
+
+  @override
+  String get previewPattern => 'Preview pattern';
+
+  @override
+  String get stopPreview => 'Stop preview';
+
+  @override
+  String get savePatternAndAddToLibrary => 'Save pattern for reuse';
+
+  @override
   String get removeSample => 'Remove sample';
 
   @override

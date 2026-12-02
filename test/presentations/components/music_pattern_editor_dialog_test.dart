@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/domain/models/music_sample.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/music_pattern_editor_dialog.dart';
 
@@ -11,6 +12,7 @@ void main() {
     tester,
   ) async {
     QuizSoundtrack? savedPattern;
+    final catalog = _FakeMusicSampleCatalog();
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -21,9 +23,8 @@ void main() {
             body: TextButton(
               onPressed: () => showDialog<QuizSoundtrack>(
                 context: context,
-                builder: (_) => MusicPatternEditorDialog(
-                  sampleCatalog: _FakeMusicSampleCatalog(),
-                ),
+                builder: (_) =>
+                    MusicPatternEditorDialog(sampleCatalog: catalog),
               ).then((pattern) => savedPattern = pattern),
               child: const Text('Open editor'),
             ),
@@ -57,14 +58,35 @@ K8 . . . . . . . . . . . . . . .''');
     await tester.pumpAndSettle();
     expect(find.text('kick.wav'), findsOneWidget);
 
-    await tester.tap(find.text('Save pattern'));
+    await tester.tap(find.text('Save pattern for reuse'));
     await tester.pumpAndSettle();
     expect(savedPattern?.pattern?.samples['kick']?.fileId, 'builtin-kick.wav');
+    expect(catalog.savedPattern?.source, savedPattern?.pattern?.source);
+    expect(catalog.savedName, 'Custom pattern');
     expect(tester.takeException(), isNull);
   });
 }
 
 class _FakeMusicSampleCatalog implements MusicSampleCatalog {
+  MusicPatternSoundtrack? savedPattern;
+  String? savedName;
+
+  @override
+  Future<MusicSample> savePattern({
+    required String name,
+    required MusicPatternSoundtrack pattern,
+  }) async {
+    savedName = name;
+    savedPattern = pattern;
+    return MusicSample(
+      id: 2,
+      name: name,
+      fileName: 'pattern',
+      fileId: null,
+      pattern: pattern,
+    );
+  }
+
   @override
   Future<List<MusicSample>> readAll() async => const [
     MusicSample(

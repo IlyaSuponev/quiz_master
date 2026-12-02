@@ -29,6 +29,11 @@ const MusicSampleDtoSchema = CollectionSchema(
       type: IsarType.string,
     ),
     r'name': PropertySchema(id: 3, name: r'name', type: IsarType.string),
+    r'zzPatternJson': PropertySchema(
+      id: 4,
+      name: r'zzPatternJson',
+      type: IsarType.string,
+    ),
   },
 
   estimateSize: _musicSampleDtoEstimateSize,
@@ -58,9 +63,20 @@ int _musicSampleDtoEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
-  bytesCount += 3 + object.fileId.length * 3;
+  {
+    final value = object.fileId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.fileName.length * 3;
   bytesCount += 3 + object.name.length * 3;
+  {
+    final value = object.zzPatternJson;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -74,6 +90,7 @@ void _musicSampleDtoSerialize(
   writer.writeString(offsets[1], object.fileId);
   writer.writeString(offsets[2], object.fileName);
   writer.writeString(offsets[3], object.name);
+  writer.writeString(offsets[4], object.zzPatternJson);
 }
 
 MusicSampleDto _musicSampleDtoDeserialize(
@@ -84,10 +101,11 @@ MusicSampleDto _musicSampleDtoDeserialize(
 ) {
   final object = MusicSampleDto();
   object.builtInKey = reader.readStringOrNull(offsets[0]);
-  object.fileId = reader.readString(offsets[1]);
+  object.fileId = reader.readStringOrNull(offsets[1]);
   object.fileName = reader.readString(offsets[2]);
   object.id = id;
   object.name = reader.readString(offsets[3]);
+  object.zzPatternJson = reader.readStringOrNull(offsets[4]);
   return object;
 }
 
@@ -101,11 +119,13 @@ P _musicSampleDtoDeserializeProp<P>(
     case 0:
       return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
       return (reader.readString(offset)) as P;
     case 3:
       return (reader.readString(offset)) as P;
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -373,7 +393,25 @@ extension MusicSampleDtoQueryFilter
   }
 
   QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
-  fileIdEqualTo(String value, {bool caseSensitive = true}) {
+  fileIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'fileId'),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  fileIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'fileId'),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  fileIdEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
@@ -387,7 +425,7 @@ extension MusicSampleDtoQueryFilter
 
   QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
   fileIdGreaterThan(
-    String value, {
+    String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
@@ -405,7 +443,7 @@ extension MusicSampleDtoQueryFilter
 
   QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
   fileIdLessThan(
-    String value, {
+    String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
@@ -423,8 +461,8 @@ extension MusicSampleDtoQueryFilter
 
   QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
   fileIdBetween(
-    String lower,
-    String upper, {
+    String? lower,
+    String? upper, {
     bool includeLower = true,
     bool includeUpper = true,
     bool caseSensitive = true,
@@ -849,6 +887,165 @@ extension MusicSampleDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zzPatternJson'),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zzPatternJson'),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzPatternJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzPatternJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzPatternJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzPatternJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zzPatternJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zzPatternJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zzPatternJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zzPatternJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'zzPatternJson', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterFilterCondition>
+  zzPatternJsonIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'zzPatternJson', value: ''),
+      );
+    });
+  }
 }
 
 extension MusicSampleDtoQueryObject
@@ -908,6 +1105,20 @@ extension MusicSampleDtoQuerySortBy
   QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterSortBy>
+  sortByZzPatternJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzPatternJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterSortBy>
+  sortByZzPatternJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzPatternJson', Sort.desc);
     });
   }
 }
@@ -977,6 +1188,20 @@ extension MusicSampleDtoQuerySortThenBy
       return query.addSortBy(r'name', Sort.desc);
     });
   }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterSortBy>
+  thenByZzPatternJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzPatternJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QAfterSortBy>
+  thenByZzPatternJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzPatternJson', Sort.desc);
+    });
+  }
 }
 
 extension MusicSampleDtoQueryWhereDistinct
@@ -1012,6 +1237,16 @@ extension MusicSampleDtoQueryWhereDistinct
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
     });
   }
+
+  QueryBuilder<MusicSampleDto, MusicSampleDto, QDistinct>
+  distinctByZzPatternJson({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'zzPatternJson',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
 }
 
 extension MusicSampleDtoQueryProperty
@@ -1028,7 +1263,7 @@ extension MusicSampleDtoQueryProperty
     });
   }
 
-  QueryBuilder<MusicSampleDto, String, QQueryOperations> fileIdProperty() {
+  QueryBuilder<MusicSampleDto, String?, QQueryOperations> fileIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fileId');
     });
@@ -1043,6 +1278,13 @@ extension MusicSampleDtoQueryProperty
   QueryBuilder<MusicSampleDto, String, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
+    });
+  }
+
+  QueryBuilder<MusicSampleDto, String?, QQueryOperations>
+  zzPatternJsonProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzPatternJson');
     });
   }
 }

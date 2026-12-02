@@ -38,7 +38,11 @@ class ManagedMediaCleanupService {
 
       if (type == QuestionMediaType.audio) {
         final librarySamples = await isar.musicSampleDtos.where().findAll();
-        if (librarySamples.any((sample) => sample.fileId == fileId)) {
+        if (librarySamples.any(
+          (sample) =>
+              sample.fileId == fileId ||
+              _savedPatternUsesAudio(sample.zzPatternJson, fileId),
+        )) {
           return false;
         }
         final quizzes = await isar.quizDtos.where().findAll();
@@ -69,6 +73,16 @@ class ManagedMediaCleanupService {
       }
     } catch (_) {
       // Keeping an orphaned managed file is safer than reporting a failed record deletion.
+    }
+  }
+
+  bool _savedPatternUsesAudio(String? json, String fileId) {
+    if (json == null) return false;
+    try {
+      return MusicPatternSoundtrack.fromJson(jsonDecode(json)).samples.values
+          .any((sample) => sample.fileId == fileId);
+    } on Object {
+      return true;
     }
   }
 

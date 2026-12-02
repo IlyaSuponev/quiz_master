@@ -43,6 +43,31 @@ H3 . H5 . H3 . H5 . H3 . H5 . H3 . H5 .
       );
     });
 
+    test('rejects declarations without a separator and pattern rows', () {
+      expect(
+        () => MusicPatternParser.parse('''K = kick
+KZ = low-kick'''),
+        throwsA(isA<MusicPatternFormatException>()),
+      );
+    });
+
+    test('accepts multi-character sample aliases', () {
+      final pattern = MusicPatternParser.parse('''
+tempo 120
+bars 1
+K = kick
+KZ = low-kick
+---
+K9 . . . KZ7 . . . K9 . . . KZ1 . . .
+''');
+
+      expect(pattern.sampleAliases, {'K': 'kick', 'KZ': 'low-kick'});
+      expect(
+        pattern.hits.map((hit) => (hit.sampleAlias, hit.strength)).toList(),
+        [('K', 9), ('KZ', 7), ('K', 9), ('KZ', 1)],
+      );
+    });
+
     test('defaults tempo and bar count and accepts the strength range', () {
       final pattern = MusicPatternParser.parse('''
 K = kick

@@ -51,7 +51,9 @@ class _MusicSamplePickerDialogState extends State<MusicSamplePickerDialog> {
             if (snapshot.hasError) {
               return Text(l10n.musicSamplesLoadError);
             }
-            final samples = snapshot.data ?? const <MusicSample>[];
+            final samples = (snapshot.data ?? const <MusicSample>[])
+                .where((sample) => sample.isAudioSample)
+                .toList();
             if (samples.isEmpty) return Text(l10n.noMusicSamplesAvailable);
             return ListView.builder(
               shrinkWrap: true,

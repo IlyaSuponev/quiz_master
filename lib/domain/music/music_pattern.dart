@@ -36,7 +36,7 @@ class MusicPatternHit {
   /// Zero-based parallel lane (pattern row).
   final int lane;
 
-  /// One-character symbol resolved through [MusicPattern.sampleAliases].
+  /// Sample alias resolved through [MusicPattern.sampleAliases].
   final String sampleAlias;
 
   /// User-facing strength in the inclusive range 1–9.
@@ -84,9 +84,9 @@ class MusicPatternParser {
   static final RegExp _tempoCommand = RegExp(r'^tempo\s+(\d+)$');
   static final RegExp _barsCommand = RegExp(r'^bars\s+(\d+)$');
   static final RegExp _aliasDeclaration = RegExp(
-    r'^([A-Z])\s*=\s*([A-Za-z][A-Za-z0-9_-]*)$',
+    r'^([A-Z][A-Z0-9_]{0,7})\s*=\s*([A-Za-z][A-Za-z0-9_-]*)$',
   );
-  static final RegExp _hit = RegExp(r'^([A-Z])([1-9])$');
+  static final RegExp _hit = RegExp(r'^([A-Z][A-Z0-9_]{0,7})([1-9])$');
 
   static MusicPattern parse(String source) {
     final lines = source.split('\n');

@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
@@ -6,10 +7,16 @@ import 'package:quiz_master/data/storage/managed_media_cleanup_service.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/music_sample.dart';
 import 'package:quiz_master/domain/models/question.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:result_dart/result_dart.dart';
 
 abstract interface class MusicSampleCatalog {
   Future<List<MusicSample>> readAll();
+
+  Future<MusicSample> savePattern({
+    required String name,
+    required MusicPatternSoundtrack pattern,
+  });
 }
 
 class BuiltInMusicSample {
@@ -117,6 +124,54 @@ class IsarMusicSampleRepository implements MusicSampleCatalog {
     }
   }
 
+  @override
+  Future<MusicSample> savePattern({
+    required String name,
+    required MusicPatternSoundtrack pattern,
+  }) async {
+    pattern.validatedPattern;
+    final title = name.trim();
+    if (title.isEmpty) throw const FormatException('Pattern name is required.');
+    final item = MusicSample(
+      id: 0,
+      name: title,
+      fileName: 'pattern',
+      fileId: null,
+      pattern: pattern,
+    );
+    final oldPattern = (await readAll())
+        .where(
+          (sample) =>
+              sample.isPattern &&
+              sample.name.toLowerCase() == title.toLowerCase(),
+        )
+        .firstOrNull;
+    final result = await db.execute<MusicSample>((isar) async {
+      final dto = MusicSampleDto.fromDomain(item);
+      if (oldPattern != null) dto.id = oldPattern.id;
+      await isar.writeTxn(() => isar.musicSampleDtos.put(dto));
+      return dto.domain;
+    });
+    final saved = result.fold((value) => value, (error) => throw error);
+    if (oldPattern?.pattern != null) {
+      final retainedIds = {
+        for (final sample in pattern.samples.values)
+          if (sample.fileId != null) sample.fileId!,
+      };
+      final oldIds = {
+        for (final sample in oldPattern!.pattern!.samples.values)
+          if (sample.fileId != null) sample.fileId!,
+      };
+      for (final fileId in oldIds.difference(retainedIds)) {
+        await _mediaCleanup.deleteIfUnreferenced(
+          type: QuestionMediaType.audio,
+          fileId: fileId,
+        );
+      }
+    }
+    return saved;
+  }
+
   Future<void> deleteSample(MusicSample sample) async {
     if (sample.isBuiltIn) {
       throw StateError('Built-in samples cannot be removed.');
@@ -128,10 +183,18 @@ class IsarMusicSampleRepository implements MusicSampleCatalog {
     });
     final deleted = result.fold((value) => value, (error) => throw error);
     if (deleted) {
-      await _mediaCleanup.deleteIfUnreferenced(
-        type: QuestionMediaType.audio,
-        fileId: sample.fileId,
-      );
+      final fileIds = <String>{
+        if (sample.fileId != null) sample.fileId!,
+        if (sample.pattern != null)
+          for (final patternSample in sample.pattern!.samples.values)
+            if (patternSample.fileId != null) patternSample.fileId!,
+      };
+      for (final fileId in fileIds) {
+        await _mediaCleanup.deleteIfUnreferenced(
+          type: QuestionMediaType.audio,
+          fileId: fileId,
+        );
+      }
     }
   }
 

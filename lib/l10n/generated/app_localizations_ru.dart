@@ -517,6 +517,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sampleClosedHat => 'Закрытый хай-хэт';
 
   @override
+  String get savedPattern => 'Паттерн';
+
+  @override
+  String savedPatternDescription(int tempo, int bars) {
+    return 'Паттерн · $tempo BPM · тактов: $bars';
+  }
+
+  @override
+  String get samplePreviewRepeatHint =>
+      'Семпл повторяется с короткой паузой. Нажмите «Стоп», чтобы завершить прослушивание.';
+
+  @override
+  String get chooseSoundtrack => 'Выберите звук';
+
+  @override
+  String get chooseAudioFile => 'Выбрать аудиофайл…';
+
+  @override
+  String get previewPattern => 'Прослушать паттерн';
+
+  @override
+  String get stopPreview => 'Остановить';
+
+  @override
+  String get savePatternAndAddToLibrary =>
+      'Сохранить паттерн для повторного использования';
+
+  @override
   String get removeSample => 'Удалить семпл';
 
   @override

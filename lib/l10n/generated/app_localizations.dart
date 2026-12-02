@@ -1034,6 +1034,54 @@ abstract class AppLocalizations {
   /// **'Closed hi-hat'**
   String get sampleClosedHat;
 
+  /// No description provided for @savedPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get savedPattern;
+
+  /// No description provided for @savedPatternDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern · {tempo} BPM · {bars} bars'**
+  String savedPatternDescription(int tempo, int bars);
+
+  /// No description provided for @samplePreviewRepeatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample previews repeat with a short pause until you stop them.'**
+  String get samplePreviewRepeatHint;
+
+  /// No description provided for @chooseSoundtrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sound'**
+  String get chooseSoundtrack;
+
+  /// No description provided for @chooseAudioFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose audio file…'**
+  String get chooseAudioFile;
+
+  /// No description provided for @previewPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview pattern'**
+  String get previewPattern;
+
+  /// No description provided for @stopPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop preview'**
+  String get stopPreview;
+
+  /// No description provided for @savePatternAndAddToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pattern for reuse'**
+  String get savePatternAndAddToLibrary;
+
   /// No description provided for @removeSample.
   ///
   /// In en, this message translates to:
