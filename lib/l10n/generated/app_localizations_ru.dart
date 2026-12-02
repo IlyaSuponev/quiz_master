@@ -529,6 +529,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sampleLowTom => 'Низкий том (low tom)';
 
   @override
+  String get samplePianoC4 => 'Пианино C4';
+
+  @override
+  String get sampleTrumpetC4 => 'Труба C4';
+
+  @override
+  String get sampleTromboneG3 => 'Тромбон G3';
+
+  @override
+  String get sampleFluteC5 => 'Флейта C5';
+
+  @override
+  String get sampleMarimbaC5 => 'Маримба C5';
+
+  @override
+  String get sampleStringsC4 => 'Струнные C4';
+
+  @override
+  String get sampleSynthBassC2 => 'Синтезаторный бас C2';
+
+  @override
   String get createPattern => 'Создать паттерн';
 
   @override

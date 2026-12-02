@@ -36,6 +36,13 @@ class _MusicSamplePickerDialogState extends State<MusicSamplePickerDialog> {
         'open_hat' => l10n.sampleOpenHat,
         'clap' => l10n.sampleClap,
         'low_tom' => l10n.sampleLowTom,
+        'piano_c4' => l10n.samplePianoC4,
+        'trumpet_c4' => l10n.sampleTrumpetC4,
+        'trombone_g3' => l10n.sampleTromboneG3,
+        'flute_c5' => l10n.sampleFluteC5,
+        'marimba_c5' => l10n.sampleMarimbaC5,
+        'strings_c4' => l10n.sampleStringsC4,
+        'synth_bass_c2' => l10n.sampleSynthBassC2,
         _ => sample.name,
       };
 

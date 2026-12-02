@@ -84,6 +84,48 @@ class IsarMusicSampleRepository implements MusicSampleCatalog {
       fileName: 'low_tom.wav',
       assetPath: 'assets/music_samples/low_tom.wav',
     ),
+    BuiltInMusicSample(
+      key: 'piano_c4',
+      name: 'Piano C4',
+      fileName: 'piano_c4.wav',
+      assetPath: 'assets/music_samples/piano_c4.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'trumpet_c4',
+      name: 'Trumpet C4',
+      fileName: 'trumpet_c4.wav',
+      assetPath: 'assets/music_samples/trumpet_c4.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'trombone_g3',
+      name: 'Trombone G3',
+      fileName: 'trombone_g3.wav',
+      assetPath: 'assets/music_samples/trombone_g3.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'flute_c5',
+      name: 'Flute C5',
+      fileName: 'flute_c5.wav',
+      assetPath: 'assets/music_samples/flute_c5.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'marimba_c5',
+      name: 'Marimba C5',
+      fileName: 'marimba_c5.wav',
+      assetPath: 'assets/music_samples/marimba_c5.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'strings_c4',
+      name: 'Strings C4',
+      fileName: 'strings_c4.wav',
+      assetPath: 'assets/music_samples/strings_c4.wav',
+    ),
+    BuiltInMusicSample(
+      key: 'synth_bass_c2',
+      name: 'Synth bass C2',
+      fileName: 'synth_bass_c2.wav',
+      assetPath: 'assets/music_samples/synth_bass_c2.wav',
+    ),
   ];
 
   final IsarDatabase db;

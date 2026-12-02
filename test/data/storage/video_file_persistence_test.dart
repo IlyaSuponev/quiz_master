@@ -420,6 +420,13 @@ void main() {
           'open_hat',
           'clap',
           'low_tom',
+          'piano_c4',
+          'trumpet_c4',
+          'trombone_g3',
+          'flute_c5',
+          'marimba_c5',
+          'strings_c4',
+          'synth_bass_c2',
         },
       );
       for (final sample in builtIns.where((sample) => sample.isBuiltIn)) {

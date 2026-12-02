@@ -529,6 +529,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sampleLowTom => 'Low tom';
 
   @override
+  String get samplePianoC4 => 'Piano C4';
+
+  @override
+  String get sampleTrumpetC4 => 'Trumpet C4';
+
+  @override
+  String get sampleTromboneG3 => 'Trombone G3';
+
+  @override
+  String get sampleFluteC5 => 'Flute C5';
+
+  @override
+  String get sampleMarimbaC5 => 'Marimba C5';
+
+  @override
+  String get sampleStringsC4 => 'Strings C4';
+
+  @override
+  String get sampleSynthBassC2 => 'Synth bass C2';
+
+  @override
   String get createPattern => 'Create pattern';
 
   @override

@@ -1058,6 +1058,48 @@ abstract class AppLocalizations {
   /// **'Low tom'**
   String get sampleLowTom;
 
+  /// No description provided for @samplePianoC4.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano C4'**
+  String get samplePianoC4;
+
+  /// No description provided for @sampleTrumpetC4.
+  ///
+  /// In en, this message translates to:
+  /// **'Trumpet C4'**
+  String get sampleTrumpetC4;
+
+  /// No description provided for @sampleTromboneG3.
+  ///
+  /// In en, this message translates to:
+  /// **'Trombone G3'**
+  String get sampleTromboneG3;
+
+  /// No description provided for @sampleFluteC5.
+  ///
+  /// In en, this message translates to:
+  /// **'Flute C5'**
+  String get sampleFluteC5;
+
+  /// No description provided for @sampleMarimbaC5.
+  ///
+  /// In en, this message translates to:
+  /// **'Marimba C5'**
+  String get sampleMarimbaC5;
+
+  /// No description provided for @sampleStringsC4.
+  ///
+  /// In en, this message translates to:
+  /// **'Strings C4'**
+  String get sampleStringsC4;
+
+  /// No description provided for @sampleSynthBassC2.
+  ///
+  /// In en, this message translates to:
+  /// **'Synth bass C2'**
+  String get sampleSynthBassC2;
+
   /// No description provided for @createPattern.
   ///
   /// In en, this message translates to:
