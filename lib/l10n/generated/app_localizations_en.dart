@@ -22,6 +22,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appCopyright => 'Copyright © 2026 Ilya Suponev';
 
   @override
+  String get presentationAppearance => 'Presentation appearance';
+
+  @override
+  String get presentationAppearanceDescription =>
+      'Global style for the projector window. Changes apply the next time the projector opens.';
+
+  @override
+  String get presentationPresets => 'Presets';
+
+  @override
+  String get applyPresentationPreset => 'Apply a preset';
+
+  @override
+  String get presentationPresetDefault => 'Default';
+
+  @override
+  String get presentationPresetClassic => 'Classic';
+
+  @override
+  String get presentationPresetHighContrast => 'High contrast';
+
+  @override
+  String get presentationColors => 'Colors';
+
+  @override
+  String get presentationBackgroundColor => 'Background';
+
+  @override
+  String get presentationCardColor => 'Card background';
+
+  @override
+  String get presentationCardTextColor => 'Card text';
+
+  @override
+  String get presentationCardBorderColor => 'Card border';
+
+  @override
+  String get presentationTextColor => 'Main text';
+
+  @override
+  String get presentationSecondaryTextColor => 'Secondary text';
+
+  @override
+  String get presentationAccentColor => 'Accent';
+
+  @override
+  String get presentationEasyStatusColor => 'Easy status';
+
+  @override
+  String get presentationHardStatusColor => 'Hard status';
+
+  @override
+  String get presentationCompletedStatusColor => 'Completed status';
+
+  @override
+  String get presentationSeedColor => 'Palette seed color';
+
+  @override
+  String get presentationTypography => 'Typography';
+
+  @override
+  String get presentationFontFamily => 'Font family';
+
+  @override
+  String get presentationFontSystem => 'System default';
+
+  @override
+  String get presentationFontSerif => 'Serif';
+
+  @override
+  String get presentationFontMonospace => 'Monospace';
+
+  @override
+  String get presentationTitleScale => 'Quiz title size';
+
+  @override
+  String get presentationTopicTitleScale => 'Topic and status text size';
+
+  @override
+  String get presentationQuestionScale => 'Question text size';
+
+  @override
+  String get presentationScoreScale => 'Scores and labels size';
+
+  @override
+  String get presentationCardsAndLayout => 'Cards and layout';
+
+  @override
+  String get presentationCardCornerRadius => 'Card corner radius';
+
+  @override
+  String get presentationCardElevation => 'Card shadow';
+
+  @override
+  String get presentationCardPadding => 'Card padding';
+
+  @override
+  String get presentationLayoutSpacing => 'Layout spacing';
+
+  @override
+  String get presentationStylePreview => 'Live preview';
+
+  @override
+  String get presentationPreviewTopics => 'Topics';
+
+  @override
+  String get presentationPreviewQuestion => 'Question';
+
+  @override
+  String get presentationPreviewWinners => 'Results';
+
+  @override
+  String get presentationPreviewQuizTitle => 'Sample quiz';
+
+  @override
+  String get presentationPreviewTopicTitle => 'Science and discovery';
+
+  @override
+  String get presentationPreviewQuestionText =>
+      'Why does the Moon appear bright at night?';
+
+  @override
+  String get presentationPreviewTeam => 'The Comets';
+
+  @override
+  String get presentationRestoreColor => 'Restore theme default';
+
+  @override
   String get settings => 'Settings';
 
   @override

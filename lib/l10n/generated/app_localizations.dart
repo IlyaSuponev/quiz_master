@@ -122,6 +122,258 @@ abstract class AppLocalizations {
   /// **'Copyright © 2026 Ilya Suponev'**
   String get appCopyright;
 
+  /// No description provided for @presentationAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Presentation appearance'**
+  String get presentationAppearance;
+
+  /// No description provided for @presentationAppearanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Global style for the projector window. Changes apply the next time the projector opens.'**
+  String get presentationAppearanceDescription;
+
+  /// No description provided for @presentationPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get presentationPresets;
+
+  /// No description provided for @applyPresentationPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply a preset'**
+  String get applyPresentationPreset;
+
+  /// No description provided for @presentationPresetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get presentationPresetDefault;
+
+  /// No description provided for @presentationPresetClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get presentationPresetClassic;
+
+  /// No description provided for @presentationPresetHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get presentationPresetHighContrast;
+
+  /// No description provided for @presentationColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get presentationColors;
+
+  /// No description provided for @presentationBackgroundColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get presentationBackgroundColor;
+
+  /// No description provided for @presentationCardColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Card background'**
+  String get presentationCardColor;
+
+  /// No description provided for @presentationCardTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Card text'**
+  String get presentationCardTextColor;
+
+  /// No description provided for @presentationCardBorderColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Card border'**
+  String get presentationCardBorderColor;
+
+  /// No description provided for @presentationTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Main text'**
+  String get presentationTextColor;
+
+  /// No description provided for @presentationSecondaryTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary text'**
+  String get presentationSecondaryTextColor;
+
+  /// No description provided for @presentationAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get presentationAccentColor;
+
+  /// No description provided for @presentationEasyStatusColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy status'**
+  String get presentationEasyStatusColor;
+
+  /// No description provided for @presentationHardStatusColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard status'**
+  String get presentationHardStatusColor;
+
+  /// No description provided for @presentationCompletedStatusColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed status'**
+  String get presentationCompletedStatusColor;
+
+  /// No description provided for @presentationSeedColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette seed color'**
+  String get presentationSeedColor;
+
+  /// No description provided for @presentationTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography'**
+  String get presentationTypography;
+
+  /// No description provided for @presentationFontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font family'**
+  String get presentationFontFamily;
+
+  /// No description provided for @presentationFontSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get presentationFontSystem;
+
+  /// No description provided for @presentationFontSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get presentationFontSerif;
+
+  /// No description provided for @presentationFontMonospace.
+  ///
+  /// In en, this message translates to:
+  /// **'Monospace'**
+  String get presentationFontMonospace;
+
+  /// No description provided for @presentationTitleScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz title size'**
+  String get presentationTitleScale;
+
+  /// No description provided for @presentationTopicTitleScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic and status text size'**
+  String get presentationTopicTitleScale;
+
+  /// No description provided for @presentationQuestionScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Question text size'**
+  String get presentationQuestionScale;
+
+  /// No description provided for @presentationScoreScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores and labels size'**
+  String get presentationScoreScale;
+
+  /// No description provided for @presentationCardsAndLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards and layout'**
+  String get presentationCardsAndLayout;
+
+  /// No description provided for @presentationCardCornerRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Card corner radius'**
+  String get presentationCardCornerRadius;
+
+  /// No description provided for @presentationCardElevation.
+  ///
+  /// In en, this message translates to:
+  /// **'Card shadow'**
+  String get presentationCardElevation;
+
+  /// No description provided for @presentationCardPadding.
+  ///
+  /// In en, this message translates to:
+  /// **'Card padding'**
+  String get presentationCardPadding;
+
+  /// No description provided for @presentationLayoutSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout spacing'**
+  String get presentationLayoutSpacing;
+
+  /// No description provided for @presentationStylePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get presentationStylePreview;
+
+  /// No description provided for @presentationPreviewTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get presentationPreviewTopics;
+
+  /// No description provided for @presentationPreviewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get presentationPreviewQuestion;
+
+  /// No description provided for @presentationPreviewWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get presentationPreviewWinners;
+
+  /// No description provided for @presentationPreviewQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample quiz'**
+  String get presentationPreviewQuizTitle;
+
+  /// No description provided for @presentationPreviewTopicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Science and discovery'**
+  String get presentationPreviewTopicTitle;
+
+  /// No description provided for @presentationPreviewQuestionText.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does the Moon appear bright at night?'**
+  String get presentationPreviewQuestionText;
+
+  /// No description provided for @presentationPreviewTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'The Comets'**
+  String get presentationPreviewTeam;
+
+  /// No description provided for @presentationRestoreColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore theme default'**
+  String get presentationRestoreColor;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

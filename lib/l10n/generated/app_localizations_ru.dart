@@ -22,6 +22,133 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appCopyright => '© 2026 Илья Супонев';
 
   @override
+  String get presentationAppearance => 'Оформление презентации';
+
+  @override
+  String get presentationAppearanceDescription =>
+      'Общие параметры внешнего вида окна проектора. Изменения применятся при следующем запуске проектора.';
+
+  @override
+  String get presentationPresets => 'Пресеты';
+
+  @override
+  String get applyPresentationPreset => 'Применить пресет';
+
+  @override
+  String get presentationPresetDefault => 'По умолчанию';
+
+  @override
+  String get presentationPresetClassic => 'Классический';
+
+  @override
+  String get presentationPresetHighContrast => 'Высокая контрастность';
+
+  @override
+  String get presentationColors => 'Цвета';
+
+  @override
+  String get presentationBackgroundColor => 'Фон проектора';
+
+  @override
+  String get presentationCardColor => 'Фон карточек';
+
+  @override
+  String get presentationCardTextColor => 'Текст карточек';
+
+  @override
+  String get presentationCardBorderColor => 'Граница карточек';
+
+  @override
+  String get presentationTextColor => 'Основной текст';
+
+  @override
+  String get presentationSecondaryTextColor => 'Вторичный текст';
+
+  @override
+  String get presentationAccentColor => 'Акцентный цвет';
+
+  @override
+  String get presentationEasyStatusColor => 'Цвет простого вопроса';
+
+  @override
+  String get presentationHardStatusColor => 'Цвет сложного вопроса';
+
+  @override
+  String get presentationCompletedStatusColor => 'Цвет отвеченного вопроса';
+
+  @override
+  String get presentationSeedColor => 'Основной цвет палитры';
+
+  @override
+  String get presentationTypography => 'Типографика';
+
+  @override
+  String get presentationFontFamily => 'Семейство шрифта';
+
+  @override
+  String get presentationFontSystem => 'Системный';
+
+  @override
+  String get presentationFontSerif => 'С засечками';
+
+  @override
+  String get presentationFontMonospace => 'Моноширинный';
+
+  @override
+  String get presentationTitleScale => 'Размер названия викторины';
+
+  @override
+  String get presentationTopicTitleScale => 'Размер названия темы и статуса';
+
+  @override
+  String get presentationQuestionScale => 'Размер текста вопроса';
+
+  @override
+  String get presentationScoreScale => 'Размер счёта и подписей';
+
+  @override
+  String get presentationCardsAndLayout => 'Карточки и раскладка';
+
+  @override
+  String get presentationCardCornerRadius => 'Скругление углов карточек';
+
+  @override
+  String get presentationCardElevation => 'Тень карточек';
+
+  @override
+  String get presentationCardPadding => 'Внутренние отступы карточек';
+
+  @override
+  String get presentationLayoutSpacing => 'Интервалы раскладки';
+
+  @override
+  String get presentationStylePreview => 'Предпросмотр';
+
+  @override
+  String get presentationPreviewTopics => 'Темы';
+
+  @override
+  String get presentationPreviewQuestion => 'Вопрос';
+
+  @override
+  String get presentationPreviewWinners => 'Результат';
+
+  @override
+  String get presentationPreviewQuizTitle => 'Пример викторины';
+
+  @override
+  String get presentationPreviewTopicTitle => 'Наука и открытия';
+
+  @override
+  String get presentationPreviewQuestionText => 'Почему Луна светится ночью?';
+
+  @override
+  String get presentationPreviewTeam => 'Комета';
+
+  @override
+  String get presentationRestoreColor => 'Вернуть цвет темы по умолчанию';
+
+  @override
   String get settings => 'Настройки';
 
   @override
