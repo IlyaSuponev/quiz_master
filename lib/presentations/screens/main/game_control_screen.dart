@@ -16,6 +16,7 @@ import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 import 'package:quiz_master/presentations/services/playback_duration_limiter.dart';
+import 'package:quiz_master/presentations/services/music_pattern_playback_service.dart';
 
 class _UndoGameActionIntent extends Intent {
   const _UndoGameActionIntent();
@@ -206,6 +207,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   AudioPlayer? _soundtrackPlayer;
+  final MusicPatternPlaybackService _patternPlaybackService =
+      MusicPatternPlaybackService();
   final PlaybackDurationLimiter _soundtrackDurationLimiter =
       PlaybackDurationLimiter();
   int _soundtrackRequestGeneration = 0;
@@ -218,13 +221,39 @@ class _GameControlScreenState extends State<GameControlScreen> {
     if (soundtrack == null) return;
     final requestGeneration = ++_soundtrackRequestGeneration;
     try {
+      _activeSoundtrackGeneration = requestGeneration;
+      _soundtrackDurationLimiter.cancel();
+      final pattern = soundtrack.pattern;
+      if (pattern != null) {
+        final audioPlayer = _soundtrackPlayer;
+        if (audioPlayer != null) await audioPlayer.stop();
+        await _patternPlaybackService.stop();
+        if (!mounted || requestGeneration != _soundtrackRequestGeneration) {
+          return;
+        }
+        await _patternPlaybackService.play(
+          patternSoundtrack: pattern,
+          resolveSample: (sample) async {
+            final sourcePath = sample.sourcePath;
+            return sourcePath ??
+                await VideoFileStorage.instance.resolveAudio(sample.fileId!);
+          },
+          playbackLimit: maxDurationSeconds > 0
+              ? Duration(seconds: maxDurationSeconds)
+              : null,
+          fadeOutDuration: Duration(
+            seconds: widget.soundtrackFadeOutDurationSeconds,
+          ),
+        );
+        return;
+      }
+
+      await _patternPlaybackService.stop();
       final path =
           soundtrack.sourcePath ??
           await VideoFileStorage.instance.resolveAudio(soundtrack.fileId!);
       if (!mounted || requestGeneration != _soundtrackRequestGeneration) return;
 
-      _activeSoundtrackGeneration = requestGeneration;
-      _soundtrackDurationLimiter.cancel();
       final player = _soundtrackPlayer ??= AudioPlayer();
       await player.stop();
       await player.setReleaseMode(ReleaseMode.stop);
@@ -272,6 +301,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   void _stopSoundtrackAtLimit(int generation) {
     if (generation != _activeSoundtrackGeneration) return;
+    unawaited(_patternPlaybackService.stop());
     final player = _soundtrackPlayer;
     if (player == null) return;
     unawaited(
@@ -365,6 +395,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     final soundtrackPlayer = _soundtrackPlayer;
     _soundtrackPlayer = null;
     if (soundtrackPlayer != null) unawaited(soundtrackPlayer.dispose());
+    unawaited(_patternPlaybackService.dispose());
     super.dispose();
   }
 

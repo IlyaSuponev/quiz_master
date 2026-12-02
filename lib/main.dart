@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:fvp/fvp.dart' as fvp;
 import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/data/repositories/isar_settings_repository.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/presentations/apps/main_app.dart';
@@ -50,6 +51,14 @@ void main(List<String> args) async {
   }
 
   await IsarDatabase.instance.init();
+  if (!isPresentationMode) {
+    try {
+      await IsarMusicSampleRepository(db: IsarDatabase.instance)
+          .ensureBuiltIns();
+    } catch (error) {
+      debugPrint('Could not prepare built-in music samples: $error');
+    }
+  }
   final settingsRepository = IsarSettingsRepository(db: IsarDatabase.instance);
   final settingsResult = await settingsRepository.read();
   final settings = settingsResult.fold(
@@ -61,7 +70,7 @@ void main(List<String> args) async {
         ? PresentationApp(
             themeMode: settings.themeMode,
             locale: settings.locale,
-            themeSeedColor: settings.themeSeedColor,
+            presentationStyle: settings.presentationStyle,
             parentConnection: parentConnection,
           )
         : MainApp(

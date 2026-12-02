@@ -1,5 +1,6 @@
 import 'package:isar_community/isar.dart';
 import 'package:flutter/material.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 
 part 'settings_dto.g.dart';
@@ -19,6 +20,7 @@ class SettingsDto {
   int? zzStartSoundtrackMaxDurationSeconds;
   int? zzzEndSoundtrackMaxDurationSeconds;
   int? zzzzSoundtrackFadeOutDurationSeconds;
+  String? zzzzzPresentationStyleJson;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
@@ -34,7 +36,8 @@ class SettingsDto {
       ..zzzEndSoundtrackMaxDurationSeconds =
           settings.endSoundtrackMaxDurationSeconds
       ..zzzzSoundtrackFadeOutDurationSeconds =
-          settings.soundtrackFadeOutDurationSeconds;
+          settings.soundtrackFadeOutDurationSeconds
+      ..zzzzzPresentationStyleJson = settings.presentationStyle.toJson();
   }
 
   @ignore
@@ -57,5 +60,8 @@ class SettingsDto {
     soundtrackFadeOutDurationSeconds:
         zzzzSoundtrackFadeOutDurationSeconds ??
         Settings.defaultSoundtrackFadeOutDurationSeconds,
+    presentationStyle: zzzzzPresentationStyleJson == null
+        ? Settings.defaultPresentationStyle
+        : PresentationStyle.fromJson(zzzzzPresentationStyleJson!),
   );
 }

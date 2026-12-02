@@ -13,6 +13,142 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appTitle => 'QuizMaster';
 
   @override
+  String get about => 'О программе';
+
+  @override
+  String get aboutDeveloper => 'Разработчик: Илья Супонев';
+
+  @override
+  String get appCopyright => '© 2026 Илья Супонев';
+
+  @override
+  String get presentationAppearance => 'Оформление презентации';
+
+  @override
+  String get presentationAppearanceDescription =>
+      'Общие параметры внешнего вида окна проектора. Изменения применятся при следующем запуске проектора.';
+
+  @override
+  String get presentationPresets => 'Пресеты';
+
+  @override
+  String get applyPresentationPreset => 'Применить пресет';
+
+  @override
+  String get presentationPresetDefault => 'По умолчанию';
+
+  @override
+  String get presentationPresetClassic => 'Классический';
+
+  @override
+  String get presentationPresetHighContrast => 'Высокая контрастность';
+
+  @override
+  String get presentationColors => 'Цвета';
+
+  @override
+  String get presentationBackgroundColor => 'Фон проектора';
+
+  @override
+  String get presentationCardColor => 'Фон карточек';
+
+  @override
+  String get presentationCardTextColor => 'Текст карточек';
+
+  @override
+  String get presentationCardBorderColor => 'Граница карточек';
+
+  @override
+  String get presentationTextColor => 'Основной текст';
+
+  @override
+  String get presentationSecondaryTextColor => 'Вторичный текст';
+
+  @override
+  String get presentationAccentColor => 'Акцентный цвет';
+
+  @override
+  String get presentationEasyStatusColor => 'Цвет простого вопроса';
+
+  @override
+  String get presentationHardStatusColor => 'Цвет сложного вопроса';
+
+  @override
+  String get presentationCompletedStatusColor => 'Цвет отвеченного вопроса';
+
+  @override
+  String get presentationSeedColor => 'Основной цвет палитры';
+
+  @override
+  String get presentationTypography => 'Типографика';
+
+  @override
+  String get presentationFontFamily => 'Семейство шрифта';
+
+  @override
+  String get presentationFontSystem => 'Системный';
+
+  @override
+  String get presentationFontSerif => 'С засечками';
+
+  @override
+  String get presentationFontMonospace => 'Моноширинный';
+
+  @override
+  String get presentationTitleScale => 'Размер названия викторины';
+
+  @override
+  String get presentationTopicTitleScale => 'Размер названия темы и статуса';
+
+  @override
+  String get presentationQuestionScale => 'Размер текста вопроса';
+
+  @override
+  String get presentationScoreScale => 'Размер счёта и подписей';
+
+  @override
+  String get presentationCardsAndLayout => 'Карточки и раскладка';
+
+  @override
+  String get presentationCardCornerRadius => 'Скругление углов карточек';
+
+  @override
+  String get presentationCardElevation => 'Тень карточек';
+
+  @override
+  String get presentationCardPadding => 'Внутренние отступы карточек';
+
+  @override
+  String get presentationLayoutSpacing => 'Интервалы раскладки';
+
+  @override
+  String get presentationStylePreview => 'Предпросмотр';
+
+  @override
+  String get presentationPreviewTopics => 'Темы';
+
+  @override
+  String get presentationPreviewQuestion => 'Вопрос';
+
+  @override
+  String get presentationPreviewWinners => 'Результат';
+
+  @override
+  String get presentationPreviewQuizTitle => 'Пример викторины';
+
+  @override
+  String get presentationPreviewTopicTitle => 'Наука и открытия';
+
+  @override
+  String get presentationPreviewQuestionText => 'Почему Луна светится ночью?';
+
+  @override
+  String get presentationPreviewTeam => 'Комета';
+
+  @override
+  String get presentationRestoreColor => 'Вернуть цвет темы по умолчанию';
+
+  @override
   String get settings => 'Настройки';
 
   @override
@@ -349,6 +485,158 @@ class AppLocalizationsRu extends AppLocalizations {
   String get drawSound => 'Звук ничьей';
 
   @override
+  String get createMusicPattern => 'Создать или изменить паттерн';
+
+  @override
+  String get musicSampleLibrary => 'Музыкальные семплы';
+
+  @override
+  String get musicSamplesLoadError =>
+      'Не удалось загрузить библиотеку семплов.';
+
+  @override
+  String get musicSampleLibraryEmpty => 'Библиотека семплов пуста.';
+
+  @override
+  String get noMusicSamplesAvailable =>
+      'Нет доступных семплов. Добавьте их через экран «Музыкальные семплы» на главной странице.';
+
+  @override
+  String get addMusicSample => 'Добавить семпл';
+
+  @override
+  String get builtInSample => 'Встроенный';
+
+  @override
+  String get sampleKick => 'Бочка (kick)';
+
+  @override
+  String get sampleSnare => 'Малый барабан (snare)';
+
+  @override
+  String get sampleClosedHat => 'Закрытый хай-хэт';
+
+  @override
+  String get sampleLowKick => 'Низкая бочка (low kick)';
+
+  @override
+  String get sampleOpenHat => 'Открытый хай-хэт';
+
+  @override
+  String get sampleClap => 'Хлопок (clap)';
+
+  @override
+  String get sampleLowTom => 'Низкий том (low tom)';
+
+  @override
+  String get samplePianoC4 => 'Пианино C4';
+
+  @override
+  String get sampleTrumpetC4 => 'Труба C4';
+
+  @override
+  String get sampleTromboneG3 => 'Тромбон G3';
+
+  @override
+  String get sampleFluteC5 => 'Флейта C5';
+
+  @override
+  String get sampleMarimbaC5 => 'Маримба C5';
+
+  @override
+  String get sampleStringsC4 => 'Струнные C4';
+
+  @override
+  String get sampleSynthBassC2 => 'Синтезаторный бас C2';
+
+  @override
+  String get createPattern => 'Создать паттерн';
+
+  @override
+  String get savedPattern => 'Паттерн';
+
+  @override
+  String savedPatternDescription(int tempo, int bars) {
+    return 'Паттерн · $tempo BPM · тактов: $bars';
+  }
+
+  @override
+  String get samplePreviewRepeatHint =>
+      'Семпл повторяется с короткой паузой. Нажмите «Стоп», чтобы завершить прослушивание.';
+
+  @override
+  String get chooseSoundtrack => 'Выберите звук';
+
+  @override
+  String get chooseAudioFile => 'Выбрать аудиофайл…';
+
+  @override
+  String get previewPattern => 'Прослушать паттерн';
+
+  @override
+  String get stopPreview => 'Остановить';
+
+  @override
+  String get savePatternAndAddToLibrary =>
+      'Сохранить паттерн для повторного использования';
+
+  @override
+  String get removeSample => 'Удалить семпл';
+
+  @override
+  String removeSampleConfirmation(Object sampleName) {
+    return 'Удалить «$sampleName» из библиотеки? Семпл останется доступным в уже созданных паттернах.';
+  }
+
+  @override
+  String get musicPatternEditorTitle => 'Музыкальный паттерн';
+
+  @override
+  String get customPattern => 'Собственный паттерн';
+
+  @override
+  String get patternName => 'Название паттерна';
+
+  @override
+  String get patternNameRequired => 'Введите название паттерна';
+
+  @override
+  String get patternNotation => 'Запись паттерна';
+
+  @override
+  String get patternNotationHelp =>
+      'До --- укажите темп, такты и символы семплов. Каждая строка — параллельная дорожка из bars × 16 шагов. Шаги можно разделять пробелами или записывать слитно; сначала распознаются наиболее длинные объявленные псевдонимы. K9 запускает семпл с силой 9, точка означает паузу.';
+
+  @override
+  String get patternInvalid => 'Некорректная запись паттерна';
+
+  @override
+  String patternSyntaxError(Object error) {
+    return 'Не удалось разобрать паттерн: $error';
+  }
+
+  @override
+  String get patternSamples => 'Семплы';
+
+  @override
+  String get patternSamplesAppearAfterValidNotation =>
+      'Здесь появятся семплы из корректных объявлений.';
+
+  @override
+  String get patternSampleNotSelected => 'Семпл не выбран';
+
+  @override
+  String get choosePatternSample => 'Выбрать семпл';
+
+  @override
+  String patternSamplesMissing(Object samples) {
+    return 'Выберите аудиосемпл для: $samples';
+  }
+
+  @override
+  String get savePattern => 'Сохранить паттерн';
+
+  @override
   String get playStartSound => 'Воспроизвести звук начала';
 
   @override
@@ -609,6 +897,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get delete => 'Удалить';
+
+  @override
+  String get cascadeDelete => 'Удалить каскадно';
+
+  @override
+  String cascadeDeleteWarning(Object itemName) {
+    return 'Каскадное удаление безвозвратно удалит «$itemName» и связанные с ним объекты и медиафайлы, которые больше нигде не используются. Общие объекты останутся. Это действие нельзя отменить.';
+  }
 
   @override
   String get itemDeleted => 'Элемент успешно удалён';

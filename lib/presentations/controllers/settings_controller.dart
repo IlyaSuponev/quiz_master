@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/domain/respositories/settings_repository.dart';
 import 'package:result_dart/result_dart.dart';
@@ -30,6 +31,7 @@ class SettingsController extends ChangeNotifier {
             _settings.endSoundtrackMaxDurationSeconds,
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
+        presentationStyle: _settings.presentationStyle,
       ),
     );
     result.fold((settings) {
@@ -55,6 +57,7 @@ class SettingsController extends ChangeNotifier {
             _settings.endSoundtrackMaxDurationSeconds,
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
+        presentationStyle: _settings.presentationStyle,
       ),
     );
     result.fold((settings) {
@@ -80,6 +83,7 @@ class SettingsController extends ChangeNotifier {
             _settings.endSoundtrackMaxDurationSeconds,
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
+        presentationStyle: _settings.presentationStyle,
       ),
     );
     result.fold((settings) {
@@ -105,6 +109,7 @@ class SettingsController extends ChangeNotifier {
           _settings.endSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
+      presentationStyle: _settings.presentationStyle,
     ),
   );
 
@@ -124,6 +129,7 @@ class SettingsController extends ChangeNotifier {
           _settings.endSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
+      presentationStyle: _settings.presentationStyle,
     ),
   );
 
@@ -143,6 +149,7 @@ class SettingsController extends ChangeNotifier {
       endSoundtrackMaxDurationSeconds: seconds,
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
+      presentationStyle: _settings.presentationStyle,
     ),
   );
 
@@ -162,6 +169,28 @@ class SettingsController extends ChangeNotifier {
       endSoundtrackMaxDurationSeconds:
           _settings.endSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds: seconds,
+      presentationStyle: _settings.presentationStyle,
+    ),
+  );
+
+  Future<Result<Settings>> setPresentationStyle(
+    PresentationStyle presentationStyle,
+  ) async => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds:
+          _settings.endSoundtrackMaxDurationSeconds,
+      soundtrackFadeOutDurationSeconds:
+          _settings.soundtrackFadeOutDurationSeconds,
+      presentationStyle: presentationStyle,
     ),
   );
 
@@ -190,6 +219,7 @@ class SettingsController extends ChangeNotifier {
             _settings.endSoundtrackMaxDurationSeconds,
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
+        presentationStyle: _settings.presentationStyle,
       ),
     );
     result.fold((settings) {

@@ -9,6 +9,7 @@ import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 
 void main() {
   late Directory testDirectory;
@@ -198,6 +199,87 @@ void main() {
 
     await expectLater(codec.encode([quiz]), throwsFormatException);
   });
+
+  test('round-trips a custom pattern and its sample assets', () async {
+    final patternSource = '''
+tempo 120
+bars 1
+K = kick
+---
+K9 . . . K4 . . . K7 . . . K1 . . .
+''';
+    final quiz = Quiz.empty(
+      title: 'Pattern quiz',
+      startSoundtrack: QuizSoundtrack(
+        fileName: 'Drum pattern',
+        pattern: MusicPatternSoundtrack(
+          source: patternSource,
+          samples: {
+            'kick': MusicPatternSample(
+              fileName: 'song.mp3',
+              sourcePath: audioFile.path,
+            ),
+          },
+        ),
+      ),
+    );
+
+    final packageBytes = await codec.encode([quiz]);
+    final decoded = await codec.decode(packageBytes);
+    addTearDown(decoded.dispose);
+    final soundtrack = decoded.quizzes.single.startSoundtrack!;
+    expect(soundtrack.fileName, 'Drum pattern');
+    expect(soundtrack.pattern!.source, patternSource);
+    expect(
+      soundtrack.pattern!.validatedPattern.hits.map((hit) => hit.strength),
+      [9, 4, 7, 1],
+    );
+    final sample = soundtrack.pattern!.samples['kick']!;
+    expect(sample.fileName, 'song.mp3');
+    expect(await File(sample.sourcePath!).readAsBytes(), [9, 8, 7, 6, 5]);
+  });
+
+  test(
+    'omitting a missing pattern sample omits the whole pattern cleanly',
+    () async {
+      final missingSample = File('${testDirectory.path}/missing.wav');
+      const patternSource = '''
+tempo 120
+bars 1
+K = kick
+S = snare
+---
+K9 . . . S5 . . . . . . . . . . .
+''';
+      final quiz = Quiz.empty(
+        title: 'Pattern with missing sample',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'Pattern',
+          pattern: MusicPatternSoundtrack(
+            source: patternSource,
+            samples: {
+              'kick': MusicPatternSample(
+                fileName: 'song.mp3',
+                sourcePath: audioFile.path,
+              ),
+              'snare': MusicPatternSample(
+                fileName: 'missing.wav',
+                sourcePath: missingSample.path,
+              ),
+            },
+          ),
+        ),
+      );
+
+      final bytes = await codec.encode(
+        [quiz],
+        omittedMediaReferences: {missingSample.path},
+      );
+      final decoded = await codec.decode(bytes);
+      addTearDown(decoded.dispose);
+      expect(decoded.quizzes.single.startSoundtrack, isNull);
+    },
+  );
 
   test(
     'decodes version 1 packages without optional quiz soundtrack fields',

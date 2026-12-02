@@ -13,6 +13,143 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'QuizMaster';
 
   @override
+  String get about => 'About';
+
+  @override
+  String get aboutDeveloper => 'Developer: Ilya Suponev';
+
+  @override
+  String get appCopyright => 'Copyright © 2026 Ilya Suponev';
+
+  @override
+  String get presentationAppearance => 'Presentation appearance';
+
+  @override
+  String get presentationAppearanceDescription =>
+      'Global style for the projector window. Changes apply the next time the projector opens.';
+
+  @override
+  String get presentationPresets => 'Presets';
+
+  @override
+  String get applyPresentationPreset => 'Apply a preset';
+
+  @override
+  String get presentationPresetDefault => 'Default';
+
+  @override
+  String get presentationPresetClassic => 'Classic';
+
+  @override
+  String get presentationPresetHighContrast => 'High contrast';
+
+  @override
+  String get presentationColors => 'Colors';
+
+  @override
+  String get presentationBackgroundColor => 'Background';
+
+  @override
+  String get presentationCardColor => 'Card background';
+
+  @override
+  String get presentationCardTextColor => 'Card text';
+
+  @override
+  String get presentationCardBorderColor => 'Card border';
+
+  @override
+  String get presentationTextColor => 'Main text';
+
+  @override
+  String get presentationSecondaryTextColor => 'Secondary text';
+
+  @override
+  String get presentationAccentColor => 'Accent';
+
+  @override
+  String get presentationEasyStatusColor => 'Easy status';
+
+  @override
+  String get presentationHardStatusColor => 'Hard status';
+
+  @override
+  String get presentationCompletedStatusColor => 'Completed status';
+
+  @override
+  String get presentationSeedColor => 'Palette seed color';
+
+  @override
+  String get presentationTypography => 'Typography';
+
+  @override
+  String get presentationFontFamily => 'Font family';
+
+  @override
+  String get presentationFontSystem => 'System default';
+
+  @override
+  String get presentationFontSerif => 'Serif';
+
+  @override
+  String get presentationFontMonospace => 'Monospace';
+
+  @override
+  String get presentationTitleScale => 'Quiz title size';
+
+  @override
+  String get presentationTopicTitleScale => 'Topic and status text size';
+
+  @override
+  String get presentationQuestionScale => 'Question text size';
+
+  @override
+  String get presentationScoreScale => 'Scores and labels size';
+
+  @override
+  String get presentationCardsAndLayout => 'Cards and layout';
+
+  @override
+  String get presentationCardCornerRadius => 'Card corner radius';
+
+  @override
+  String get presentationCardElevation => 'Card shadow';
+
+  @override
+  String get presentationCardPadding => 'Card padding';
+
+  @override
+  String get presentationLayoutSpacing => 'Layout spacing';
+
+  @override
+  String get presentationStylePreview => 'Live preview';
+
+  @override
+  String get presentationPreviewTopics => 'Topics';
+
+  @override
+  String get presentationPreviewQuestion => 'Question';
+
+  @override
+  String get presentationPreviewWinners => 'Results';
+
+  @override
+  String get presentationPreviewQuizTitle => 'Sample quiz';
+
+  @override
+  String get presentationPreviewTopicTitle => 'Science and discovery';
+
+  @override
+  String get presentationPreviewQuestionText =>
+      'Why does the Moon appear bright at night?';
+
+  @override
+  String get presentationPreviewTeam => 'The Comets';
+
+  @override
+  String get presentationRestoreColor => 'Restore theme default';
+
+  @override
   String get settings => 'Settings';
 
   @override
@@ -349,6 +486,156 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawSound => 'Draw sound';
 
   @override
+  String get createMusicPattern => 'Create or edit pattern';
+
+  @override
+  String get musicSampleLibrary => 'Music samples';
+
+  @override
+  String get musicSamplesLoadError => 'Could not load the sample library.';
+
+  @override
+  String get musicSampleLibraryEmpty => 'The sample library is empty.';
+
+  @override
+  String get noMusicSamplesAvailable =>
+      'No samples are available. Add samples from the Music samples screen on Home.';
+
+  @override
+  String get addMusicSample => 'Add sample';
+
+  @override
+  String get builtInSample => 'Built-in';
+
+  @override
+  String get sampleKick => 'Kick';
+
+  @override
+  String get sampleSnare => 'Snare';
+
+  @override
+  String get sampleClosedHat => 'Closed hi-hat';
+
+  @override
+  String get sampleLowKick => 'Low kick';
+
+  @override
+  String get sampleOpenHat => 'Open hi-hat';
+
+  @override
+  String get sampleClap => 'Clap';
+
+  @override
+  String get sampleLowTom => 'Low tom';
+
+  @override
+  String get samplePianoC4 => 'Piano C4';
+
+  @override
+  String get sampleTrumpetC4 => 'Trumpet C4';
+
+  @override
+  String get sampleTromboneG3 => 'Trombone G3';
+
+  @override
+  String get sampleFluteC5 => 'Flute C5';
+
+  @override
+  String get sampleMarimbaC5 => 'Marimba C5';
+
+  @override
+  String get sampleStringsC4 => 'Strings C4';
+
+  @override
+  String get sampleSynthBassC2 => 'Synth bass C2';
+
+  @override
+  String get createPattern => 'Create pattern';
+
+  @override
+  String get savedPattern => 'Pattern';
+
+  @override
+  String savedPatternDescription(int tempo, int bars) {
+    return 'Pattern · $tempo BPM · $bars bars';
+  }
+
+  @override
+  String get samplePreviewRepeatHint =>
+      'Sample previews repeat with a short pause until you stop them.';
+
+  @override
+  String get chooseSoundtrack => 'Choose a sound';
+
+  @override
+  String get chooseAudioFile => 'Choose audio file…';
+
+  @override
+  String get previewPattern => 'Preview pattern';
+
+  @override
+  String get stopPreview => 'Stop preview';
+
+  @override
+  String get savePatternAndAddToLibrary => 'Save pattern for reuse';
+
+  @override
+  String get removeSample => 'Remove sample';
+
+  @override
+  String removeSampleConfirmation(Object sampleName) {
+    return 'Remove $sampleName from the sample library? Existing patterns that use it will continue to work.';
+  }
+
+  @override
+  String get musicPatternEditorTitle => 'Music pattern';
+
+  @override
+  String get customPattern => 'Custom pattern';
+
+  @override
+  String get patternName => 'Pattern name';
+
+  @override
+  String get patternNameRequired => 'Enter a name for the pattern';
+
+  @override
+  String get patternNotation => 'Pattern notation';
+
+  @override
+  String get patternNotationHelp =>
+      'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane with bars × 16 steps. Separate cells with spaces or write them compactly; declared aliases are matched longest-first. Use K9 for a sample at strength 9 and . for silence.';
+
+  @override
+  String get patternInvalid => 'Pattern syntax is invalid';
+
+  @override
+  String patternSyntaxError(Object error) {
+    return 'Pattern could not be parsed: $error';
+  }
+
+  @override
+  String get patternSamples => 'Samples';
+
+  @override
+  String get patternSamplesAppearAfterValidNotation =>
+      'Valid sample declarations appear here.';
+
+  @override
+  String get patternSampleNotSelected => 'No sample selected';
+
+  @override
+  String get choosePatternSample => 'Choose sample';
+
+  @override
+  String patternSamplesMissing(Object samples) {
+    return 'Choose an audio sample for: $samples';
+  }
+
+  @override
+  String get savePattern => 'Save pattern';
+
+  @override
   String get playStartSound => 'Play start sound';
 
   @override
@@ -607,6 +894,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get cascadeDelete => 'Cascade delete';
+
+  @override
+  String cascadeDeleteWarning(Object itemName) {
+    return 'This permanently deletes “$itemName” and any related items and media that are not used elsewhere. Shared items will be kept. This action cannot be undone.';
+  }
 
   @override
   String get itemDeleted => 'Item deleted successfully';

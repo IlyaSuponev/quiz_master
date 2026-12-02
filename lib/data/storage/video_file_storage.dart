@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -60,15 +61,35 @@ class VideoFileStorage {
     mediaKind: 'audio',
   );
 
+  Future<String> importAudioBytes({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    final extension = _extension(fileName);
+    if (!_supportedAudioExtensions.contains(extension)) {
+      throw FormatException('Unsupported audio extension: $extension');
+    }
+    final directory = await _mediaDirectory();
+    final fileId = '${_uuid.v4()}.$extension';
+    final destination = File(_join(directory.path, fileId));
+    final temporary = File(_join(directory.path, '.$fileId.importing'));
+    try {
+      await temporary.writeAsBytes(bytes, flush: true);
+      await temporary.rename(destination.path);
+      return fileId;
+    } catch (_) {
+      if (await temporary.exists()) await temporary.delete();
+      rethrow;
+    }
+  }
+
   Future<String> _importManagedFile({
     required String sourcePath,
     required String fileName,
     required Set<String> supportedExtensions,
     required String mediaKind,
   }) async {
-    final extension = fileName.contains('.')
-        ? fileName.split('.').last.toLowerCase()
-        : '';
+    final extension = _extension(fileName);
     if (!supportedExtensions.contains(extension)) {
       throw FormatException('Unsupported $mediaKind extension: $extension');
     }
@@ -160,6 +181,9 @@ class VideoFileStorage {
     }
     return directory;
   }
+
+  String _extension(String fileName) =>
+      fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
 
   bool _isValidVideoFileId(String fileId) =>
       RegExp(r'^[0-9a-fA-F-]{36}\.(avi|m4v|mkv|mov|mp4|webm)$')

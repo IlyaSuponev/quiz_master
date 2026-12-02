@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/domain/respositories/settings_repository.dart';
 import 'package:quiz_master/presentations/controllers/settings_controller.dart';
@@ -100,6 +101,29 @@ void main() {
       expect(repository.savedSettings, controller.settings);
       controller.dispose();
     });
+
+    test(
+      'persists presentation style and preserves it in later settings updates',
+      () async {
+        final repository = _InMemorySettingsRepository();
+        final controller = SettingsController(
+          repository: repository,
+          initialSettings: const Settings.system(),
+        );
+        const style = PresentationStyle(
+          seedColorValue: 0xFF235789,
+          questionScale: 1.3,
+          cardCornerRadius: 22,
+        );
+
+        await controller.setPresentationStyle(style);
+        await controller.setQuestionSoundtrackMaxDurationSeconds(7);
+
+        expect(controller.settings.presentationStyle, style);
+        expect(repository.savedSettings?.presentationStyle, style);
+        controller.dispose();
+      },
+    );
 
     test('persists the selected language without changing the theme', () async {
       final repository = _InMemorySettingsRepository();

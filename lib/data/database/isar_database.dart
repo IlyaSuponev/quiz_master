@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quiz_master/data/dtos/game_session_dto.dart';
+import 'package:quiz_master/data/dtos/music_sample_dto.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
@@ -84,6 +85,7 @@ class IsarDatabase {
           QuizDtoSchema,
           GameSessionDtoSchema,
           SettingsDtoSchema,
+          MusicSampleDtoSchema,
         ],
         directory: dir.path,
         name: 'app.${kReleaseMode ? "" : "dev"}.db',

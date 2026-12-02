@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/presentation_style_editor.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/controllers/settings_controller.dart';
 import 'package:result_dart/result_dart.dart';
@@ -158,6 +160,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              PresentationStyleEditor(
+                presentationStyle: settings.presentationStyle,
+                enabled: !_isSaving,
+                onChanged: _setPresentationStyle,
+              ),
               if (_isSaving) ...[
                 const SizedBox(height: 12),
                 const LinearProgressIndicator(),
@@ -213,6 +221,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
       onChanged: onChanged,
     );
+  }
+
+  Future<void> _setPresentationStyle(PresentationStyle style) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setPresentationStyle(style);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
   }
 
   Future<void> _setStartSoundtrackLimit(int? seconds) async {

@@ -1,5 +1,6 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
@@ -9,6 +10,8 @@ import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/model_edit_form.dart';
+import 'package:quiz_master/presentations/components/music_pattern_editor_dialog.dart';
+import 'package:quiz_master/presentations/components/music_soundtrack_picker_dialog.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_form.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
@@ -96,7 +99,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           context,
           label: l10n.startSound,
           soundtrack: _startSoundtrack,
-          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.start),
+          onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.start),
+          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.start),
           onRemove: () => setState(() => _startSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -104,7 +108,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           context,
           label: l10n.questionSound,
           soundtrack: _questionSoundtrack,
-          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.question),
+          onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.question),
+          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.question),
           onRemove: () => setState(() => _questionSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -112,7 +117,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           context,
           label: l10n.winnerSound,
           soundtrack: _winnerSoundtrack,
-          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.winner),
+          onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.winner),
+          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.winner),
           onRemove: () => setState(() => _winnerSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -120,7 +126,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           context,
           label: l10n.drawSound,
           soundtrack: _drawSoundtrack,
-          onPick: () => _pickSoundtrack(_QuizSoundtrackSlot.draw),
+          onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.draw),
+          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.draw),
           onRemove: () => setState(() => _drawSoundtrack = null),
         ),
         const SizedBox(height: 24),
@@ -254,6 +261,7 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     required String label,
     required QuizSoundtrack? soundtrack,
     required VoidCallback onPick,
+    required VoidCallback onPickPattern,
     required VoidCallback onRemove,
   }) {
     final l10n = AppLocalizations.of(context)!;
@@ -271,6 +279,11 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             ),
           ),
         ),
+        IconButton(
+          tooltip: l10n.createMusicPattern,
+          onPressed: onPickPattern,
+          icon: const Icon(Icons.queue_music),
+        ),
         if (soundtrack != null)
           IconButton(
             tooltip: l10n.removeAttachment,
@@ -281,54 +294,54 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     );
   }
 
-  Future<void> _pickSoundtrack(_QuizSoundtrackSlot slot) async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: const [
-          'aac',
-          'flac',
-          'm4a',
-          'mp3',
-          'oga',
-          'ogg',
-          'opus',
-          'wav',
-        ],
-      );
-      if (file == null) return;
-      final sourcePath = file.path;
-      if (sourcePath == null) {
-        _showSelectionError(l10n.mediaUnavailable);
-        return;
-      }
-      if (!mounted) return;
-      setState(() {
-        final soundtrack = QuizSoundtrack(
-          fileName: file.name,
-          sourcePath: sourcePath,
-        );
-        switch (slot) {
-          case _QuizSoundtrackSlot.start:
-            _startSoundtrack = soundtrack;
-          case _QuizSoundtrackSlot.question:
-            _questionSoundtrack = soundtrack;
-          case _QuizSoundtrackSlot.winner:
-            _winnerSoundtrack = soundtrack;
-          case _QuizSoundtrackSlot.draw:
-            _drawSoundtrack = soundtrack;
-        }
-      });
-    } catch (error) {
-      _showSelectionError(l10n.mediaSelectionError(error.toString()));
-    }
+  Future<void> _editPattern(_QuizSoundtrackSlot slot) async {
+    final current = switch (slot) {
+      _QuizSoundtrackSlot.start => _startSoundtrack,
+      _QuizSoundtrackSlot.question => _questionSoundtrack,
+      _QuizSoundtrackSlot.winner => _winnerSoundtrack,
+      _QuizSoundtrackSlot.draw => _drawSoundtrack,
+    };
+    final soundtrack = await showDialog<QuizSoundtrack>(
+      context: context,
+      builder: (context) => MusicPatternEditorDialog(
+        sampleCatalog: IsarMusicSampleRepository(db: IsarDatabase.instance),
+        initialSoundtrack: current?.pattern == null ? null : current,
+      ),
+    );
+    _assignSoundtrack(slot, soundtrack);
   }
 
-  void _showSelectionError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _chooseSoundtrack(_QuizSoundtrackSlot slot) async {
+    final current = switch (slot) {
+      _QuizSoundtrackSlot.start => _startSoundtrack,
+      _QuizSoundtrackSlot.question => _questionSoundtrack,
+      _QuizSoundtrackSlot.winner => _winnerSoundtrack,
+      _QuizSoundtrackSlot.draw => _drawSoundtrack,
+    };
+    final soundtrack = await showDialog<QuizSoundtrack>(
+      context: context,
+      builder: (context) => MusicSoundtrackPickerDialog(
+        catalog: IsarMusicSampleRepository(db: IsarDatabase.instance),
+        selectedFileId: current?.fileId,
+      ),
+    );
+    _assignSoundtrack(slot, soundtrack);
+  }
+
+  void _assignSoundtrack(_QuizSoundtrackSlot slot, QuizSoundtrack? soundtrack) {
+    if (soundtrack == null || !mounted) return;
+    setState(() {
+      switch (slot) {
+        case _QuizSoundtrackSlot.start:
+          _startSoundtrack = soundtrack;
+        case _QuizSoundtrackSlot.question:
+          _questionSoundtrack = soundtrack;
+        case _QuizSoundtrackSlot.winner:
+          _winnerSoundtrack = soundtrack;
+        case _QuizSoundtrackSlot.draw:
+          _drawSoundtrack = soundtrack;
+      }
+    });
   }
 
   void _topicPickerDialog() {

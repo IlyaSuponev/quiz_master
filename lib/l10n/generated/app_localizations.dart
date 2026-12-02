@@ -104,6 +104,276 @@ abstract class AppLocalizations {
   /// **'QuizMaster'**
   String get appTitle;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer: Ilya Suponev'**
+  String get aboutDeveloper;
+
+  /// No description provided for @appCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright © 2026 Ilya Suponev'**
+  String get appCopyright;
+
+  /// No description provided for @presentationAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Presentation appearance'**
+  String get presentationAppearance;
+
+  /// No description provided for @presentationAppearanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Global style for the projector window. Changes apply the next time the projector opens.'**
+  String get presentationAppearanceDescription;
+
+  /// No description provided for @presentationPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get presentationPresets;
+
+  /// No description provided for @applyPresentationPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply a preset'**
+  String get applyPresentationPreset;
+
+  /// No description provided for @presentationPresetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get presentationPresetDefault;
+
+  /// No description provided for @presentationPresetClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get presentationPresetClassic;
+
+  /// No description provided for @presentationPresetHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get presentationPresetHighContrast;
+
+  /// No description provided for @presentationColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get presentationColors;
+
+  /// No description provided for @presentationBackgroundColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get presentationBackgroundColor;
+
+  /// No description provided for @presentationCardColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Card background'**
+  String get presentationCardColor;
+
+  /// No description provided for @presentationCardTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Card text'**
+  String get presentationCardTextColor;
+
+  /// No description provided for @presentationCardBorderColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Card border'**
+  String get presentationCardBorderColor;
+
+  /// No description provided for @presentationTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Main text'**
+  String get presentationTextColor;
+
+  /// No description provided for @presentationSecondaryTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary text'**
+  String get presentationSecondaryTextColor;
+
+  /// No description provided for @presentationAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get presentationAccentColor;
+
+  /// No description provided for @presentationEasyStatusColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy status'**
+  String get presentationEasyStatusColor;
+
+  /// No description provided for @presentationHardStatusColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard status'**
+  String get presentationHardStatusColor;
+
+  /// No description provided for @presentationCompletedStatusColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed status'**
+  String get presentationCompletedStatusColor;
+
+  /// No description provided for @presentationSeedColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette seed color'**
+  String get presentationSeedColor;
+
+  /// No description provided for @presentationTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography'**
+  String get presentationTypography;
+
+  /// No description provided for @presentationFontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font family'**
+  String get presentationFontFamily;
+
+  /// No description provided for @presentationFontSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get presentationFontSystem;
+
+  /// No description provided for @presentationFontSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get presentationFontSerif;
+
+  /// No description provided for @presentationFontMonospace.
+  ///
+  /// In en, this message translates to:
+  /// **'Monospace'**
+  String get presentationFontMonospace;
+
+  /// No description provided for @presentationTitleScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz title size'**
+  String get presentationTitleScale;
+
+  /// No description provided for @presentationTopicTitleScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic and status text size'**
+  String get presentationTopicTitleScale;
+
+  /// No description provided for @presentationQuestionScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Question text size'**
+  String get presentationQuestionScale;
+
+  /// No description provided for @presentationScoreScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores and labels size'**
+  String get presentationScoreScale;
+
+  /// No description provided for @presentationCardsAndLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards and layout'**
+  String get presentationCardsAndLayout;
+
+  /// No description provided for @presentationCardCornerRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Card corner radius'**
+  String get presentationCardCornerRadius;
+
+  /// No description provided for @presentationCardElevation.
+  ///
+  /// In en, this message translates to:
+  /// **'Card shadow'**
+  String get presentationCardElevation;
+
+  /// No description provided for @presentationCardPadding.
+  ///
+  /// In en, this message translates to:
+  /// **'Card padding'**
+  String get presentationCardPadding;
+
+  /// No description provided for @presentationLayoutSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout spacing'**
+  String get presentationLayoutSpacing;
+
+  /// No description provided for @presentationStylePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get presentationStylePreview;
+
+  /// No description provided for @presentationPreviewTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get presentationPreviewTopics;
+
+  /// No description provided for @presentationPreviewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get presentationPreviewQuestion;
+
+  /// No description provided for @presentationPreviewWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get presentationPreviewWinners;
+
+  /// No description provided for @presentationPreviewQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample quiz'**
+  String get presentationPreviewQuizTitle;
+
+  /// No description provided for @presentationPreviewTopicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Science and discovery'**
+  String get presentationPreviewTopicTitle;
+
+  /// No description provided for @presentationPreviewQuestionText.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does the Moon appear bright at night?'**
+  String get presentationPreviewQuestionText;
+
+  /// No description provided for @presentationPreviewTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'The Comets'**
+  String get presentationPreviewTeam;
+
+  /// No description provided for @presentationRestoreColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore theme default'**
+  String get presentationRestoreColor;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -704,6 +974,282 @@ abstract class AppLocalizations {
   /// **'Draw sound'**
   String get drawSound;
 
+  /// No description provided for @createMusicPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or edit pattern'**
+  String get createMusicPattern;
+
+  /// No description provided for @musicSampleLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Music samples'**
+  String get musicSampleLibrary;
+
+  /// No description provided for @musicSamplesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the sample library.'**
+  String get musicSamplesLoadError;
+
+  /// No description provided for @musicSampleLibraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample library is empty.'**
+  String get musicSampleLibraryEmpty;
+
+  /// No description provided for @noMusicSamplesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples are available. Add samples from the Music samples screen on Home.'**
+  String get noMusicSamplesAvailable;
+
+  /// No description provided for @addMusicSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample'**
+  String get addMusicSample;
+
+  /// No description provided for @builtInSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get builtInSample;
+
+  /// No description provided for @sampleKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Kick'**
+  String get sampleKick;
+
+  /// No description provided for @sampleSnare.
+  ///
+  /// In en, this message translates to:
+  /// **'Snare'**
+  String get sampleSnare;
+
+  /// No description provided for @sampleClosedHat.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed hi-hat'**
+  String get sampleClosedHat;
+
+  /// No description provided for @sampleLowKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Low kick'**
+  String get sampleLowKick;
+
+  /// No description provided for @sampleOpenHat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open hi-hat'**
+  String get sampleOpenHat;
+
+  /// No description provided for @sampleClap.
+  ///
+  /// In en, this message translates to:
+  /// **'Clap'**
+  String get sampleClap;
+
+  /// No description provided for @sampleLowTom.
+  ///
+  /// In en, this message translates to:
+  /// **'Low tom'**
+  String get sampleLowTom;
+
+  /// No description provided for @samplePianoC4.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano C4'**
+  String get samplePianoC4;
+
+  /// No description provided for @sampleTrumpetC4.
+  ///
+  /// In en, this message translates to:
+  /// **'Trumpet C4'**
+  String get sampleTrumpetC4;
+
+  /// No description provided for @sampleTromboneG3.
+  ///
+  /// In en, this message translates to:
+  /// **'Trombone G3'**
+  String get sampleTromboneG3;
+
+  /// No description provided for @sampleFluteC5.
+  ///
+  /// In en, this message translates to:
+  /// **'Flute C5'**
+  String get sampleFluteC5;
+
+  /// No description provided for @sampleMarimbaC5.
+  ///
+  /// In en, this message translates to:
+  /// **'Marimba C5'**
+  String get sampleMarimbaC5;
+
+  /// No description provided for @sampleStringsC4.
+  ///
+  /// In en, this message translates to:
+  /// **'Strings C4'**
+  String get sampleStringsC4;
+
+  /// No description provided for @sampleSynthBassC2.
+  ///
+  /// In en, this message translates to:
+  /// **'Synth bass C2'**
+  String get sampleSynthBassC2;
+
+  /// No description provided for @createPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Create pattern'**
+  String get createPattern;
+
+  /// No description provided for @savedPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get savedPattern;
+
+  /// No description provided for @savedPatternDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern · {tempo} BPM · {bars} bars'**
+  String savedPatternDescription(int tempo, int bars);
+
+  /// No description provided for @samplePreviewRepeatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample previews repeat with a short pause until you stop them.'**
+  String get samplePreviewRepeatHint;
+
+  /// No description provided for @chooseSoundtrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sound'**
+  String get chooseSoundtrack;
+
+  /// No description provided for @chooseAudioFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose audio file…'**
+  String get chooseAudioFile;
+
+  /// No description provided for @previewPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview pattern'**
+  String get previewPattern;
+
+  /// No description provided for @stopPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop preview'**
+  String get stopPreview;
+
+  /// No description provided for @savePatternAndAddToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pattern for reuse'**
+  String get savePatternAndAddToLibrary;
+
+  /// No description provided for @removeSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample'**
+  String get removeSample;
+
+  /// No description provided for @removeSampleConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {sampleName} from the sample library? Existing patterns that use it will continue to work.'**
+  String removeSampleConfirmation(Object sampleName);
+
+  /// No description provided for @musicPatternEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Music pattern'**
+  String get musicPatternEditorTitle;
+
+  /// No description provided for @customPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom pattern'**
+  String get customPattern;
+
+  /// No description provided for @patternName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern name'**
+  String get patternName;
+
+  /// No description provided for @patternNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the pattern'**
+  String get patternNameRequired;
+
+  /// No description provided for @patternNotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern notation'**
+  String get patternNotation;
+
+  /// No description provided for @patternNotationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane with bars × 16 steps. Separate cells with spaces or write them compactly; declared aliases are matched longest-first. Use K9 for a sample at strength 9 and . for silence.'**
+  String get patternNotationHelp;
+
+  /// No description provided for @patternInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern syntax is invalid'**
+  String get patternInvalid;
+
+  /// No description provided for @patternSyntaxError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern could not be parsed: {error}'**
+  String patternSyntaxError(Object error);
+
+  /// No description provided for @patternSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples'**
+  String get patternSamples;
+
+  /// No description provided for @patternSamplesAppearAfterValidNotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid sample declarations appear here.'**
+  String get patternSamplesAppearAfterValidNotation;
+
+  /// No description provided for @patternSampleNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No sample selected'**
+  String get patternSampleNotSelected;
+
+  /// No description provided for @choosePatternSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sample'**
+  String get choosePatternSample;
+
+  /// No description provided for @patternSamplesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an audio sample for: {samples}'**
+  String patternSamplesMissing(Object samples);
+
+  /// No description provided for @savePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pattern'**
+  String get savePattern;
+
   /// No description provided for @playStartSound.
   ///
   /// In en, this message translates to:
@@ -1135,6 +1681,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @cascadeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Cascade delete'**
+  String get cascadeDelete;
+
+  /// No description provided for @cascadeDeleteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes “{itemName}” and any related items and media that are not used elsewhere. Shared items will be kept. This action cannot be undone.'**
+  String cascadeDeleteWarning(Object itemName);
 
   /// No description provided for @itemDeleted.
   ///

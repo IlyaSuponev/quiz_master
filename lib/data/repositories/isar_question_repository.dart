@@ -6,6 +6,7 @@ import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/question_dto.dart';
 import 'package:quiz_master/data/dtos/topic_dto.dart';
+import 'package:quiz_master/data/storage/managed_media_cleanup_service.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
@@ -15,10 +16,15 @@ import 'package:result_dart/result_dart.dart';
 
 class IsarQuestionRepository extends ModelRepository<Question> {
   IsarQuestionRepository({required this.db, VideoFileStorage? videoStorage})
-    : _videoStorage = videoStorage ?? VideoFileStorage.instance;
+    : _videoStorage = videoStorage ?? VideoFileStorage.instance,
+      _mediaCleanup = ManagedMediaCleanupService(
+        database: db,
+        videoStorage: videoStorage ?? VideoFileStorage.instance,
+      );
 
   final IsarDatabase db;
   final VideoFileStorage _videoStorage;
+  final ManagedMediaCleanupService _mediaCleanup;
 
   @override
   Future<Result<Question>> create(Question model) async {
@@ -98,7 +104,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
       }
 
       if (!_sameManagedMedia(previousMedia, prepared.question.media)) {
-        await _tryDeleteMedia(previousMedia);
+        await _tryDeleteMediaIfUnused(previousMedia);
       }
       return result;
     } catch (error) {
@@ -215,7 +221,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
     });
 
     if (result.isSuccess() && result.getOrThrow()) {
-      await _tryDeleteMedia(deletedMedia);
+      await _tryDeleteMediaIfUnused(deletedMedia);
     }
     return result;
   }
@@ -245,7 +251,7 @@ class IsarQuestionRepository extends ModelRepository<Question> {
 
     if (result.isSuccess()) {
       for (final media in deletedMedia) {
-        await _tryDeleteMedia(media);
+        await _tryDeleteMediaIfUnused(media);
       }
     }
     return result;
@@ -335,21 +341,12 @@ class IsarQuestionRepository extends ModelRepository<Question> {
     );
   }
 
-  Future<void> _tryDeleteMedia(QuestionMedia? media) async {
-    if (media == null) return;
-    await _tryDeleteManagedFile(media.type, _managedMediaId(media));
-  }
-
   Future<void> _tryDeleteMediaIfUnused(QuestionMedia? media) async {
-    if (_managedMediaId(media) == null) return;
-    final questionsResult = await readAll();
-    final isUnused = questionsResult.fold(
-      (questions) => !questions.any(
-        (question) => _sameManagedMedia(question.media, media),
-      ),
-      (_) => false,
+    if (media == null) return;
+    await _mediaCleanup.deleteIfUnreferenced(
+      type: media.type,
+      fileId: _managedMediaId(media),
     );
-    if (isUnused) await _tryDeleteMedia(media);
   }
 
   Future<void> _tryDeleteManagedFile(

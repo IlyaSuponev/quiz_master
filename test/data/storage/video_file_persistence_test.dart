@@ -9,7 +9,9 @@ import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/repositories/isar_question_repository.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
+import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/data/repositories/isar_topic_repository.dart';
+import 'package:quiz_master/data/services/cascade_delete_service.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/data/transfer/quiz_package_codec.dart';
 import 'package:quiz_master/data/transfer/quiz_transfer_service.dart';
@@ -17,6 +19,7 @@ import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
+import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +32,7 @@ void main() {
   late IsarTopicRepository topicRepository;
   late IsarQuizRepository quizRepository;
   late VideoFileStorage videoStorage;
+  late CascadeDeleteService cascadeDeleteService;
 
   setUpAll(() async {
     final packageConfig = jsonDecode(
@@ -68,6 +72,10 @@ void main() {
     topicRepository = IsarTopicRepository(db: database);
     quizRepository = IsarQuizRepository(
       db: database,
+      videoStorage: videoStorage,
+    );
+    cascadeDeleteService = CascadeDeleteService(
+      database: database,
       videoStorage: videoStorage,
     );
   });
@@ -391,6 +399,546 @@ void main() {
         isFalse,
       );
     }
+  });
+
+  test(
+    'built-in samples seed the library and pattern references protect assets',
+    () async {
+      final sampleRepository = IsarMusicSampleRepository(
+        db: database,
+        videoStorage: videoStorage,
+      );
+      await sampleRepository.ensureBuiltIns();
+      final builtIns = await sampleRepository.readAll();
+      expect(
+        builtIns.map((sample) => sample.builtInKey).whereType<String>().toSet(),
+        {
+          'kick',
+          'snare',
+          'closed_hat',
+          'low_kick',
+          'open_hat',
+          'clap',
+          'low_tom',
+          'piano_c4',
+          'trumpet_c4',
+          'trombone_g3',
+          'flute_c5',
+          'marimba_c5',
+          'strings_c4',
+          'synth_bass_c2',
+        },
+      );
+      for (final sample in builtIns.where((sample) => sample.isBuiltIn)) {
+        expect(
+          await File(await videoStorage.resolveAudio(sample.fileId!)).exists(),
+          isTrue,
+        );
+      }
+
+      final source = File('${sourceDirectory.path}/library-kick.wav');
+      await source.writeAsBytes([3, 4, 5], flush: true);
+      final sample = await sampleRepository.importSample(
+        sourcePath: source.path,
+        fileName: 'library-kick.wav',
+      );
+      const patternSource = '''
+tempo 120
+bars 1
+K = kick
+---
+K9 . . . . . . . . . . . . . . .
+''';
+      final reusablePattern = await sampleRepository.savePattern(
+        name: 'Reusable drum pattern',
+        pattern: MusicPatternSoundtrack(
+          source: patternSource,
+          samples: {
+            'kick': MusicPatternSample(
+              fileName: sample.fileName,
+              fileId: sample.fileId!,
+            ),
+          },
+        ),
+      );
+      final reloadedPattern = (await sampleRepository.readAll()).singleWhere(
+        (item) => item.id == reusablePattern.id,
+      );
+      expect(reloadedPattern.pattern?.source, patternSource);
+      expect(reloadedPattern.isPattern, isTrue);
+
+      final quiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Uses library sample',
+          startSoundtrack: QuizSoundtrack(
+            fileName: 'Library pattern',
+            pattern: MusicPatternSoundtrack(
+              source: patternSource,
+              samples: {
+                'kick': MusicPatternSample(
+                  fileName: sample.fileName,
+                  fileId: sample.fileId!,
+                ),
+              },
+            ),
+          ),
+        ),
+      )).getOrThrow();
+      final managedSample = File(
+        await videoStorage.resolveAudio(sample.fileId!),
+      );
+
+      await sampleRepository.deleteSample(sample);
+      expect(await managedSample.exists(), isTrue);
+      await sampleRepository.deleteSample(reusablePattern);
+      expect(await managedSample.exists(), isTrue);
+      await quizRepository.delete(quiz);
+      expect(await managedSample.exists(), isFalse);
+    },
+  );
+
+  test(
+    'custom pattern samples persist and are cleaned up with their quiz',
+    () async {
+      final sampleSource = File('${sourceDirectory.path}/kick.wav');
+      final sampleBytes = [8, 16, 24, 32];
+      await sampleSource.writeAsBytes(sampleBytes, flush: true);
+      const source = '''
+tempo 120
+bars 1
+K = kick
+---
+K9 . . . . . . . . . . . . . . .
+''';
+
+      final created = await quizRepository.create(
+        Quiz.empty(
+          title: 'Custom pattern quiz',
+          startSoundtrack: QuizSoundtrack(
+            fileName: 'Opening pattern',
+            pattern: MusicPatternSoundtrack(
+              source: source,
+              samples: {
+                'kick': MusicPatternSample(
+                  fileName: 'kick.wav',
+                  sourcePath: sampleSource.path,
+                ),
+              },
+            ),
+          ),
+        ),
+      );
+      final savedQuiz = created.getOrThrow();
+      final savedPattern = savedQuiz.startSoundtrack!.pattern!;
+      final sampleId = savedPattern.samples['kick']!.fileId!;
+      final managedSample = File(await videoStorage.resolveAudio(sampleId));
+
+      expect(savedPattern.source, source);
+      expect(savedPattern.samples['kick']!.sourcePath, isNull);
+      expect(await managedSample.readAsBytes(), sampleBytes);
+
+      final restored = (await quizRepository.read(savedQuiz.id)).getOrThrow();
+      expect(restored.startSoundtrack!.pattern!.source, source);
+      expect(
+        restored.startSoundtrack!.pattern!.samples['kick']!.fileId,
+        sampleId,
+      );
+      final survivingQuiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Pattern sample shared elsewhere',
+          startSoundtrack: restored.startSoundtrack,
+        ),
+      )).getOrThrow();
+
+      await quizRepository.update(restored.copy(clearStartSoundtrack: true));
+      expect(await managedSample.exists(), isTrue);
+      await quizRepository.delete(survivingQuiz);
+      expect(await managedSample.exists(), isFalse);
+
+      final cascadeSource = File('${sourceDirectory.path}/cascade-kick.wav');
+      await cascadeSource.writeAsBytes(sampleBytes, flush: true);
+      final cascadeQuiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Pattern cascade deletion',
+          startSoundtrack: QuizSoundtrack(
+            fileName: 'Cascade pattern',
+            pattern: MusicPatternSoundtrack(
+              source: source,
+              samples: {
+                'kick': MusicPatternSample(
+                  fileName: 'cascade-kick.wav',
+                  sourcePath: cascadeSource.path,
+                ),
+              },
+            ),
+          ),
+        ),
+      )).getOrThrow();
+      final cascadeSample = File(
+        await videoStorage.resolveAudio(
+          cascadeQuiz.startSoundtrack!.pattern!.samples['kick']!.fileId!,
+        ),
+      );
+      await cascadeDeleteService.cascadeDelete(cascadeQuiz);
+      expect(await cascadeSample.exists(), isFalse);
+    },
+  );
+
+  test('question deletion keeps audio still used by a quiz', () async {
+    final source = File('${sourceDirectory.path}/shared-question-audio.mp3');
+    await source.writeAsBytes([7, 8, 9], flush: true);
+    final question = (await questionRepository.create(
+      Question(
+        text: 'Question with shared audio',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'shared-question-audio.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = question.media!.audioFileId!;
+    final quiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Quiz using the same audio',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-question-audio.mp3',
+          fileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    expect((await questionRepository.delete(question)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isTrue);
+
+    expect((await quizRepository.delete(quiz)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('quiz deletion keeps audio still used by a question', () async {
+    final source = File('${sourceDirectory.path}/shared-quiz-audio.mp3');
+    await source.writeAsBytes([10, 11, 12], flush: true);
+    final quiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Quiz with shared audio',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-quiz-audio.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = quiz.startSoundtrack!.fileId!;
+    final question = (await questionRepository.create(
+      Question(
+        text: 'Question using the same audio',
+        answer: 'Answer',
+        media: QuestionMedia.audio(
+          fileName: 'shared-quiz-audio.mp3',
+          audioFileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    expect((await quizRepository.delete(quiz)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isTrue);
+
+    expect((await questionRepository.delete(question)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('question update keeps audio still used by another question', () async {
+    final source = File('${sourceDirectory.path}/shared-question-update.mp3');
+    await source.writeAsBytes([16, 17, 18], flush: true);
+    final question = (await questionRepository.create(
+      Question(
+        text: 'Question to update',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'shared-question-update.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = question.media!.audioFileId!;
+    final otherQuestion = (await questionRepository.create(
+      Question(
+        text: 'Other question',
+        answer: 'Other answer',
+        media: QuestionMedia.audio(
+          fileName: 'shared-question-update.mp3',
+          audioFileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    (await questionRepository.update(question.copy(mediaGenerator: () => null)))
+        .getOrThrow();
+    expect(await managedFile.exists(), isTrue);
+
+    await questionRepository.delete(otherQuestion);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('quiz update keeps audio still used by another quiz', () async {
+    final source = File('${sourceDirectory.path}/shared-quiz-update.mp3');
+    await source.writeAsBytes([19, 20, 21], flush: true);
+    final quiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Quiz to update',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-quiz-update.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = quiz.startSoundtrack!.fileId!;
+    final otherQuiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Other quiz',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-quiz-update.mp3',
+          fileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    (await quizRepository.update(quiz.copy(clearStartSoundtrack: true)))
+        .getOrThrow();
+    expect(await managedFile.exists(), isTrue);
+
+    await quizRepository.delete(otherQuiz);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test(
+    'blocked question deletion leaves its media and database record intact',
+    () async {
+      final source = File(
+        '${sourceDirectory.path}/referenced-question-audio.mp3',
+      );
+      await source.writeAsBytes([13, 14, 15], flush: true);
+      final question = (await questionRepository.create(
+        Question(
+          text: 'Referenced question',
+          answer: 'Answer',
+          media: QuestionMedia.audioSource(
+            fileName: 'referenced-question-audio.mp3',
+            sourcePath: source.path,
+          ),
+        ),
+      )).getOrThrow();
+      final hardQuestion = (await questionRepository.create(
+        const Question(text: 'Hard question', answer: 'Answer'),
+      )).getOrThrow();
+      await topicRepository.create(
+        Topic(
+          title: 'Topic using question',
+          easyQuestion: question,
+          hardQuestion: hardQuestion,
+        ),
+      );
+      final managedFile = File(
+        '${root.path}/support/quiz_master/media/${question.media!.audioFileId}',
+      );
+
+      expect((await questionRepository.delete(question)).isError(), isTrue);
+      expect((await questionRepository.read(question.id)).isSuccess(), isTrue);
+      expect(await managedFile.exists(), isTrue);
+    },
+  );
+
+  test(
+    'cascade delete removes an unreferenced question and its media',
+    () async {
+      final source = File('${sourceDirectory.path}/cascade-question.mp3');
+      await source.writeAsBytes([22, 23, 24], flush: true);
+      final question = (await questionRepository.create(
+        Question(
+          text: 'Question to cascade',
+          answer: 'Answer',
+          media: QuestionMedia.audioSource(
+            fileName: 'cascade-question.mp3',
+            sourcePath: source.path,
+          ),
+        ),
+      )).getOrThrow();
+      final managedFile = File(
+        '${root.path}/support/quiz_master/media/${question.media!.audioFileId}',
+      );
+
+      expect(
+        (await cascadeDeleteService.cascadeDelete(question)).getOrThrow(),
+        isTrue,
+      );
+      expect((await questionRepository.read(question.id)).isError(), isTrue);
+      expect(await managedFile.exists(), isFalse);
+    },
+  );
+
+  test('cascade delete of a topic keeps questions shared by another topic', () async {
+    final source = File('${sourceDirectory.path}/cascade-shared-question.mp3');
+    await source.writeAsBytes([25, 26, 27], flush: true);
+    final sharedQuestion = (await questionRepository.create(
+      Question(
+        text: 'Shared question',
+        answer: 'Shared answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'cascade-shared-question.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final rootOnlyQuestion = (await questionRepository.create(
+      const Question(text: 'Root-only question', answer: 'Answer'),
+    )).getOrThrow();
+    final otherQuestion = (await questionRepository.create(
+      const Question(text: 'Other question', answer: 'Answer'),
+    )).getOrThrow();
+    final rootTopic = (await topicRepository.create(
+      Topic(
+        title: 'Root topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: rootOnlyQuestion,
+      ),
+    )).getOrThrow();
+    final otherTopic = (await topicRepository.create(
+      Topic(
+        title: 'Other topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: otherQuestion,
+      ),
+    )).getOrThrow();
+    final managedFile = File(
+      '${root.path}/support/quiz_master/media/${sharedQuestion.media!.audioFileId}',
+    );
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(rootTopic)).getOrThrow(),
+      isTrue,
+    );
+    expect((await topicRepository.read(rootTopic.id)).isError(), isTrue);
+    expect(
+      (await questionRepository.read(rootOnlyQuestion.id)).isError(),
+      isTrue,
+    );
+    expect(
+      (await questionRepository.read(sharedQuestion.id)).isSuccess(),
+      isTrue,
+    );
+    expect(await managedFile.exists(), isTrue);
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(otherTopic)).getOrThrow(),
+      isTrue,
+    );
+    expect(
+      (await questionRepository.read(sharedQuestion.id)).isError(),
+      isTrue,
+    );
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('cascade delete of a quiz preserves topics and questions used elsewhere', () async {
+    final sharedSource = File('${sourceDirectory.path}/cascade-shared.mp3');
+    final uniqueSource = File('${sourceDirectory.path}/cascade-unique.mp3');
+    final soundtrackSource = File('${sourceDirectory.path}/cascade-quiz.mp3');
+    await sharedSource.writeAsBytes([28, 29, 30], flush: true);
+    await uniqueSource.writeAsBytes([31, 32, 33], flush: true);
+    await soundtrackSource.writeAsBytes([34, 35, 36], flush: true);
+
+    final sharedQuestion = (await questionRepository.create(
+      Question(
+        text: 'Shared quiz question',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'cascade-shared.mp3',
+          sourcePath: sharedSource.path,
+        ),
+      ),
+    )).getOrThrow();
+    final sharedHardQuestion = (await questionRepository.create(
+      const Question(text: 'Shared hard question', answer: 'Answer'),
+    )).getOrThrow();
+    final uniqueQuestion = (await questionRepository.create(
+      Question(
+        text: 'Unique quiz question',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'cascade-unique.mp3',
+          sourcePath: uniqueSource.path,
+        ),
+      ),
+    )).getOrThrow();
+    final sharedTopic = (await topicRepository.create(
+      Topic(
+        title: 'Shared quiz topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: sharedHardQuestion,
+      ),
+    )).getOrThrow();
+    final uniqueTopic = (await topicRepository.create(
+      Topic(
+        title: 'Unique quiz topic',
+        easyQuestion: sharedQuestion,
+        hardQuestion: uniqueQuestion,
+      ),
+    )).getOrThrow();
+    final quizToDelete = (await quizRepository.create(
+      Quiz(
+        title: 'Quiz to cascade',
+        topics: {sharedTopic, uniqueTopic},
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'cascade-quiz.mp3',
+          sourcePath: soundtrackSource.path,
+        ),
+      ),
+    )).getOrThrow();
+    final survivingQuiz = (await quizRepository.create(
+      Quiz(title: 'Surviving quiz', topics: {sharedTopic}),
+    )).getOrThrow();
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(sharedTopic)).isError(),
+      isTrue,
+    );
+    expect(
+      (await cascadeDeleteService.cascadeDelete(sharedQuestion)).isError(),
+      isTrue,
+    );
+
+    final sharedFile = File(
+      '${root.path}/support/quiz_master/media/${sharedQuestion.media!.audioFileId}',
+    );
+    final uniqueFile = File(
+      '${root.path}/support/quiz_master/media/${uniqueQuestion.media!.audioFileId}',
+    );
+    final soundtrackFile = File(
+      '${root.path}/support/quiz_master/media/${quizToDelete.startSoundtrack!.fileId}',
+    );
+
+    expect(
+      (await cascadeDeleteService.cascadeDelete(quizToDelete)).getOrThrow(),
+      isTrue,
+    );
+    expect((await quizRepository.read(quizToDelete.id)).isError(), isTrue);
+    expect((await quizRepository.read(survivingQuiz.id)).isSuccess(), isTrue);
+    expect((await topicRepository.read(sharedTopic.id)).isSuccess(), isTrue);
+    expect((await topicRepository.read(uniqueTopic.id)).isError(), isTrue);
+    expect(
+      (await questionRepository.read(sharedQuestion.id)).isSuccess(),
+      isTrue,
+    );
+    expect(
+      (await questionRepository.read(uniqueQuestion.id)).isError(),
+      isTrue,
+    );
+    expect(await sharedFile.exists(), isTrue);
+    expect(await uniqueFile.exists(), isFalse);
+    expect(await soundtrackFile.exists(), isFalse);
   });
 
   test(

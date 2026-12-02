@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
+import 'package:quiz_master/presentations/apps/app_theme.dart';
+import 'package:quiz_master/presentations/apps/presentation_theme.dart';
 import 'package:quiz_master/presentations/screens/presentation/presentation_screen.dart';
 import 'package:result_dart/result_dart.dart';
 
@@ -40,7 +43,18 @@ void main() {
       ),
     );
 
-    final darkTheme = ThemeData.dark(useMaterial3: true);
+    const presentationStyle = PresentationStyle(
+      cardColorValue: 0xFF234567,
+      cardTextColorValue: 0xFFFFFFFF,
+      easyStatusColorValue: 0xFF0055AA,
+      fontFamily: PresentationFontFamily.serif,
+      topicTitleScale: 1.2,
+    );
+    final darkTheme = buildPresentationAppTheme(
+      presentationStyle: presentationStyle,
+      brightness: Brightness.dark,
+    );
+    final presentationTheme = darkTheme.extension<PresentationTheme>()!;
     await tester.pumpWidget(
       MaterialApp(
         theme: darkTheme,
@@ -58,7 +72,15 @@ void main() {
     expect(find.text(longTitle), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('Easy')).style?.color,
-      darkTheme.colorScheme.onPrimary,
+      presentationTheme.easyStatusTextColor,
+    );
+    expect(
+      tester.widget<Text>(find.text(longTitle)).style?.color,
+      presentationTheme.cardTextColor,
+    );
+    expect(
+      tester.widget<Text>(find.text(longTitle)).style?.fontFamily,
+      'serif',
     );
     expect(tester.takeException(), isNull);
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_master/data/dtos/settings_dto.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 
 void main() {
@@ -115,6 +116,39 @@ void main() {
     expect(
       SettingsDtoSchema.properties['zzzzSoundtrackFadeOutDurationSeconds']?.id,
       7,
+    );
+    expect(SettingsDtoSchema.properties['zzzzzPresentationStyleJson']?.id, 8);
+  });
+
+  test('round-trips presentation style settings', () {
+    const style = PresentationStyle(
+      seedColorValue: 0xFF123456,
+      backgroundColorValue: 0xFF101820,
+      cardColorValue: 0xFF243040,
+      cardTextColorValue: 0xFFFFFFFF,
+      cardBorderColorValue: 0xFF506070,
+      fontFamily: PresentationFontFamily.serif,
+      questionScale: 1.25,
+      cardCornerRadius: 24,
+    );
+    const settings = Settings(
+      themeMode: ThemeMode.dark,
+      presentationStyle: style,
+    );
+
+    final restored = SettingsDto.fromDomain(settings).domain;
+
+    expect(restored.presentationStyle, style);
+  });
+
+  test('defaults presentation style for old settings records', () {
+    final oldSettingsDto = SettingsDto()
+      ..themeMode = ThemeMode.system.name
+      ..userLanguageCode = null;
+
+    expect(
+      oldSettingsDto.domain.presentationStyle,
+      Settings.defaultPresentationStyle,
     );
   });
 

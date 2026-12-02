@@ -95,6 +95,121 @@ void main() {
     controller.dispose();
   });
 
+  testWidgets('presentation style preset, preview and scale are editable', (
+    tester,
+  ) async {
+    final repository = _InMemorySettingsRepository();
+    final controller = SettingsController(
+      repository: repository,
+      initialSettings: const Settings.system(),
+    );
+
+    await tester.pumpWidget(_SettingsTestApp(controller: controller));
+
+    final presetDropdown = find.byKey(
+      const ValueKey('presentationPresetDropdown'),
+    );
+    await _scrollUntilFound(tester, presetDropdown);
+    await tester.tap(presetDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Classic').last);
+    await tester.pumpAndSettle();
+
+    expect(controller.settings.presentationStyle.cardCornerRadius, 12);
+    expect(
+      repository.savedSettings?.presentationStyle.seedColorValue,
+      0xFF375A7F,
+    );
+
+    final preview = tester.widget<SegmentedButton<int>>(
+      find.byKey(const ValueKey('presentationPreviewMode')),
+    );
+    expect(preview.selected, {0});
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('presentationPreviewMode')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Results'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SegmentedButton<int>>(
+            find.byKey(const ValueKey('presentationPreviewMode')),
+          )
+          .selected,
+      {2},
+    );
+
+    final typographySection = find.byKey(
+      const ValueKey('presentationTypographySection'),
+    );
+    await tester.ensureVisible(typographySection);
+    await tester.pumpAndSettle();
+    await tester.tap(typographySection);
+    await tester.pumpAndSettle();
+
+    final scaleSlider = find.descendant(
+      of: find.byKey(const ValueKey('presentationQuestionScaleSlider')),
+      matching: find.byType(Slider),
+    );
+    await tester.ensureVisible(scaleSlider);
+    await tester.pumpAndSettle();
+    await tester.drag(scaleSlider, const Offset(80, 0));
+    await tester.pumpAndSettle();
+    expect(controller.settings.presentationStyle.questionScale, isNot(1));
+    expect(
+      repository.savedSettings?.presentationStyle.questionScale,
+      controller.settings.presentationStyle.questionScale,
+    );
+    controller.dispose();
+  });
+
+  testWidgets('presentation color can be changed and restored', (tester) async {
+    final repository = _InMemorySettingsRepository();
+    final controller = SettingsController(
+      repository: repository,
+      initialSettings: const Settings.system(),
+    );
+
+    await tester.pumpWidget(_SettingsTestApp(controller: controller));
+
+    final backgroundTile = find.byKey(
+      const ValueKey('presentationColorTile-Background'),
+    );
+    await _scrollUntilFound(tester, backgroundTile);
+    await tester.tap(
+      find.byKey(const ValueKey('presentationColorPicker-Background')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '#123456');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      controller.settings.presentationStyle.backgroundColorValue,
+      0xFF123456,
+    );
+    expect(
+      repository.savedSettings?.presentationStyle.backgroundColorValue,
+      0xFF123456,
+    );
+
+    await tester.ensureVisible(backgroundTile);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('presentationColorReset-Background')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(controller.settings.presentationStyle.backgroundColorValue, isNull);
+    expect(
+      repository.savedSettings?.presentationStyle.backgroundColorValue,
+      isNull,
+    );
+    controller.dispose();
+  });
+
   testWidgets('switches the settings screen to Russian immediately', (
     tester,
   ) async {
@@ -139,6 +254,16 @@ void main() {
 
     controller.dispose();
   });
+}
+
+Future<void> _scrollUntilFound(WidgetTester tester, Finder finder) async {
+  for (var attempt = 0; finder.evaluate().isEmpty && attempt < 10; attempt++) {
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+  }
+  expect(finder, findsOneWidget);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
 }
 
 class _SettingsTestApp extends StatelessWidget {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/model.dart';
+import 'package:quiz_master/domain/models/presentation_style.dart';
 
 class Settings extends Model {
   static const defaultThemeSeedColorValue = 0xFF6750A4;
@@ -7,6 +8,7 @@ class Settings extends Model {
   static const defaultQuestionSoundtrackMaxDurationSeconds = 3;
   static const defaultEndSoundtrackMaxDurationSeconds = 15;
   static const defaultSoundtrackFadeOutDurationSeconds = 2;
+  static const defaultPresentationStyle = PresentationStyle();
   static const unlimitedSoundtrackDurationSeconds = 0;
 
   const Settings.system({super.id = 1})
@@ -20,7 +22,8 @@ class Settings extends Model {
           defaultQuestionSoundtrackMaxDurationSeconds,
       endSoundtrackMaxDurationSeconds = defaultEndSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds =
-          defaultSoundtrackFadeOutDurationSeconds;
+          defaultSoundtrackFadeOutDurationSeconds,
+      presentationStyle = defaultPresentationStyle;
   const Settings({
     super.id = 1,
     required this.themeMode,
@@ -35,6 +38,7 @@ class Settings extends Model {
         defaultEndSoundtrackMaxDurationSeconds,
     this.soundtrackFadeOutDurationSeconds =
         defaultSoundtrackFadeOutDurationSeconds,
+    this.presentationStyle = defaultPresentationStyle,
   });
 
   final ThemeMode themeMode;
@@ -47,6 +51,7 @@ class Settings extends Model {
   final int endSoundtrackMaxDurationSeconds;
   // Zero disables fade-out; otherwise this is the fade duration in seconds.
   final int soundtrackFadeOutDurationSeconds;
+  final PresentationStyle presentationStyle;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
 
@@ -69,7 +74,8 @@ class Settings extends Model {
           endSoundtrackMaxDurationSeconds ==
               other.endSoundtrackMaxDurationSeconds &&
           soundtrackFadeOutDurationSeconds ==
-              other.soundtrackFadeOutDurationSeconds);
+              other.soundtrackFadeOutDurationSeconds &&
+          presentationStyle == other.presentationStyle);
 
   @override
   int get hashCode => Object.hash(
@@ -83,6 +89,7 @@ class Settings extends Model {
     questionSoundtrackMaxDurationSeconds,
     endSoundtrackMaxDurationSeconds,
     soundtrackFadeOutDurationSeconds,
+    presentationStyle,
   );
 
   @override

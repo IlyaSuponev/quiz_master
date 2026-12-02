@@ -6,6 +6,7 @@ import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/services/duplicate_detector.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/about_app_button.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
 import 'package:quiz_master/presentations/components/dialogs/game_setup_dialog.dart';
@@ -13,6 +14,7 @@ import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/question_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/quiz_list_screen.dart';
+import 'package:quiz_master/presentations/screens/main/lists/music_sample_list_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/topic_list_screen.dart';
 import 'package:quiz_master/presentations/controllers/settings_controller.dart';
 import 'package:quiz_master/presentations/screens/main/settings_screen.dart';
@@ -45,6 +47,18 @@ class HomeScreen extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MusicSampleListScreen(),
+                ),
+              );
+            },
+            tooltip: l10n.musicSampleLibrary,
+            icon: const Icon(Icons.graphic_eq),
+          ),
+          IconButton(
+            onPressed: () {
               debugPrint("Go to topic list screen");
               Navigator.push(
                 context,
@@ -69,6 +83,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings),
           ),
+          const AboutAppButton(),
           IconButton(
             onPressed: () {
               debugPrint("Go to question list screen");
