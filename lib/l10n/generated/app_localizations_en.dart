@@ -910,4 +910,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String deleteError(Object error) {
     return 'Delete error: $error';
   }
+
+  @override
+  String get quizPreflightTitle => 'Review quiz before starting';
+
+  @override
+  String get quizPreflightDescription =>
+      'We found items you may want to review. You can go back or continue anyway.';
+
+  @override
+  String get quizPreflightNoTopics => 'This quiz has no topics.';
+
+  @override
+  String quizPreflightEmptyTopic(Object topic) {
+    return 'Topic “$topic” has a blank title or no questions.';
+  }
+
+  @override
+  String quizPreflightEmptyQuestion(Object topic, Object difficulty) {
+    return 'The $difficulty question in “$topic” is empty.';
+  }
+
+  @override
+  String quizPreflightDuplicateQuestion(Object question, Object locations) {
+    return '“$question” appears more than once: $locations.';
+  }
+
+  @override
+  String quizPreflightMissingMedia(Object file, Object location) {
+    return 'Media file “$file” is missing at $location.';
+  }
+
+  @override
+  String quizPreflightInvalidPattern(Object file, Object location) {
+    return 'Pattern “$file” is invalid in the $location soundtrack.';
+  }
+
+  @override
+  String get untitledTopic => 'Unnamed topic';
+
+  @override
+  String get backToQuiz => 'Review quiz';
+
+  @override
+  String get continueAnyway => 'Continue anyway';
 }

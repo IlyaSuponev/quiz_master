@@ -301,5 +301,21 @@
   "@transferError": { "placeholders": { "error": {} } },
   "@exportedQuizCountWithMissingMedia": { "placeholders": { "count": { "type": "int" }, "missing": { "type": "int" } } },
   "@importPreviewCounts": { "placeholders": { "topics": { "type": "int" }, "questions": { "type": "int" }, "images": { "type": "int" }, "videos": { "type": "int" }, "audio": { "type": "int" } } },
-  "@possibleCopyBadge": { "placeholders": { "count": { "type": "int" } } }
+  "@possibleCopyBadge": { "placeholders": { "count": { "type": "int" } } },
+  "quizPreflightTitle": "Review quiz before starting",
+  "quizPreflightDescription": "We found items you may want to review. You can go back or continue anyway.",
+  "quizPreflightNoTopics": "This quiz has no topics.",
+  "quizPreflightEmptyTopic": "Topic “{topic}” has a blank title or no questions.",
+  "@quizPreflightEmptyTopic": { "placeholders": { "topic": {} } },
+  "quizPreflightEmptyQuestion": "The {difficulty} question in “{topic}” is empty.",
+  "@quizPreflightEmptyQuestion": { "placeholders": { "topic": {}, "difficulty": {} } },
+  "quizPreflightDuplicateQuestion": "“{question}” appears more than once: {locations}.",
+  "@quizPreflightDuplicateQuestion": { "placeholders": { "question": {}, "locations": {} } },
+  "quizPreflightMissingMedia": "Media file “{file}” is missing at {location}.",
+  "@quizPreflightMissingMedia": { "placeholders": { "file": {}, "location": {} } },
+  "quizPreflightInvalidPattern": "Pattern “{file}” is invalid in the {location} soundtrack.",
+  "@quizPreflightInvalidPattern": { "placeholders": { "file": {}, "location": {} } },
+  "untitledTopic": "Unnamed topic",
+  "backToQuiz": "Review quiz",
+  "continueAnyway": "Continue anyway"
 }

@@ -1705,6 +1705,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete error: {error}'**
   String deleteError(Object error);
+
+  /// No description provided for @quizPreflightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review quiz before starting'**
+  String get quizPreflightTitle;
+
+  /// No description provided for @quizPreflightDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We found items you may want to review. You can go back or continue anyway.'**
+  String get quizPreflightDescription;
+
+  /// No description provided for @quizPreflightNoTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz has no topics.'**
+  String get quizPreflightNoTopics;
+
+  /// No description provided for @quizPreflightEmptyTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic “{topic}” has a blank title or no questions.'**
+  String quizPreflightEmptyTopic(Object topic);
+
+  /// No description provided for @quizPreflightEmptyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The {difficulty} question in “{topic}” is empty.'**
+  String quizPreflightEmptyQuestion(Object topic, Object difficulty);
+
+  /// No description provided for @quizPreflightDuplicateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'“{question}” appears more than once: {locations}.'**
+  String quizPreflightDuplicateQuestion(Object question, Object locations);
+
+  /// No description provided for @quizPreflightMissingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media file “{file}” is missing at {location}.'**
+  String quizPreflightMissingMedia(Object file, Object location);
+
+  /// No description provided for @quizPreflightInvalidPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern “{file}” is invalid in the {location} soundtrack.'**
+  String quizPreflightInvalidPattern(Object file, Object location);
+
+  /// No description provided for @untitledTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed topic'**
+  String get untitledTopic;
+
+  /// No description provided for @backToQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Review quiz'**
+  String get backToQuiz;
+
+  /// No description provided for @continueAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue anyway'**
+  String get continueAnyway;
 }
 
 class _AppLocalizationsDelegate

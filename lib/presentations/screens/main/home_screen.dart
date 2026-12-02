@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
+import 'package:quiz_master/data/services/quiz_preflight_checker.dart';
 import 'package:quiz_master/data/repositories/isar_quiz_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
@@ -10,6 +11,7 @@ import 'package:quiz_master/presentations/components/about_app_button.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/quiz_card.dart';
 import 'package:quiz_master/presentations/components/dialogs/game_setup_dialog.dart';
+import 'package:quiz_master/presentations/components/dialogs/quiz_preflight_dialog.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
 import 'package:quiz_master/presentations/screens/main/lists/question_list_screen.dart';
@@ -23,6 +25,66 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.settingsController});
 
   final SettingsController settingsController;
+
+  Future<void> _startQuiz(
+    BuildContext context,
+    Quiz quiz,
+    IsarGameSessionRepository sessionRepo,
+    SettingsController settingsController,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final report = await QuizPreflightChecker().check(quiz);
+    if (!context.mounted) return;
+    if (report.hasWarnings) {
+      final shouldContinue = await showDialog<bool>(
+        context: context,
+        builder: (_) => QuizPreflightDialog(report: report),
+      );
+      if (shouldContinue != true || !context.mounted) return;
+    }
+
+    final preparedSession = await showDialog<GameSession>(
+      context: context,
+      builder: (context) => GameSetupDialog(quiz: quiz),
+    );
+    if (preparedSession == null || !context.mounted) return;
+
+    await sessionRepo.clear();
+    final result = await sessionRepo.create(preparedSession);
+    result.fold(
+      (_) {
+        if (!context.mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => GameControlScreen(
+              repo: sessionRepo,
+              autoStartProjector:
+                  settingsController.settings.autoStartProjector,
+              startSoundtrackMaxDurationSeconds:
+                  settingsController.settings.startSoundtrackMaxDurationSeconds,
+              questionSoundtrackMaxDurationSeconds: settingsController
+                  .settings
+                  .questionSoundtrackMaxDurationSeconds,
+              endSoundtrackMaxDurationSeconds:
+                  settingsController.settings.endSoundtrackMaxDurationSeconds,
+              soundtrackFadeOutDurationSeconds:
+                  settingsController.settings.soundtrackFadeOutDurationSeconds,
+            ),
+          ),
+        );
+      },
+      (error) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.gameStartError(error.toString())),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,70 +176,12 @@ class HomeScreen extends StatelessWidget {
           return QuizCard.play(
             key: ValueKey(quiz.id),
             model: quiz,
-            onPlay: (selectedQuiz) {
-              debugPrint("Start quiz: '${selectedQuiz.title}'");
-              showDialog<GameSession>(
-                context: context,
-                builder: (context) => GameSetupDialog(quiz: selectedQuiz),
-              ).then((GameSession? preparedSession) async {
-                // Если пользователь настроил и запустил сессию
-                if (preparedSession != null) {
-                  await sessionRepo.clear();
-                  // 1. Сначала пишем стартовое состояние в Isar через репозиторий
-                  final result = await sessionRepo.create(preparedSession);
-
-                  result.fold(
-                    (savedSession) {
-                      // 2. Если в базу записалось успешно — улетаем на управляющий пульт
-                      if (context.mounted) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => GameControlScreen(
-                              repo: sessionRepo,
-                              autoStartProjector: settingsController
-                                  .settings
-                                  .autoStartProjector,
-                              startSoundtrackMaxDurationSeconds:
-                                  settingsController
-                                      .settings
-                                      .startSoundtrackMaxDurationSeconds,
-                              questionSoundtrackMaxDurationSeconds:
-                                  settingsController
-                                      .settings
-                                      .questionSoundtrackMaxDurationSeconds,
-                              endSoundtrackMaxDurationSeconds:
-                                  settingsController
-                                      .settings
-                                      .endSoundtrackMaxDurationSeconds,
-                              soundtrackFadeOutDurationSeconds:
-                                  settingsController
-                                      .settings
-                                      .soundtrackFadeOutDurationSeconds,
-                            ),
-                          ),
-                        );
-                        // debugPrint("Session created: $savedSession");
-                      }
-                    },
-                    (exception) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              l10n.gameStartError(exception.toString()),
-                            ),
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .error,
-                          ),
-                        );
-                      }
-                    },
-                  );
-                }
-              });
-            },
+            onPlay: (selectedQuiz) => _startQuiz(
+              context,
+              selectedQuiz,
+              sessionRepo,
+              settingsController,
+            ),
           );
         },
       ),

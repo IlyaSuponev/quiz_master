@@ -282,5 +282,21 @@
   "@transferError": { "placeholders": { "error": {} } },
   "@exportedQuizCountWithMissingMedia": { "placeholders": { "count": { "type": "int" }, "missing": { "type": "int" } } },
   "@importPreviewCounts": { "placeholders": { "topics": { "type": "int" }, "questions": { "type": "int" }, "images": { "type": "int" }, "videos": { "type": "int" }, "audio": { "type": "int" } } },
-  "@possibleCopyBadge": { "placeholders": { "count": { "type": "int" } } }
+  "@possibleCopyBadge": { "placeholders": { "count": { "type": "int" } } },
+  "quizPreflightTitle": "Проверка перед началом игры",
+  "quizPreflightDescription": "Есть пункты, которые стоит проверить. Можно вернуться к викторине или продолжить.",
+  "quizPreflightNoTopics": "В викторине нет тем.",
+  "quizPreflightEmptyTopic": "У темы «{topic}» не заполнено название или нет вопросов.",
+  "@quizPreflightEmptyTopic": { "placeholders": { "topic": {} } },
+  "quizPreflightEmptyQuestion": "Вопрос «{difficulty}» в теме «{topic}» не заполнен.",
+  "@quizPreflightEmptyQuestion": { "placeholders": { "topic": {}, "difficulty": {} } },
+  "quizPreflightDuplicateQuestion": "Вопрос «{question}» повторяется: {locations}.",
+  "@quizPreflightDuplicateQuestion": { "placeholders": { "question": {}, "locations": {} } },
+  "quizPreflightMissingMedia": "Не найден медиафайл «{file}» ({location}).",
+  "@quizPreflightMissingMedia": { "placeholders": { "file": {}, "location": {} } },
+  "quizPreflightInvalidPattern": "Паттерн «{file}» в саундтреке «{location}» некорректен.",
+  "@quizPreflightInvalidPattern": { "placeholders": { "file": {}, "location": {} } },
+  "untitledTopic": "Тема без названия",
+  "backToQuiz": "Вернуться к викторине",
+  "continueAnyway": "Продолжить"
 }

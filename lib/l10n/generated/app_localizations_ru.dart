@@ -913,4 +913,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String deleteError(Object error) {
     return 'Ошибка удаления: $error';
   }
+
+  @override
+  String get quizPreflightTitle => 'Проверка перед началом игры';
+
+  @override
+  String get quizPreflightDescription =>
+      'Есть пункты, которые стоит проверить. Можно вернуться к викторине или продолжить.';
+
+  @override
+  String get quizPreflightNoTopics => 'В викторине нет тем.';
+
+  @override
+  String quizPreflightEmptyTopic(Object topic) {
+    return 'У темы «$topic» не заполнено название или нет вопросов.';
+  }
+
+  @override
+  String quizPreflightEmptyQuestion(Object topic, Object difficulty) {
+    return 'Вопрос «$difficulty» в теме «$topic» не заполнен.';
+  }
+
+  @override
+  String quizPreflightDuplicateQuestion(Object question, Object locations) {
+    return 'Вопрос «$question» повторяется: $locations.';
+  }
+
+  @override
+  String quizPreflightMissingMedia(Object file, Object location) {
+    return 'Не найден медиафайл «$file» ($location).';
+  }
+
+  @override
+  String quizPreflightInvalidPattern(Object file, Object location) {
+    return 'Паттерн «$file» в саундтреке «$location» некорректен.';
+  }
+
+  @override
+  String get untitledTopic => 'Тема без названия';
+
+  @override
+  String get backToQuiz => 'Вернуться к викторине';
+
+  @override
+  String get continueAnyway => 'Продолжить';
 }
