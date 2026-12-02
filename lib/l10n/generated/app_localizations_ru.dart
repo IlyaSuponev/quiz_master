@@ -16,10 +16,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get about => 'О программе';
 
   @override
-  String get aboutDeveloper => 'Разработчик: Ilya Suponev';
+  String get aboutDeveloper => 'Разработчик: Илья Супонев';
 
   @override
-  String get appCopyright => '© 2026 Ilya Suponev';
+  String get appCopyright => '© 2026 Илья Супонев';
 
   @override
   String get settings => 'Настройки';

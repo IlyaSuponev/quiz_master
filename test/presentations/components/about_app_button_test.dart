@@ -30,8 +30,8 @@ void main() {
     await tester.tap(find.byTooltip('О программе'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Разработчик: Ilya Suponev'), findsOneWidget);
-    expect(find.text('© 2026 Ilya Suponev'), findsOneWidget);
+    expect(find.text('Разработчик: Илья Супонев'), findsOneWidget);
+    expect(find.text('© 2026 Илья Супонев'), findsOneWidget);
   });
 }
 
