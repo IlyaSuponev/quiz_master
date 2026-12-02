@@ -1712,6 +1712,72 @@ abstract class AppLocalizations {
   /// **'Review quiz before starting'**
   String get quizPreflightTitle;
 
+  /// No description provided for @patternTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a pattern template'**
+  String get patternTemplatesTitle;
+
+  /// No description provided for @choosePatternTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a template'**
+  String get choosePatternTemplate;
+
+  /// No description provided for @builtInPatternTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre presets'**
+  String get builtInPatternTemplates;
+
+  /// No description provided for @patternTemplateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A new editable copy; the preset stays unchanged.'**
+  String get patternTemplateDescription;
+
+  /// No description provided for @savedPatternsAsTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved patterns'**
+  String get savedPatternsAsTemplates;
+
+  /// No description provided for @noSavedPatternTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved patterns yet. Save one from the pattern editor to reuse it.'**
+  String get noSavedPatternTemplates;
+
+  /// No description provided for @patternPresetJazz.
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz'**
+  String get patternPresetJazz;
+
+  /// No description provided for @patternPresetRetro.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro'**
+  String get patternPresetRetro;
+
+  /// No description provided for @patternPresetDetective.
+  ///
+  /// In en, this message translates to:
+  /// **'Detective'**
+  String get patternPresetDetective;
+
+  /// No description provided for @patternTemplateSampleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A built-in sample required by this preset is unavailable.'**
+  String get patternTemplateSampleUnavailable;
+
+  /// No description provided for @patternCopyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy of {name}'**
+  String patternCopyOf(Object name);
+
   /// No description provided for @quizPreflightDescription.
   ///
   /// In en, this message translates to:

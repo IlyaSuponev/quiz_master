@@ -8,6 +8,7 @@ import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/music/music_pattern.dart';
 import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
+import 'package:quiz_master/presentations/components/dialogs/music_pattern_template_picker_dialog.dart';
 import 'package:quiz_master/presentations/components/music_sample_picker_dialog.dart';
 import 'package:quiz_master/presentations/services/music_pattern_playback_service.dart';
 
@@ -144,6 +145,40 @@ K8 . . . . . . . . . . . . . . .''';
     );
   }
 
+  Future<void> _chooseTemplate() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final template = await showDialog<QuizSoundtrack>(
+        context: context,
+        builder: (context) =>
+            MusicPatternTemplatePickerDialog(catalog: widget.sampleCatalog),
+      );
+      final pattern = template?.pattern;
+      if (template == null || pattern == null || !mounted) return;
+
+      await _stopPreview();
+      final existingNames = (await widget.sampleCatalog.readAll())
+          .map((sample) => sample.name.toLowerCase())
+          .toSet();
+      var copyName = l10n.patternCopyOf(template.fileName);
+      var suffix = 2;
+      while (existingNames.contains(copyName.toLowerCase())) {
+        copyName = l10n.patternCopyOf('${template.fileName} $suffix');
+        suffix++;
+      }
+      if (!mounted) return;
+      _nameController.text = copyName;
+      _sourceController.text = pattern.source;
+      setState(() {
+        _samples
+          ..clear()
+          ..addAll(pattern.samples);
+      });
+    } catch (error) {
+      _showMessage(l10n.mediaSelectionError(error.toString()));
+    }
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final pattern = _buildPattern();
@@ -263,6 +298,15 @@ K8 . . . . . . . . . . . . . . .''';
                 controller: _nameController,
                 decoration: InputDecoration(labelText: l10n.patternName),
                 textCapitalization: TextCapitalization.sentences,
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : _chooseTemplate,
+                  icon: const Icon(Icons.auto_awesome),
+                  label: Text(l10n.choosePatternTemplate),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(

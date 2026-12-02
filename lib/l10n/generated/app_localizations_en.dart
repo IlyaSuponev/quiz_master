@@ -915,6 +915,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizPreflightTitle => 'Review quiz before starting';
 
   @override
+  String get patternTemplatesTitle => 'Start from a pattern template';
+
+  @override
+  String get choosePatternTemplate => 'Use a template';
+
+  @override
+  String get builtInPatternTemplates => 'Genre presets';
+
+  @override
+  String get patternTemplateDescription =>
+      'A new editable copy; the preset stays unchanged.';
+
+  @override
+  String get savedPatternsAsTemplates => 'Your saved patterns';
+
+  @override
+  String get noSavedPatternTemplates =>
+      'No saved patterns yet. Save one from the pattern editor to reuse it.';
+
+  @override
+  String get patternPresetJazz => 'Jazz';
+
+  @override
+  String get patternPresetRetro => 'Retro';
+
+  @override
+  String get patternPresetDetective => 'Detective';
+
+  @override
+  String get patternTemplateSampleUnavailable =>
+      'A built-in sample required by this preset is unavailable.';
+
+  @override
+  String patternCopyOf(Object name) {
+    return 'Copy of $name';
+  }
+
+  @override
   String get quizPreflightDescription =>
       'We found items you may want to review. You can go back or continue anyway.';
 

@@ -918,6 +918,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quizPreflightTitle => 'Проверка перед началом игры';
 
   @override
+  String get patternTemplatesTitle => 'Выберите шаблон паттерна';
+
+  @override
+  String get choosePatternTemplate => 'Взять за основу шаблон';
+
+  @override
+  String get builtInPatternTemplates => 'Жанровые пресеты';
+
+  @override
+  String get patternTemplateDescription =>
+      'Будет создана копия для редактирования; шаблон не изменится.';
+
+  @override
+  String get savedPatternsAsTemplates => 'Ваши сохранённые паттерны';
+
+  @override
+  String get noSavedPatternTemplates =>
+      'Сохранённых паттернов пока нет. Сохраните паттерн в редакторе, чтобы использовать его как шаблон.';
+
+  @override
+  String get patternPresetJazz => 'Джаз';
+
+  @override
+  String get patternPresetRetro => 'Ретро';
+
+  @override
+  String get patternPresetDetective => 'Детектив';
+
+  @override
+  String get patternTemplateSampleUnavailable =>
+      'Не найден встроенный семпл, необходимый для этого пресета.';
+
+  @override
+  String patternCopyOf(Object name) {
+    return 'Копия: $name';
+  }
+
+  @override
   String get quizPreflightDescription =>
       'Есть пункты, которые стоит проверить. Можно вернуться к викторине или продолжить.';
 
