@@ -1,20 +1,32 @@
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/quiz_dto.dart';
+import 'package:quiz_master/data/storage/managed_media_cleanup_service.dart';
+import 'package:quiz_master/data/storage/video_file_storage.dart';
+import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
-import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
+import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 
 class IsarQuizRepository extends ModelRepository<Quiz> {
   IsarQuizRepository({required this.db, VideoFileStorage? videoStorage})
-    : videoStorage = videoStorage ?? VideoFileStorage.instance;
+    : videoStorage = videoStorage ?? VideoFileStorage.instance,
+      _mediaCleanup = ManagedMediaCleanupService(
+        database: db,
+        videoStorage: videoStorage ?? VideoFileStorage.instance,
+      );
 
   final IsarDatabase db;
   final VideoFileStorage videoStorage;
+  final ManagedMediaCleanupService _mediaCleanup;
 
-  Future<Quiz> _saveQuiz(Isar isar, Quiz model) async {
+  Future<Quiz> _saveQuiz(
+    Isar isar,
+    Quiz model,
+    Set<String> obsoleteAudioFileIds,
+  ) async {
     final oldDto = model.id == 0 ? null : await isar.quizDtos.get(model.id);
     final importedIds = <String>[];
     Future<QuizSoundtrack?> persist(QuizSoundtrack? soundtrack) async {
@@ -61,7 +73,7 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
         oldDto?.zDrawSoundtrackFileId,
       ]) {
         if (oldId != null && !retainedIds.contains(oldId)) {
-          await videoStorage.deleteAudio(oldId);
+          obsoleteAudioFileIds.add(oldId);
         }
       }
       return storedQuiz.copy(id: newId);
@@ -74,12 +86,16 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
   }
 
   @override
-  Future<Result<Quiz>> create(Quiz model) async =>
-      db.execute<Quiz>((isar) async {
-        return await isar.writeTxn(() async {
-          return await _saveQuiz(isar, model);
-        });
-      });
+  Future<Result<Quiz>> create(Quiz model) async {
+    final obsoleteAudioFileIds = <String>{};
+    final result = await db.execute<Quiz>((isar) async {
+      return isar.writeTxn(() => _saveQuiz(isar, model, obsoleteAudioFileIds));
+    });
+    if (result.isSuccess()) {
+      await _deleteUnusedAudioFiles(obsoleteAudioFileIds);
+    }
+    return result;
+  }
 
   @override
   Future<Result<Quiz>> read(int id) async => db.execute<Quiz>((isar) async {
@@ -114,53 +130,77 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       });
 
   @override
-  Future<Result<Quiz>> update(Quiz model) => db.execute<Quiz>((isar) async {
+  Future<Result<Quiz>> update(Quiz model) async {
     if (model.id == 0) {
-      throw Exception("Can't unpdate not saved topic");
+      return failureOf(Exception("Can't unpdate not saved topic"));
     }
-    return await isar.writeTxn(() async {
-      return await _saveQuiz(isar, model);
+    final obsoleteAudioFileIds = <String>{};
+    final result = await db.execute<Quiz>((isar) async {
+      return isar.writeTxn(() => _saveQuiz(isar, model, obsoleteAudioFileIds));
     });
-  });
+    if (result.isSuccess()) {
+      await _deleteUnusedAudioFiles(obsoleteAudioFileIds);
+    }
+    return result;
+  }
 
   @override
   Future<Result<bool>> delete(Quiz model) => deleteById(model.id);
 
   @override
-  Future<Result<bool>> deleteById(int id) => db.execute<bool>((isar) async {
-    final dto = await isar.quizDtos.get(id);
-    final result = await isar.writeTxn(() => isar.quizDtos.delete(id));
-    if (result && dto != null) {
-      for (final fileId in [
-        dto.trackStartSoundtrackFileId,
-        dto.trackQuestionSoundtrackFileId,
-        dto.zWinnerSoundtrackFileId,
-        dto.zDrawSoundtrackFileId,
-      ]) {
-        if (fileId != null) await videoStorage.deleteAudio(fileId);
+  Future<Result<bool>> deleteById(int id) async {
+    final deletedAudioFileIds = <String>{};
+    final result = await db.execute<bool>((isar) async {
+      final dto = await isar.quizDtos.get(id);
+      final deleted = await isar.writeTxn(() => isar.quizDtos.delete(id));
+      if (deleted && dto != null) {
+        deletedAudioFileIds.addAll(_audioFileIds(dto));
       }
+      return deleted;
+    });
+
+    if (result.isSuccess() && result.getOrThrow()) {
+      await _deleteUnusedAudioFiles(deletedAudioFileIds);
     }
     return result;
-  });
+  }
 
   @override
-  Future<Result<Unit>> clear() async => db.execute<Unit>((isar) async {
-    final dtos = await isar.quizDtos.where().findAll();
-    await isar.writeTxn(() async {
-      await isar.quizDtos.clear();
-    });
-    for (final dto in dtos) {
-      for (final fileId in [
-        dto.trackStartSoundtrackFileId,
-        dto.trackQuestionSoundtrackFileId,
-        dto.zWinnerSoundtrackFileId,
-        dto.zDrawSoundtrackFileId,
-      ]) {
-        if (fileId != null) await videoStorage.deleteAudio(fileId);
+  Future<Result<Unit>> clear() async {
+    final deletedAudioFileIds = <String>{};
+    final result = await db.execute<Unit>((isar) async {
+      final dtos = await isar.quizDtos.where().findAll();
+      await isar.writeTxn(() async {
+        await isar.quizDtos.clear();
+      });
+      for (final dto in dtos) {
+        deletedAudioFileIds.addAll(_audioFileIds(dto));
       }
+      return unit;
+    });
+
+    if (result.isSuccess()) {
+      await _deleteUnusedAudioFiles(deletedAudioFileIds);
     }
-    return unit;
-  });
+    return result;
+  }
+
+  Set<String> _audioFileIds(QuizDto dto) => {
+    if (dto.trackStartSoundtrackFileId != null) dto.trackStartSoundtrackFileId!,
+    if (dto.trackQuestionSoundtrackFileId != null)
+      dto.trackQuestionSoundtrackFileId!,
+    if (dto.zWinnerSoundtrackFileId != null) dto.zWinnerSoundtrackFileId!,
+    if (dto.zDrawSoundtrackFileId != null) dto.zDrawSoundtrackFileId!,
+  };
+
+  Future<void> _deleteUnusedAudioFiles(Set<String> fileIds) async {
+    for (final fileId in fileIds) {
+      await _mediaCleanup.deleteIfUnreferenced(
+        type: QuestionMediaType.audio,
+        fileId: fileId,
+      );
+    }
+  }
 
   @override
   Stream<Result<List<Quiz>>> watch() {

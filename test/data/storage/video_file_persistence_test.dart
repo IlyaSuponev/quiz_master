@@ -393,6 +393,173 @@ void main() {
     }
   });
 
+  test('question deletion keeps audio still used by a quiz', () async {
+    final source = File('${sourceDirectory.path}/shared-question-audio.mp3');
+    await source.writeAsBytes([7, 8, 9], flush: true);
+    final question = (await questionRepository.create(
+      Question(
+        text: 'Question with shared audio',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'shared-question-audio.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = question.media!.audioFileId!;
+    final quiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Quiz using the same audio',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-question-audio.mp3',
+          fileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    expect((await questionRepository.delete(question)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isTrue);
+
+    expect((await quizRepository.delete(quiz)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('quiz deletion keeps audio still used by a question', () async {
+    final source = File('${sourceDirectory.path}/shared-quiz-audio.mp3');
+    await source.writeAsBytes([10, 11, 12], flush: true);
+    final quiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Quiz with shared audio',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-quiz-audio.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = quiz.startSoundtrack!.fileId!;
+    final question = (await questionRepository.create(
+      Question(
+        text: 'Question using the same audio',
+        answer: 'Answer',
+        media: QuestionMedia.audio(
+          fileName: 'shared-quiz-audio.mp3',
+          audioFileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    expect((await quizRepository.delete(quiz)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isTrue);
+
+    expect((await questionRepository.delete(question)).getOrThrow(), isTrue);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('question update keeps audio still used by another question', () async {
+    final source = File('${sourceDirectory.path}/shared-question-update.mp3');
+    await source.writeAsBytes([16, 17, 18], flush: true);
+    final question = (await questionRepository.create(
+      Question(
+        text: 'Question to update',
+        answer: 'Answer',
+        media: QuestionMedia.audioSource(
+          fileName: 'shared-question-update.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = question.media!.audioFileId!;
+    final otherQuestion = (await questionRepository.create(
+      Question(
+        text: 'Other question',
+        answer: 'Other answer',
+        media: QuestionMedia.audio(
+          fileName: 'shared-question-update.mp3',
+          audioFileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    (await questionRepository.update(question.copy(mediaGenerator: () => null)))
+        .getOrThrow();
+    expect(await managedFile.exists(), isTrue);
+
+    await questionRepository.delete(otherQuestion);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test('quiz update keeps audio still used by another quiz', () async {
+    final source = File('${sourceDirectory.path}/shared-quiz-update.mp3');
+    await source.writeAsBytes([19, 20, 21], flush: true);
+    final quiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Quiz to update',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-quiz-update.mp3',
+          sourcePath: source.path,
+        ),
+      ),
+    )).getOrThrow();
+    final fileId = quiz.startSoundtrack!.fileId!;
+    final otherQuiz = (await quizRepository.create(
+      Quiz.empty(
+        title: 'Other quiz',
+        startSoundtrack: QuizSoundtrack(
+          fileName: 'shared-quiz-update.mp3',
+          fileId: fileId,
+        ),
+      ),
+    )).getOrThrow();
+    final managedFile = File('${root.path}/support/quiz_master/media/$fileId');
+
+    (await quizRepository.update(quiz.copy(clearStartSoundtrack: true)))
+        .getOrThrow();
+    expect(await managedFile.exists(), isTrue);
+
+    await quizRepository.delete(otherQuiz);
+    expect(await managedFile.exists(), isFalse);
+  });
+
+  test(
+    'blocked question deletion leaves its media and database record intact',
+    () async {
+      final source = File(
+        '${sourceDirectory.path}/referenced-question-audio.mp3',
+      );
+      await source.writeAsBytes([13, 14, 15], flush: true);
+      final question = (await questionRepository.create(
+        Question(
+          text: 'Referenced question',
+          answer: 'Answer',
+          media: QuestionMedia.audioSource(
+            fileName: 'referenced-question-audio.mp3',
+            sourcePath: source.path,
+          ),
+        ),
+      )).getOrThrow();
+      final hardQuestion = (await questionRepository.create(
+        const Question(text: 'Hard question', answer: 'Answer'),
+      )).getOrThrow();
+      await topicRepository.create(
+        Topic(
+          title: 'Topic using question',
+          easyQuestion: question,
+          hardQuestion: hardQuestion,
+        ),
+      );
+      final managedFile = File(
+        '${root.path}/support/quiz_master/media/${question.media!.audioFileId}',
+      );
+
+      expect((await questionRepository.delete(question)).isError(), isTrue);
+      expect((await questionRepository.read(question.id)).isSuccess(), isTrue);
+      expect(await managedFile.exists(), isTrue);
+    },
+  );
+
   test(
     'quiz schema keeps existing property IDs for backwards compatibility',
     () {
