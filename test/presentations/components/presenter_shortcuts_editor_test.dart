@@ -6,6 +6,40 @@ import 'package:quiz_master/presentations/components/presenter_shortcuts_editor.
 import 'package:quiz_master/presentations/services/presenter_shortcuts.dart';
 
 void main() {
+  testWidgets('shows a localized name for the Space key', (tester) async {
+    final cases = [
+      (locale: const Locale('en'), label: 'Space'),
+      (locale: const Locale('ru'), label: 'Пробел'),
+    ];
+
+    for (final testCase in cases) {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: testCase.locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: PresenterShortcutsEditor(
+              configurationJson: PresenterShortcutConfiguration.defaults()
+                  .toJson(),
+              enabled: true,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('presenterShortcut-toggleTimer')),
+          matching: find.text(testCase.label),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
   testWidgets('records an individual presenter shortcut', (tester) async {
     String? updatedJson;
     await tester.pumpWidget(

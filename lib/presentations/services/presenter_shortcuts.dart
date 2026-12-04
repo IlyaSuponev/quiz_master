@@ -41,12 +41,12 @@ class PresenterShortcut {
 
   String get signature => '$logicalKeyId:$control:$alt:$shift:$meta';
 
-  String get label => [
+  String label({String spaceLabel = 'Space'}) => [
     if (control) 'Ctrl',
     if (alt) 'Alt',
     if (shift) 'Shift',
     if (meta) 'Meta',
-    logicalKey.keyLabel,
+    logicalKey == LogicalKeyboardKey.space ? spaceLabel : logicalKey.keyLabel,
   ].join(' + ');
 
   Map<String, Object> toJson() => {

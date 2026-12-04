@@ -1754,6 +1754,12 @@ abstract class AppLocalizations {
   /// **'Stop the current sound'**
   String get shortcutStopSound;
 
+  /// No description provided for @shortcutKeySpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get shortcutKeySpace;
+
   /// No description provided for @recordPresenterShortcut.
   ///
   /// In en, this message translates to:

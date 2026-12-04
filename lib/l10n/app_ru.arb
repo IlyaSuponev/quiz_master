@@ -291,6 +291,7 @@
   "shortcutResetTimer": "Сбросить таймер вопроса",
   "shortcutPlayStartSound": "Воспроизвести звук начала",
   "shortcutStopSound": "Остановить текущий звук",
+  "shortcutKeySpace": "Пробел",
   "recordPresenterShortcut": "Записать сочетание клавиш",
   "pressShortcutNow": "Нажмите клавишу или сочетание клавиш.",
   "shortcutConflict": "Это сочетание уже используется или зарезервировано для отмены/повтора.",

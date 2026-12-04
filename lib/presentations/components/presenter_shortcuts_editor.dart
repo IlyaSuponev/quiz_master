@@ -65,7 +65,11 @@ class PresenterShortcutsEditor extends StatelessWidget {
               onPressed: enabled
                   ? () => _record(context, configuration, action)
                   : null,
-              child: Text(configuration.bindings[action]!.label),
+              child: Text(
+                configuration.bindings[action]!.label(
+                  spaceLabel: l10n.shortcutKeySpace,
+                ),
+              ),
             ),
           ),
         Align(
@@ -159,7 +163,9 @@ class _PresenterShortcutRecorderDialogState
             const SizedBox(height: 12),
             Text(l10n.pressShortcutNow),
             const SizedBox(height: 8),
-            Text(widget.currentShortcut.label),
+            Text(
+              widget.currentShortcut.label(spaceLabel: l10n.shortcutKeySpace),
+            ),
           ],
         ),
       ),

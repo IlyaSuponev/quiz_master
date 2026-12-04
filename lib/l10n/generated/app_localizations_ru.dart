@@ -940,6 +940,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutStopSound => 'Остановить текущий звук';
 
   @override
+  String get shortcutKeySpace => 'Пробел';
+
+  @override
   String get recordPresenterShortcut => 'Записать сочетание клавиш';
 
   @override

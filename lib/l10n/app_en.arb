@@ -310,6 +310,7 @@
   "shortcutResetTimer": "Reset the question timer",
   "shortcutPlayStartSound": "Play the start sound",
   "shortcutStopSound": "Stop the current sound",
+  "shortcutKeySpace": "Space",
   "recordPresenterShortcut": "Record shortcut",
   "pressShortcutNow": "Press the key or key combination to use.",
   "shortcutConflict": "This shortcut conflicts with another action or reserved Undo/Redo keys.",

@@ -937,6 +937,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutStopSound => 'Stop the current sound';
 
   @override
+  String get shortcutKeySpace => 'Space';
+
+  @override
   String get recordPresenterShortcut => 'Record shortcut';
 
   @override
