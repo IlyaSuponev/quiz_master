@@ -21,6 +21,7 @@ class SettingsDto {
   int? zzzEndSoundtrackMaxDurationSeconds;
   int? zzzzSoundtrackFadeOutDurationSeconds;
   String? zzzzzPresentationStyleJson;
+  String? zzzzzzPresenterShortcutsJson;
 
   factory SettingsDto.fromDomain(Settings settings) {
     return SettingsDto()
@@ -37,7 +38,8 @@ class SettingsDto {
           settings.endSoundtrackMaxDurationSeconds
       ..zzzzSoundtrackFadeOutDurationSeconds =
           settings.soundtrackFadeOutDurationSeconds
-      ..zzzzzPresentationStyleJson = settings.presentationStyle.toJson();
+      ..zzzzzPresentationStyleJson = settings.presentationStyle.toJson()
+      ..zzzzzzPresenterShortcutsJson = settings.presenterShortcutsJson;
   }
 
   @ignore
@@ -63,5 +65,6 @@ class SettingsDto {
     presentationStyle: zzzzzPresentationStyleJson == null
         ? Settings.defaultPresentationStyle
         : PresentationStyle.fromJson(zzzzzPresentationStyleJson!),
+    presenterShortcutsJson: zzzzzzPresenterShortcutsJson,
   );
 }

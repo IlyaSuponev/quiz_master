@@ -23,7 +23,8 @@ class Settings extends Model {
       endSoundtrackMaxDurationSeconds = defaultEndSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds =
           defaultSoundtrackFadeOutDurationSeconds,
-      presentationStyle = defaultPresentationStyle;
+      presentationStyle = defaultPresentationStyle,
+      presenterShortcutsJson = null;
   const Settings({
     super.id = 1,
     required this.themeMode,
@@ -39,6 +40,7 @@ class Settings extends Model {
     this.soundtrackFadeOutDurationSeconds =
         defaultSoundtrackFadeOutDurationSeconds,
     this.presentationStyle = defaultPresentationStyle,
+    this.presenterShortcutsJson,
   });
 
   final ThemeMode themeMode;
@@ -52,6 +54,7 @@ class Settings extends Model {
   // Zero disables fade-out; otherwise this is the fade duration in seconds.
   final int soundtrackFadeOutDurationSeconds;
   final PresentationStyle presentationStyle;
+  final String? presenterShortcutsJson;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
 
@@ -75,7 +78,8 @@ class Settings extends Model {
               other.endSoundtrackMaxDurationSeconds &&
           soundtrackFadeOutDurationSeconds ==
               other.soundtrackFadeOutDurationSeconds &&
-          presentationStyle == other.presentationStyle);
+          presentationStyle == other.presentationStyle &&
+          presenterShortcutsJson == other.presenterShortcutsJson);
 
   @override
   int get hashCode => Object.hash(
@@ -90,6 +94,7 @@ class Settings extends Model {
     endSoundtrackMaxDurationSeconds,
     soundtrackFadeOutDurationSeconds,
     presentationStyle,
+    presenterShortcutsJson,
   );
 
   @override

@@ -17,6 +17,7 @@ class TopicCard extends ModelCard<Topic> {
   final QuestionGameInfo? hardQuestionGameInfo;
   final int duplicateCount;
   final VoidCallback? onCompareDuplicates;
+  final void Function(Topic, ActiveQuestionType, bool)? onQuestionFocus;
 
   const TopicCard.info({
     super.key,
@@ -26,13 +27,15 @@ class TopicCard extends ModelCard<Topic> {
     this.duplicateCount = 0,
     this.onCompareDuplicates,
   }) : easyQuestionGameInfo = null,
-       hardQuestionGameInfo = null;
+       hardQuestionGameInfo = null,
+       onQuestionFocus = null;
 
   const TopicCard.game({
     super.key,
     required super.model,
     required this.easyQuestionGameInfo,
     required this.hardQuestionGameInfo,
+    this.onQuestionFocus,
   }) : duplicateCount = 0,
        onCompareDuplicates = null;
 
@@ -90,27 +93,32 @@ class TopicCard extends ModelCard<Topic> {
       if (easy == null || hard == null) return const [];
       final l10n = AppLocalizations.of(context)!;
       return [
-        TextButton(
-          onPressed: easy.meta == QuestionMetadata.inGame
-              ? () => easy.onActivateQuestion(model.easyQuestion)
-              : null,
-          child: Text(l10n.easyQuestion),
+        Focus(
+          onFocusChange: (hasFocus) =>
+              onQuestionFocus?.call(model, ActiveQuestionType.easy, hasFocus),
+          child: TextButton(
+            onPressed: easy.meta == QuestionMetadata.inGame
+                ? () => easy.onActivateQuestion(model.easyQuestion)
+                : null,
+            child: Text(l10n.easyQuestion),
+          ),
         ),
-        TextButton(
-          onPressed: hard.meta == QuestionMetadata.inGame
-              ? () => hard.onActivateQuestion(model.easyQuestion)
-              : null,
-          child: Text(l10n.hardQuestion),
+        Focus(
+          onFocusChange: (hasFocus) =>
+              onQuestionFocus?.call(model, ActiveQuestionType.hard, hasFocus),
+          child: TextButton(
+            onPressed: hard.meta == QuestionMetadata.inGame
+                ? () => hard.onActivateQuestion(model.hardQuestion)
+                : null,
+            child: Text(l10n.hardQuestion),
+          ),
         ),
       ];
     }
     return [
       IconButton(
         onPressed: () => action(model),
-        icon: Icon(
-          Icons.delete,
-          color: Theme.of(context).colorScheme.error,
-        ),
+        icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
       ),
     ];
   }

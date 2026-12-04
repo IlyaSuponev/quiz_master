@@ -118,6 +118,7 @@ void main() {
       7,
     );
     expect(SettingsDtoSchema.properties['zzzzzPresentationStyleJson']?.id, 8);
+    expect(SettingsDtoSchema.properties['zzzzzzPresenterShortcutsJson']?.id, 9);
   });
 
   test('round-trips presentation style settings', () {
@@ -150,6 +151,25 @@ void main() {
       oldSettingsDto.domain.presentationStyle,
       Settings.defaultPresentationStyle,
     );
+  });
+
+  test('round-trips presenter shortcut configuration', () {
+    const settings = Settings(
+      themeMode: ThemeMode.system,
+      presenterShortcutsJson: '{"toggleTimer":{"key":32}}',
+    );
+
+    final restored = SettingsDto.fromDomain(settings).domain;
+
+    expect(restored.presenterShortcutsJson, settings.presenterShortcutsJson);
+  });
+
+  test('defaults presenter shortcut configuration for old records', () {
+    final oldSettingsDto = SettingsDto()
+      ..themeMode = ThemeMode.system.name
+      ..userLanguageCode = null;
+
+    expect(oldSettingsDto.domain.presenterShortcutsJson, isNull);
   });
 
   test('round-trips system language selection as null', () {

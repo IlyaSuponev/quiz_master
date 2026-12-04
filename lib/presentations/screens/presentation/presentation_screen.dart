@@ -8,6 +8,7 @@ import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/apps/presentation_theme.dart';
 import 'package:quiz_master/presentations/components/question_media_view.dart';
+import 'package:quiz_master/presentations/components/question_countdown_display.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
 
 class PresentationScreen extends StatefulWidget {
@@ -27,6 +28,9 @@ class _PresentationScreenState extends State<PresentationScreen> {
   int? _lastActiveTopicId;
   bool? _lastIsActiveQuestionEasy;
   String? _lastStatus;
+  int? _lastTimerDeadlineEpochMilliseconds;
+  int? _lastTimerRemainingMilliseconds;
+  int? _lastTimerDurationSeconds;
 
   @override
   void initState() {
@@ -56,6 +60,12 @@ class _PresentationScreenState extends State<PresentationScreen> {
               newIsActiveQuestionEasy != _lastIsActiveQuestionEasy ||
               newSession.status.name != _lastStatus ||
               newTotalScore != oldTotalScore ||
+              newSession.questionTimerDeadlineEpochMilliseconds !=
+                  _lastTimerDeadlineEpochMilliseconds ||
+              newSession.questionTimerRemainingMilliseconds !=
+                  _lastTimerRemainingMilliseconds ||
+              newSession.questionTimerDurationSeconds !=
+                  _lastTimerDurationSeconds ||
               _isLoading;
 
           if (hasChanged && mounted) {
@@ -66,6 +76,12 @@ class _PresentationScreenState extends State<PresentationScreen> {
               _lastActiveTopicId = newSession.activeTopic?.id;
               _lastIsActiveQuestionEasy = newIsActiveQuestionEasy;
               _lastStatus = newSession.status.name;
+              _lastTimerDeadlineEpochMilliseconds =
+                  newSession.questionTimerDeadlineEpochMilliseconds;
+              _lastTimerRemainingMilliseconds =
+                  newSession.questionTimerRemainingMilliseconds;
+              _lastTimerDurationSeconds =
+                  newSession.questionTimerDurationSeconds;
             });
           }
         },
@@ -77,6 +93,9 @@ class _PresentationScreenState extends State<PresentationScreen> {
               _lastActiveTopicId = null;
               _lastIsActiveQuestionEasy = null;
               _lastStatus = null;
+              _lastTimerDeadlineEpochMilliseconds = null;
+              _lastTimerRemainingMilliseconds = null;
+              _lastTimerDurationSeconds = null;
             });
           }
         },
@@ -118,15 +137,68 @@ class _PresentationScreenState extends State<PresentationScreen> {
 
     final activeTopic = session.activeTopic;
     return Scaffold(
-      body: activeTopic == null
-          ? _buildTopicsGrid(context, session)
-          : _buildQuestionView(
-              context,
-              session.activeQuestionType == ActiveQuestionType.easy
-                  ? activeTopic.easyQuestion
-                  : activeTopic.hardQuestion,
-              session,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: activeTopic == null
+                ? _buildTopicsGrid(context, session)
+                : _buildQuestionView(
+                    context,
+                    session.activeQuestionType == ActiveQuestionType.easy
+                        ? activeTopic.easyQuestion
+                        : activeTopic.hardQuestion,
+                    session,
+                  ),
+          ),
+          if (activeTopic != null)
+            Positioned(
+              top: 20,
+              right: 20,
+              child: _questionTimerOverlay(context, session),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _questionTimerOverlay(BuildContext context, GameSession session) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = PresentationTheme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.cardColor.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(theme.cardCornerRadius),
+        border: Border.all(color: theme.cardBorderColor, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.questionTimerLabel,
+              style: TextStyle(
+                color: theme.secondaryTextColor,
+                fontFamily: theme.fontFamily,
+              ),
+            ),
+            const SizedBox(width: 12),
+            QuestionCountdownDisplay(
+              remainingMilliseconds: session.questionTimerRemainingMilliseconds,
+              deadlineEpochMilliseconds:
+                  session.questionTimerDeadlineEpochMilliseconds,
+              isRunning: session.isQuestionTimerRunning,
+              style: TextStyle(
+                color: theme.accentColor,
+                fontSize: 36 * theme.scoreScale,
+                fontWeight: FontWeight.bold,
+                fontFamily: theme.fontFamily,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

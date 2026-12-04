@@ -32,6 +32,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
     result.fold((settings) {
@@ -58,6 +59,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
     result.fold((settings) {
@@ -84,6 +86,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
     result.fold((settings) {
@@ -110,6 +113,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: _settings.presentationStyle,
+      presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
 
@@ -130,6 +134,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: _settings.presentationStyle,
+      presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
 
@@ -150,6 +155,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: _settings.presentationStyle,
+      presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
 
@@ -170,6 +176,7 @@ class SettingsController extends ChangeNotifier {
           _settings.endSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds: seconds,
       presentationStyle: _settings.presentationStyle,
+      presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
 
@@ -191,6 +198,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: presentationStyle,
+      presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
 
@@ -202,6 +210,27 @@ class SettingsController extends ChangeNotifier {
     }, (_) {});
     return result;
   }
+
+  Future<Result<Settings>> setPresenterShortcutsJson(String json) async =>
+      _saveSettings(
+        Settings(
+          id: _settings.id,
+          themeMode: _settings.themeMode,
+          languageCode: _settings.languageCode,
+          themeSeedColorValue: _settings.themeSeedColorValue,
+          autoStartProjector: _settings.autoStartProjector,
+          startSoundtrackMaxDurationSeconds:
+              _settings.startSoundtrackMaxDurationSeconds,
+          questionSoundtrackMaxDurationSeconds:
+              _settings.questionSoundtrackMaxDurationSeconds,
+          endSoundtrackMaxDurationSeconds:
+              _settings.endSoundtrackMaxDurationSeconds,
+          soundtrackFadeOutDurationSeconds:
+              _settings.soundtrackFadeOutDurationSeconds,
+          presentationStyle: _settings.presentationStyle,
+          presenterShortcutsJson: json,
+        ),
+      );
 
   Future<Result<Settings>> setLanguageCode(String? languageCode) async {
     final result = await repository.save(
@@ -220,6 +249,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
     result.fold((settings) {

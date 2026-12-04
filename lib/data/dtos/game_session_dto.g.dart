@@ -57,6 +57,21 @@ const GameSessionDtoSchema = CollectionSchema(
       name: r'undoHistoryJson',
       type: IsarType.string,
     ),
+    r'zQuestionTimerDurationSeconds': PropertySchema(
+      id: 8,
+      name: r'zQuestionTimerDurationSeconds',
+      type: IsarType.long,
+    ),
+    r'zzQuestionTimerRemainingMilliseconds': PropertySchema(
+      id: 9,
+      name: r'zzQuestionTimerRemainingMilliseconds',
+      type: IsarType.long,
+    ),
+    r'zzzQuestionTimerDeadlineEpochMilliseconds': PropertySchema(
+      id: 10,
+      name: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _gameSessionDtoEstimateSize,
@@ -151,6 +166,12 @@ void _gameSessionDtoSerialize(
     object.topicsMetadata,
   );
   writer.writeString(offsets[7], object.undoHistoryJson);
+  writer.writeLong(offsets[8], object.zQuestionTimerDurationSeconds);
+  writer.writeLong(offsets[9], object.zzQuestionTimerRemainingMilliseconds);
+  writer.writeLong(
+    offsets[10],
+    object.zzzQuestionTimerDeadlineEpochMilliseconds,
+  );
 }
 
 GameSessionDto _gameSessionDtoDeserialize(
@@ -183,6 +204,13 @@ GameSessionDto _gameSessionDtoDeserialize(
       ) ??
       [];
   object.undoHistoryJson = reader.readStringOrNull(offsets[7]);
+  object.zQuestionTimerDurationSeconds = reader.readLongOrNull(offsets[8]);
+  object.zzQuestionTimerRemainingMilliseconds = reader.readLongOrNull(
+    offsets[9],
+  );
+  object.zzzQuestionTimerDeadlineEpochMilliseconds = reader.readLongOrNull(
+    offsets[10],
+  );
   return object;
 }
 
@@ -223,6 +251,12 @@ P _gameSessionDtoDeserializeProp<P>(
           as P;
     case 7:
       return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readLongOrNull(offset)) as P;
+    case 9:
+      return (reader.readLongOrNull(offset)) as P;
+    case 10:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -1115,6 +1149,258 @@ extension GameSessionDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zQuestionTimerDurationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zQuestionTimerDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zQuestionTimerDurationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zQuestionTimerDurationSeconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zQuestionTimerDurationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zQuestionTimerDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zQuestionTimerDurationSecondsGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zQuestionTimerDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zQuestionTimerDurationSecondsLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zQuestionTimerDurationSeconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zQuestionTimerDurationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zQuestionTimerDurationSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzQuestionTimerRemainingMillisecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzQuestionTimerRemainingMilliseconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzQuestionTimerRemainingMillisecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzQuestionTimerRemainingMilliseconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzQuestionTimerRemainingMillisecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzQuestionTimerRemainingMilliseconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzQuestionTimerRemainingMillisecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzQuestionTimerRemainingMilliseconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzQuestionTimerRemainingMillisecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzQuestionTimerRemainingMilliseconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzQuestionTimerRemainingMillisecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzQuestionTimerRemainingMilliseconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzzQuestionTimerDeadlineEpochMillisecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(
+          property: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzzQuestionTimerDeadlineEpochMillisecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzzQuestionTimerDeadlineEpochMillisecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzzQuestionTimerDeadlineEpochMillisecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzzQuestionTimerDeadlineEpochMillisecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterFilterCondition>
+  zzzQuestionTimerDeadlineEpochMillisecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzzQuestionTimerDeadlineEpochMilliseconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension GameSessionDtoQueryObject
@@ -1236,6 +1522,57 @@ extension GameSessionDtoQuerySortBy
       return query.addSortBy(r'undoHistoryJson', Sort.desc);
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByZQuestionTimerDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zQuestionTimerDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByZQuestionTimerDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zQuestionTimerDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByZzQuestionTimerRemainingMilliseconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzQuestionTimerRemainingMilliseconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByZzQuestionTimerRemainingMillisecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzQuestionTimerRemainingMilliseconds',
+        Sort.desc,
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByZzzQuestionTimerDeadlineEpochMilliseconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzQuestionTimerDeadlineEpochMilliseconds',
+        Sort.asc,
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  sortByZzzQuestionTimerDeadlineEpochMillisecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzQuestionTimerDeadlineEpochMilliseconds',
+        Sort.desc,
+      );
+    });
+  }
 }
 
 extension GameSessionDtoQuerySortThenBy
@@ -1334,6 +1671,57 @@ extension GameSessionDtoQuerySortThenBy
       return query.addSortBy(r'undoHistoryJson', Sort.desc);
     });
   }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByZQuestionTimerDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zQuestionTimerDurationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByZQuestionTimerDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zQuestionTimerDurationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByZzQuestionTimerRemainingMilliseconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzQuestionTimerRemainingMilliseconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByZzQuestionTimerRemainingMillisecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzQuestionTimerRemainingMilliseconds',
+        Sort.desc,
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByZzzQuestionTimerDeadlineEpochMilliseconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzQuestionTimerDeadlineEpochMilliseconds',
+        Sort.asc,
+      );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QAfterSortBy>
+  thenByZzzQuestionTimerDeadlineEpochMillisecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(
+        r'zzzQuestionTimerDeadlineEpochMilliseconds',
+        Sort.desc,
+      );
+    });
+  }
 }
 
 extension GameSessionDtoQueryWhereDistinct
@@ -1384,6 +1772,27 @@ extension GameSessionDtoQueryWhereDistinct
         r'undoHistoryJson',
         caseSensitive: caseSensitive,
       );
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
+  distinctByZQuestionTimerDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zQuestionTimerDurationSeconds');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
+  distinctByZzQuestionTimerRemainingMilliseconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzQuestionTimerRemainingMilliseconds');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, GameSessionDto, QDistinct>
+  distinctByZzzQuestionTimerDeadlineEpochMilliseconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zzzQuestionTimerDeadlineEpochMilliseconds');
     });
   }
 }
@@ -1447,6 +1856,29 @@ extension GameSessionDtoQueryProperty
   undoHistoryJsonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'undoHistoryJson');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, int?, QQueryOperations>
+  zQuestionTimerDurationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zQuestionTimerDurationSeconds');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, int?, QQueryOperations>
+  zzQuestionTimerRemainingMillisecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzQuestionTimerRemainingMilliseconds');
+    });
+  }
+
+  QueryBuilder<GameSessionDto, int?, QQueryOperations>
+  zzzQuestionTimerDeadlineEpochMillisecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(
+        r'zzzQuestionTimerDeadlineEpochMilliseconds',
+      );
     });
   }
 }

@@ -62,6 +62,11 @@ const SettingsDtoSchema = CollectionSchema(
       name: r'zzzzzPresentationStyleJson',
       type: IsarType.string,
     ),
+    r'zzzzzzPresenterShortcutsJson': PropertySchema(
+      id: 9,
+      name: r'zzzzzzPresenterShortcutsJson',
+      type: IsarType.string,
+    ),
   },
 
   estimateSize: _settingsDtoEstimateSize,
@@ -98,6 +103,12 @@ int _settingsDtoEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.zzzzzzPresenterShortcutsJson;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -116,6 +127,7 @@ void _settingsDtoSerialize(
   writer.writeLong(offsets[6], object.zzzEndSoundtrackMaxDurationSeconds);
   writer.writeLong(offsets[7], object.zzzzSoundtrackFadeOutDurationSeconds);
   writer.writeString(offsets[8], object.zzzzzPresentationStyleJson);
+  writer.writeString(offsets[9], object.zzzzzzPresenterShortcutsJson);
 }
 
 SettingsDto _settingsDtoDeserialize(
@@ -141,6 +153,7 @@ SettingsDto _settingsDtoDeserialize(
     offsets[7],
   );
   object.zzzzzPresentationStyleJson = reader.readStringOrNull(offsets[8]);
+  object.zzzzzzPresenterShortcutsJson = reader.readStringOrNull(offsets[9]);
   return object;
 }
 
@@ -168,6 +181,8 @@ P _settingsDtoDeserializeProp<P>(
     case 7:
       return (reader.readLongOrNull(offset)) as P;
     case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1261,6 +1276,188 @@ extension SettingsDtoQueryFilter
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zzzzzzPresenterShortcutsJson'),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(
+          property: r'zzzzzzPresenterShortcutsJson',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zzzzzzPresenterShortcutsJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zzzzzzPresenterShortcutsJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterFilterCondition>
+  zzzzzzPresenterShortcutsJsonIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'zzzzzzPresenterShortcutsJson',
+          value: '',
+        ),
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryObject
@@ -1401,6 +1598,20 @@ extension SettingsDtoQuerySortBy
   sortByZzzzzPresentationStyleJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'zzzzzPresentationStyleJson', Sort.desc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzzzzPresenterShortcutsJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzzzPresenterShortcutsJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  sortByZzzzzzPresenterShortcutsJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzzzPresenterShortcutsJson', Sort.desc);
     });
   }
 }
@@ -1551,6 +1762,20 @@ extension SettingsDtoQuerySortThenBy
       return query.addSortBy(r'zzzzzPresentationStyleJson', Sort.desc);
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzzzzPresenterShortcutsJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzzzPresenterShortcutsJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SettingsDto, SettingsDto, QAfterSortBy>
+  thenByZzzzzzPresenterShortcutsJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zzzzzzPresenterShortcutsJson', Sort.desc);
+    });
+  }
 }
 
 extension SettingsDtoQueryWhereDistinct
@@ -1625,6 +1850,16 @@ extension SettingsDtoQueryWhereDistinct
       );
     });
   }
+
+  QueryBuilder<SettingsDto, SettingsDto, QDistinct>
+  distinctByZzzzzzPresenterShortcutsJson({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'zzzzzzPresenterShortcutsJson',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
 }
 
 extension SettingsDtoQueryProperty
@@ -1694,6 +1929,13 @@ extension SettingsDtoQueryProperty
   zzzzzPresentationStyleJsonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'zzzzzPresentationStyleJson');
+    });
+  }
+
+  QueryBuilder<SettingsDto, String?, QQueryOperations>
+  zzzzzzPresenterShortcutsJsonProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zzzzzzPresenterShortcutsJson');
     });
   }
 }

@@ -1705,6 +1705,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete error: {error}'**
   String deleteError(Object error);
+
+  /// No description provided for @presenterShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Presenter keyboard shortcuts'**
+  String get presenterShortcutsTitle;
+
+  /// No description provided for @presenterShortcutsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts work only in the game-control window. They are ignored while typing or when a dialog is open.'**
+  String get presenterShortcutsDescription;
+
+  /// No description provided for @shortcutActivateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the focused question'**
+  String get shortcutActivateQuestion;
+
+  /// No description provided for @shortcutCloseQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the active question'**
+  String get shortcutCloseQuestion;
+
+  /// No description provided for @shortcutToggleTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start or pause the question timer'**
+  String get shortcutToggleTimer;
+
+  /// No description provided for @shortcutResetTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the question timer'**
+  String get shortcutResetTimer;
+
+  /// No description provided for @shortcutPlayStartSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the start sound'**
+  String get shortcutPlayStartSound;
+
+  /// No description provided for @shortcutStopSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the current sound'**
+  String get shortcutStopSound;
+
+  /// No description provided for @shortcutKeySpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get shortcutKeySpace;
+
+  /// No description provided for @recordPresenterShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Record shortcut'**
+  String get recordPresenterShortcut;
+
+  /// No description provided for @pressShortcutNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the key or key combination to use.'**
+  String get pressShortcutNow;
+
+  /// No description provided for @shortcutConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This shortcut conflicts with another action or reserved Undo/Redo keys.'**
+  String get shortcutConflict;
+
+  /// No description provided for @resetPresenterShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default shortcuts'**
+  String get resetPresenterShortcuts;
+
+  /// No description provided for @questionTimerDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Question timer duration'**
+  String get questionTimerDuration;
+
+  /// No description provided for @questionTimerDurationOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String questionTimerDurationOption(int seconds);
+
+  /// No description provided for @questionTimerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question timer'**
+  String get questionTimerLabel;
+
+  /// No description provided for @startQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get startQuestionTimer;
+
+  /// No description provided for @pauseQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause timer'**
+  String get pauseQuestionTimer;
+
+  /// No description provided for @resetQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timer'**
+  String get resetQuestionTimer;
+
+  /// No description provided for @couldNotUpdateQuestionTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the question timer: {error}'**
+  String couldNotUpdateQuestionTimer(Object error);
+
+  /// No description provided for @quizPreflightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review quiz before starting'**
+  String get quizPreflightTitle;
+
+  /// No description provided for @patternTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a pattern template'**
+  String get patternTemplatesTitle;
+
+  /// No description provided for @choosePatternTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a template'**
+  String get choosePatternTemplate;
+
+  /// No description provided for @builtInPatternTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre presets'**
+  String get builtInPatternTemplates;
+
+  /// No description provided for @patternTemplateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A new editable copy; the preset stays unchanged.'**
+  String get patternTemplateDescription;
+
+  /// No description provided for @savedPatternsAsTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved patterns'**
+  String get savedPatternsAsTemplates;
+
+  /// No description provided for @noSavedPatternTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved patterns yet. Save one from the pattern editor to reuse it.'**
+  String get noSavedPatternTemplates;
+
+  /// No description provided for @patternPresetJazz.
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz'**
+  String get patternPresetJazz;
+
+  /// No description provided for @patternPresetRetro.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro'**
+  String get patternPresetRetro;
+
+  /// No description provided for @patternPresetDetective.
+  ///
+  /// In en, this message translates to:
+  /// **'Detective'**
+  String get patternPresetDetective;
+
+  /// No description provided for @patternTemplateSampleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A built-in sample required by this preset is unavailable.'**
+  String get patternTemplateSampleUnavailable;
+
+  /// No description provided for @patternCopyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy of {name}'**
+  String patternCopyOf(Object name);
+
+  /// No description provided for @quizPreflightDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We found items you may want to review. You can go back or continue anyway.'**
+  String get quizPreflightDescription;
+
+  /// No description provided for @quizPreflightNoTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz has no topics.'**
+  String get quizPreflightNoTopics;
+
+  /// No description provided for @quizPreflightEmptyTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic “{topic}” has a blank title or no questions.'**
+  String quizPreflightEmptyTopic(Object topic);
+
+  /// No description provided for @quizPreflightEmptyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The {difficulty} question in “{topic}” is empty.'**
+  String quizPreflightEmptyQuestion(Object topic, Object difficulty);
+
+  /// No description provided for @quizPreflightDuplicateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'“{question}” appears more than once: {locations}.'**
+  String quizPreflightDuplicateQuestion(Object question, Object locations);
+
+  /// No description provided for @quizPreflightMissingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media file “{file}” is missing at {location}.'**
+  String quizPreflightMissingMedia(Object file, Object location);
+
+  /// No description provided for @quizPreflightInvalidPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern “{file}” is invalid in the {location} soundtrack.'**
+  String quizPreflightInvalidPattern(Object file, Object location);
+
+  /// No description provided for @untitledTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed topic'**
+  String get untitledTopic;
+
+  /// No description provided for @backToQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Review quiz'**
+  String get backToQuiz;
+
+  /// No description provided for @continueAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue anyway'**
+  String get continueAnyway;
 }
 
 class _AppLocalizationsDelegate

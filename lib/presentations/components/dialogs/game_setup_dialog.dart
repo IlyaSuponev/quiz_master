@@ -14,13 +14,15 @@ class GameSetupDialog extends StatefulWidget {
 
 class _GameSetupDialogState extends State<GameSetupDialog> {
   final _formKey = GlobalKey<FormState>();
-  
+
   // Контроллеры для стоимости вопросов
   final _easyPointsController = TextEditingController(text: "1");
   final _hardPointsController = TextEditingController(text: "2");
-  
+
   late final List<TextEditingController> _teamControllers;
   bool _teamControllersInitialized = false;
+  int _questionTimerDurationSeconds =
+      GameSession.defaultQuestionTimerDurationSeconds;
 
   @override
   void didChangeDependencies() {
@@ -102,15 +104,43 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  key: const ValueKey('questionTimerDurationDropdown'),
+                  initialValue: _questionTimerDurationSeconds,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.questionTimerDuration,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const [15, 30, 45, 60, 90, 120]
+                      .map(
+                        (seconds) => DropdownMenuItem(
+                          value: seconds,
+                          child: Text(
+                            l10n.questionTimerDurationOption(seconds),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (seconds) {
+                    if (seconds != null) {
+                      setState(() => _questionTimerDurationSeconds = seconds);
+                    }
+                  },
+                ),
                 const SizedBox(height: 24),
-                
+
                 // Блок управления списком команд
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       l10n.teams,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
                     TextButton.icon(
                       onPressed: () {
@@ -145,16 +175,15 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                               labelText: l10n.teamNameLabel(index + 1),
                               border: const OutlineInputBorder(),
                             ),
-                            validator: (v) => v == null || v.trim().isEmpty ? l10n.teamNameRequired : null,
+                            validator: (v) => v == null || v.trim().isEmpty
+                                ? l10n.teamNameRequired
+                                : null,
                           ),
                         ),
                         // Разрешаем удалять команды, только если их больше двух
                         if (_teamControllers.length > 2)
                           IconButton(
-                            icon: Icon(
-                              Icons.delete,
-                              color: colorScheme.error,
-                            ),
+                            icon: Icon(Icons.delete, color: colorScheme.error),
                             onPressed: () {
                               setState(() {
                                 _teamControllers.removeAt(index);
@@ -186,6 +215,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
               scorePointsForEasy: int.parse(_easyPointsController.text),
               scorePointsForHard: int.parse(_hardPointsController.text),
               teamNames: _teamControllers.map((c) => c.text.trim()).toList(),
+              questionTimerDurationSeconds: _questionTimerDurationSeconds,
             );
 
             // Закрываем диалог и возвращаем собранную сессию наHomeScreen

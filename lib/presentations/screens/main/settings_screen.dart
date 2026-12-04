@@ -4,6 +4,7 @@ import 'package:quiz_master/domain/models/presentation_style.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/components/presentation_style_editor.dart';
+import 'package:quiz_master/presentations/components/presenter_shortcuts_editor.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/controllers/settings_controller.dart';
 import 'package:result_dart/result_dart.dart';
@@ -161,6 +162,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
               const SizedBox(height: 16),
+              _settingsBlock(
+                title: l10n.presenterShortcutsTitle,
+                children: [
+                  Text(l10n.presenterShortcutsDescription),
+                  const SizedBox(height: 8),
+                  PresenterShortcutsEditor(
+                    configurationJson: settings.presenterShortcutsJson,
+                    enabled: !_isSaving,
+                    onChanged: _setPresenterShortcutsJson,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               PresentationStyleEditor(
                 presentationStyle: settings.presentationStyle,
                 enabled: !_isSaving,
@@ -221,6 +235,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
       onChanged: onChanged,
     );
+  }
+
+  Future<void> _setPresenterShortcutsJson(String json) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setPresenterShortcutsJson(json);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
   }
 
   Future<void> _setPresentationStyle(PresentationStyle style) async {

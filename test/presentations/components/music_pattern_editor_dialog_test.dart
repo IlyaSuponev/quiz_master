@@ -65,6 +65,51 @@ K8 . . . . . . . . . . . . . . .''');
     expect(catalog.savedName, 'Custom pattern');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('starts from a genre preset as a separate editable copy', (
+    tester,
+  ) async {
+    QuizSoundtrack? savedPattern;
+    final catalog = _FakeMusicSampleCatalog();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showDialog<QuizSoundtrack>(
+                context: context,
+                builder: (_) =>
+                    MusicPatternEditorDialog(sampleCatalog: catalog),
+              ).then((pattern) => savedPattern = pattern),
+              child: const Text('Open editor'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use a template'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jazz'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Copy of Jazz'), findsOneWidget);
+    final notation = tester.widget<TextField>(find.byType(TextField).last);
+    expect(notation.controller!.text, contains('P = piano-c4'));
+    expect(find.text('piano_c4.wav'), findsOneWidget);
+
+    await tester.tap(find.text('Save pattern for reuse'));
+    await tester.pumpAndSettle();
+    expect(savedPattern?.fileName, 'Copy of Jazz');
+    expect(savedPattern?.pattern?.samples.keys, contains('piano-c4'));
+    expect(catalog.savedName, 'Copy of Jazz');
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _FakeMusicSampleCatalog implements MusicSampleCatalog {
@@ -95,6 +140,27 @@ class _FakeMusicSampleCatalog implements MusicSampleCatalog {
       fileName: 'kick.wav',
       fileId: 'builtin-kick.wav',
       builtInKey: 'kick',
+    ),
+    MusicSample(
+      id: 3,
+      name: 'Snare',
+      fileName: 'snare.wav',
+      fileId: 'builtin-snare.wav',
+      builtInKey: 'snare',
+    ),
+    MusicSample(
+      id: 4,
+      name: 'Closed hi-hat',
+      fileName: 'closed_hat.wav',
+      fileId: 'builtin-closed-hat.wav',
+      builtInKey: 'closed_hat',
+    ),
+    MusicSample(
+      id: 5,
+      name: 'Piano C4',
+      fileName: 'piano_c4.wav',
+      fileId: 'builtin-piano-c4.wav',
+      builtInKey: 'piano_c4',
     ),
   ];
 }

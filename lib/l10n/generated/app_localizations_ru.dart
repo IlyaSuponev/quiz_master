@@ -913,4 +913,152 @@ class AppLocalizationsRu extends AppLocalizations {
   String deleteError(Object error) {
     return 'Ошибка удаления: $error';
   }
+
+  @override
+  String get presenterShortcutsTitle => 'Горячие клавиши ведущего';
+
+  @override
+  String get presenterShortcutsDescription =>
+      'Клавиши работают только в окне ведущего и игнорируются при вводе текста и в открытых диалогах.';
+
+  @override
+  String get shortcutActivateQuestion => 'Открыть вопрос в фокусе';
+
+  @override
+  String get shortcutCloseQuestion => 'Закрыть активный вопрос';
+
+  @override
+  String get shortcutToggleTimer => 'Запустить или приостановить таймер';
+
+  @override
+  String get shortcutResetTimer => 'Сбросить таймер вопроса';
+
+  @override
+  String get shortcutPlayStartSound => 'Воспроизвести звук начала';
+
+  @override
+  String get shortcutStopSound => 'Остановить текущий звук';
+
+  @override
+  String get shortcutKeySpace => 'Пробел';
+
+  @override
+  String get recordPresenterShortcut => 'Записать сочетание клавиш';
+
+  @override
+  String get pressShortcutNow => 'Нажмите клавишу или сочетание клавиш.';
+
+  @override
+  String get shortcutConflict =>
+      'Это сочетание уже используется или зарезервировано для отмены/повтора.';
+
+  @override
+  String get resetPresenterShortcuts => 'Вернуть сочетания по умолчанию';
+
+  @override
+  String get questionTimerDuration => 'Длительность таймера вопроса';
+
+  @override
+  String questionTimerDurationOption(int seconds) {
+    return '$seconds сек.';
+  }
+
+  @override
+  String get questionTimerLabel => 'Таймер вопроса';
+
+  @override
+  String get startQuestionTimer => 'Запустить таймер';
+
+  @override
+  String get pauseQuestionTimer => 'Пауза таймера';
+
+  @override
+  String get resetQuestionTimer => 'Сбросить таймер';
+
+  @override
+  String couldNotUpdateQuestionTimer(Object error) {
+    return 'Не удалось обновить таймер вопроса: $error';
+  }
+
+  @override
+  String get quizPreflightTitle => 'Проверка перед началом игры';
+
+  @override
+  String get patternTemplatesTitle => 'Выберите шаблон паттерна';
+
+  @override
+  String get choosePatternTemplate => 'Взять за основу шаблон';
+
+  @override
+  String get builtInPatternTemplates => 'Жанровые пресеты';
+
+  @override
+  String get patternTemplateDescription =>
+      'Будет создана копия для редактирования; шаблон не изменится.';
+
+  @override
+  String get savedPatternsAsTemplates => 'Ваши сохранённые паттерны';
+
+  @override
+  String get noSavedPatternTemplates =>
+      'Сохранённых паттернов пока нет. Сохраните паттерн в редакторе, чтобы использовать его как шаблон.';
+
+  @override
+  String get patternPresetJazz => 'Джаз';
+
+  @override
+  String get patternPresetRetro => 'Ретро';
+
+  @override
+  String get patternPresetDetective => 'Детектив';
+
+  @override
+  String get patternTemplateSampleUnavailable =>
+      'Не найден встроенный семпл, необходимый для этого пресета.';
+
+  @override
+  String patternCopyOf(Object name) {
+    return 'Копия: $name';
+  }
+
+  @override
+  String get quizPreflightDescription =>
+      'Есть пункты, которые стоит проверить. Можно вернуться к викторине или продолжить.';
+
+  @override
+  String get quizPreflightNoTopics => 'В викторине нет тем.';
+
+  @override
+  String quizPreflightEmptyTopic(Object topic) {
+    return 'У темы «$topic» не заполнено название или нет вопросов.';
+  }
+
+  @override
+  String quizPreflightEmptyQuestion(Object topic, Object difficulty) {
+    return 'Вопрос «$difficulty» в теме «$topic» не заполнен.';
+  }
+
+  @override
+  String quizPreflightDuplicateQuestion(Object question, Object locations) {
+    return 'Вопрос «$question» повторяется: $locations.';
+  }
+
+  @override
+  String quizPreflightMissingMedia(Object file, Object location) {
+    return 'Не найден медиафайл «$file» ($location).';
+  }
+
+  @override
+  String quizPreflightInvalidPattern(Object file, Object location) {
+    return 'Паттерн «$file» в саундтреке «$location» некорректен.';
+  }
+
+  @override
+  String get untitledTopic => 'Тема без названия';
+
+  @override
+  String get backToQuiz => 'Вернуться к викторине';
+
+  @override
+  String get continueAnyway => 'Продолжить';
 }
