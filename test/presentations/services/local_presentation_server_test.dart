@@ -12,6 +12,34 @@ import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/services/local_presentation_server.dart';
 
 void main() {
+  test(
+    'identifies virtual interfaces instead of offering their dead links',
+    () {
+      for (final name in [
+        'docker0',
+        'br-bd8edbfa2181',
+        'br0',
+        'veth53a0e72',
+        'tun0',
+        'virbr0',
+        'vEthernet (WSL)',
+      ]) {
+        expect(
+          LocalPresentationServer.isVirtualNetworkInterface(name),
+          isTrue,
+          reason: '$name should not be offered as a player link',
+        );
+      }
+      for (final name in ['wlp3s0', 'wlan0', 'eno1', 'enp0s31f6', 'Ethernet']) {
+        expect(
+          LocalPresentationServer.isVirtualNetworkInterface(name),
+          isFalse,
+          reason: '$name is a physical interface candidate',
+        );
+      }
+    },
+  );
+
   late HttpClient client;
   setUp(() => client = HttpClient());
   tearDown(() => client.close(force: true));

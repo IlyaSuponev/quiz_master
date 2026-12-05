@@ -65,12 +65,39 @@ class LocalPresentationServer {
     );
     final addresses = <String>{};
     for (final interface in interfaces) {
+      if (isVirtualNetworkInterface(interface.name)) continue;
       for (final address in interface.addresses) {
         if (!_isPrivateIpv4(address)) continue;
         addresses.add(address.address);
       }
     }
-    return addresses.toList(growable: false);
+    return addresses.toList()..sort();
+  }
+
+  static bool isVirtualNetworkInterface(String name) {
+    final normalized = name.toLowerCase();
+    return normalized == 'docker0' ||
+        normalized.startsWith('docker') ||
+        normalized.startsWith('br-') ||
+        RegExp(r'^br\d').hasMatch(normalized) ||
+        normalized.startsWith('bridge') ||
+        normalized.startsWith('veth') ||
+        normalized.startsWith('virbr') ||
+        normalized.startsWith('podman') ||
+        normalized.startsWith('cni') ||
+        normalized.startsWith('flannel') ||
+        normalized.startsWith('tun') ||
+        normalized.startsWith('tap') ||
+        normalized.startsWith('utun') ||
+        normalized.startsWith('wg') ||
+        normalized.startsWith('tailscale') ||
+        normalized.startsWith('zt') ||
+        normalized.startsWith('vboxnet') ||
+        normalized.startsWith('vmnet') ||
+        normalized.startsWith('vethernet') ||
+        normalized.startsWith('lxcbr') ||
+        normalized.startsWith('ifb') ||
+        normalized.startsWith('dummy');
   }
 
   Future<void> close() async {
