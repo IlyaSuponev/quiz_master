@@ -8,6 +8,7 @@ import 'package:quiz_master/data/repositories/isar_game_session_repository.dart'
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
 import 'package:quiz_master/presentations/screens/main/game_control_screen.dart';
@@ -15,6 +16,37 @@ import 'package:quiz_master/presentations/services/presenter_shortcuts.dart';
 import 'package:result_dart/result_dart.dart';
 
 void main() {
+  testWidgets('website presentation mode has a link-specific action label', (
+    tester,
+  ) async {
+    final repository = _InMemoryGameSessionRepository(
+      GameSession(
+        quiz: Quiz(title: 'Quiz', topics: const {}),
+        activeTopic: null,
+        scorePointsForEasy: 1,
+        scorePointsForHard: 2,
+        teams: const [],
+        topicsMetadata: const {},
+        status: GameStatus.inGame,
+      ),
+    );
+    addTearDown(repository.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationDelegates,
+        home: GameControlScreen(
+          repo: repository,
+          presentationMode: PresentationMode.website,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Start website'), findsOneWidget);
+  });
+
   testWidgets('uses readable colors for active questions in dark theme', (
     tester,
   ) async {

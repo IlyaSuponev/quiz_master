@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
@@ -38,6 +39,7 @@ class GameControlScreen extends StatefulWidget {
   final int endSoundtrackMaxDurationSeconds;
   final int soundtrackFadeOutDurationSeconds;
   final String? presenterShortcutsJson;
+  final PresentationMode presentationMode;
 
   const GameControlScreen({
     super.key,
@@ -48,6 +50,7 @@ class GameControlScreen extends StatefulWidget {
     this.endSoundtrackMaxDurationSeconds = 15,
     this.soundtrackFadeOutDurationSeconds = 2,
     this.presenterShortcutsJson,
+    this.presentationMode = Settings.defaultPresentationMode,
   });
 
   @override
@@ -548,7 +551,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
       controlServer = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final connectionFuture = controlServer.first;
       startedProcess = await Process.start(Platform.resolvedExecutable, [
-        '--second-window',
+        if (widget.presentationMode == PresentationMode.website)
+          '--website-presentation'
+        else
+          '--second-window',
         '--parent-port=${controlServer.port}',
       ]);
       controlConnection = await connectionFuture.timeout(
@@ -820,11 +826,21 @@ class _GameControlScreenState extends State<GameControlScreen> {
                         : null,
                   ),
                   icon: Icon(
-                    isProjectorLive ? Icons.videocam : Icons.videocam_off,
+                    widget.presentationMode == PresentationMode.website
+                        ? Icons.link
+                        : isProjectorLive
+                        ? Icons.videocam
+                        : Icons.videocam_off,
                     size: 18,
                   ),
                   label: Text(
-                    isProjectorLive ? l10n.projectorOn : l10n.projectorOff,
+                    widget.presentationMode == PresentationMode.website
+                        ? isProjectorLive
+                              ? l10n.presentationLinkOn
+                              : l10n.presentationLinkOff
+                        : isProjectorLive
+                        ? l10n.projectorOn
+                        : l10n.projectorOff,
                     style: const TextStyle(fontSize: 13),
                   ),
                 ),
