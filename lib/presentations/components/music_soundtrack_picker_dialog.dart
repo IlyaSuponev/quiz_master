@@ -11,10 +11,12 @@ class MusicSoundtrackPickerDialog extends StatefulWidget {
     super.key,
     required this.catalog,
     this.selectedFileId,
+    this.allowPatterns = true,
   });
 
   final MusicSampleCatalog catalog;
   final String? selectedFileId;
+  final bool allowPatterns;
 
   @override
   State<MusicSoundtrackPickerDialog> createState() =>
@@ -120,7 +122,9 @@ class _MusicSoundtrackPickerDialogState
             if (snapshot.hasError) {
               return Text(l10n.musicSamplesLoadError);
             }
-            final items = snapshot.data ?? const <MusicSample>[];
+            final items = (snapshot.data ?? const <MusicSample>[])
+                .where((item) => widget.allowPatterns || item.pattern == null)
+                .toList();
             if (items.isEmpty) return Text(l10n.noMusicSamplesAvailable);
             return ListView.builder(
               shrinkWrap: true,

@@ -169,6 +169,8 @@ class CascadeDeleteService {
       quiz.trackQuestionSoundtrackFileId!,
     if (quiz.zWinnerSoundtrackFileId != null) quiz.zWinnerSoundtrackFileId!,
     if (quiz.zDrawSoundtrackFileId != null) quiz.zDrawSoundtrackFileId!,
+    if (quiz.zzzBackgroundSoundtrackFileId != null)
+      quiz.zzzBackgroundSoundtrackFileId!,
     if (quiz.zzSoundtrackPatternsJson != null)
       for (final value in (jsonDecode(
         quiz.zzSoundtrackPatternsJson!,

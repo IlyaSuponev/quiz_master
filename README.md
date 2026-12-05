@@ -7,7 +7,7 @@ Flutter-приложение для создания и проведения к�
 GitHub Actions разделён на две проверки:
 
 - Push в ветку или pull request: запускаются анализатор и тесты, затем проверяются Linux- и Windows-сборки. Установочные файлы не создаются.
-- Push тега вида `v2.1.0`: запускаются тесты, собираются Windows-установщик `QuizMaster-Setup-x64.exe` и Debian-пакет `.deb` для amd64; оба файла публикуются как GitHub Release.
+- Push тега вида `v2.2.0`: запускаются тесты, собираются Windows-установщик `QuizMaster-Setup-x64.exe` и Debian-пакет `.deb` для amd64; оба файла публикуются как GitHub Release.
 
 Для генерации Windows-иконки используется `flutter_launcher_icons`; workflow запускает генератор перед Windows-сборкой.
 

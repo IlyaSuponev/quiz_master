@@ -13,6 +13,8 @@ class Quiz extends Model {
     this.questionSoundtrack,
     this.winnerSoundtrack,
     this.drawSoundtrack,
+    this.backgroundSoundtrack,
+    this.backgroundMusicVolumePercent = defaultBackgroundMusicVolumePercent,
   });
 
   Quiz.empty({
@@ -23,6 +25,8 @@ class Quiz extends Model {
     this.questionSoundtrack,
     this.winnerSoundtrack,
     this.drawSoundtrack,
+    this.backgroundSoundtrack,
+    this.backgroundMusicVolumePercent = defaultBackgroundMusicVolumePercent,
   }) : topics = const <Topic>{};
 
   final String title;
@@ -32,6 +36,9 @@ class Quiz extends Model {
   final QuizSoundtrack? questionSoundtrack;
   final QuizSoundtrack? winnerSoundtrack;
   final QuizSoundtrack? drawSoundtrack;
+  final QuizSoundtrack? backgroundSoundtrack;
+  static const defaultBackgroundMusicVolumePercent = 10;
+  final int backgroundMusicVolumePercent;
 
   Quiz copy({
     int? id,
@@ -46,6 +53,9 @@ class Quiz extends Model {
     QuizSoundtrack? drawSoundtrack,
     bool clearWinnerSoundtrack = false,
     bool clearDrawSoundtrack = false,
+    QuizSoundtrack? backgroundSoundtrack,
+    bool clearBackgroundSoundtrack = false,
+    int? backgroundMusicVolumePercent,
   }) => Quiz(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -63,6 +73,11 @@ class Quiz extends Model {
     drawSoundtrack: clearDrawSoundtrack
         ? null
         : drawSoundtrack ?? this.drawSoundtrack,
+    backgroundSoundtrack: clearBackgroundSoundtrack
+        ? null
+        : backgroundSoundtrack ?? this.backgroundSoundtrack,
+    backgroundMusicVolumePercent:
+        backgroundMusicVolumePercent ?? this.backgroundMusicVolumePercent,
   );
 
   @override
@@ -77,7 +92,9 @@ class Quiz extends Model {
           startSoundtrack == other.startSoundtrack &&
           questionSoundtrack == other.questionSoundtrack &&
           winnerSoundtrack == other.winnerSoundtrack &&
-          drawSoundtrack == other.drawSoundtrack;
+          drawSoundtrack == other.drawSoundtrack &&
+          backgroundSoundtrack == other.backgroundSoundtrack &&
+          backgroundMusicVolumePercent == other.backgroundMusicVolumePercent;
 
   @override
   int get hashCode => Object.hash(
@@ -89,6 +106,8 @@ class Quiz extends Model {
     questionSoundtrack,
     winnerSoundtrack,
     drawSoundtrack,
+    backgroundSoundtrack,
+    backgroundMusicVolumePercent,
   );
 
   @override

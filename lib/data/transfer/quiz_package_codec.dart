@@ -96,6 +96,12 @@ class QuizPackageCodec {
           assets,
           omittedMediaReferences,
         ),
+        'backgroundSoundtrack': await _encodeSoundtrack(
+          quiz.backgroundSoundtrack,
+          assets,
+          omittedMediaReferences,
+        ),
+        'backgroundMusicVolumePercent': quiz.backgroundMusicVolumePercent,
         'topics': [
           for (final topic in topics)
             {
@@ -303,6 +309,12 @@ class QuizPackageCodec {
           referencedAssets,
           temporaryDirectory,
         );
+        final backgroundSoundtrack = await _decodeSoundtrack(
+          quizJson['backgroundSoundtrack'],
+          mediaEntries,
+          referencedAssets,
+          temporaryDirectory,
+        );
         quizzes.add(
           Quiz(
             title: _requiredString(quizJson, 'title', 'quiz'),
@@ -312,6 +324,13 @@ class QuizPackageCodec {
             questionSoundtrack: questionSoundtrack,
             winnerSoundtrack: winnerSoundtrack,
             drawSoundtrack: drawSoundtrack,
+            backgroundSoundtrack: backgroundSoundtrack,
+            backgroundMusicVolumePercent:
+                _optionalInt(
+                  quizJson,
+                  'backgroundMusicVolumePercent',
+                )?.clamp(0, 100) ??
+                Quiz.defaultBackgroundMusicVolumePercent,
           ),
         );
       }
@@ -650,6 +669,13 @@ class QuizPackageCodec {
     final value = data[key];
     if (value == null) return '';
     if (value is! String) throw FormatException('Invalid $key value.');
+    return value;
+  }
+
+  int? _optionalInt(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value == null) return null;
+    if (value is! int) throw FormatException('Invalid $key value.');
     return value;
   }
 

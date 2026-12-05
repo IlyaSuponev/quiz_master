@@ -1136,6 +1136,42 @@ abstract class AppLocalizations {
   /// **'Choose audio file…'**
   String get chooseAudioFile;
 
+  /// No description provided for @backgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Background music'**
+  String get backgroundMusic;
+
+  /// No description provided for @chooseBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose background music…'**
+  String get chooseBackgroundMusic;
+
+  /// No description provided for @previewBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview background music at the selected volume'**
+  String get previewBackgroundMusic;
+
+  /// No description provided for @backgroundMusicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays continuously during the quiz. Special sounds temporarily lower the background music; it is muted while audio or video question media is shown.'**
+  String get backgroundMusicHint;
+
+  /// No description provided for @percentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String percentLabel(int percent);
+
+  /// No description provided for @couldNotPreviewBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not preview background music: {error}'**
+  String couldNotPreviewBackgroundMusic(Object error);
+
   /// No description provided for @previewPattern.
   ///
   /// In en, this message translates to:

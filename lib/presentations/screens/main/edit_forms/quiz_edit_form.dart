@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
+import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
@@ -48,6 +52,10 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
   QuizSoundtrack? _questionSoundtrack;
   QuizSoundtrack? _winnerSoundtrack;
   QuizSoundtrack? _drawSoundtrack;
+  QuizSoundtrack? _backgroundSoundtrack;
+  late int _backgroundMusicVolumePercent;
+  AudioPlayer? _backgroundPreviewPlayer;
+  bool _isBackgroundPreviewPlaying = false;
 
   @override
   void initState() {
@@ -61,12 +69,19 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     _questionSoundtrack = widget.model?.questionSoundtrack;
     _winnerSoundtrack = widget.model?.winnerSoundtrack;
     _drawSoundtrack = widget.model?.drawSoundtrack;
+    _backgroundSoundtrack = widget.model?.backgroundSoundtrack;
+    _backgroundMusicVolumePercent =
+        widget.model?.backgroundMusicVolumePercent ??
+        Quiz.defaultBackgroundMusicVolumePercent;
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    final previewPlayer = _backgroundPreviewPlayer;
+    _backgroundPreviewPlayer = null;
+    if (previewPlayer != null) unawaited(previewPlayer.dispose());
     _topics = {};
     super.dispose();
   }
@@ -94,6 +109,8 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           minLines: 4,
           keyboardType: TextInputType.multiline,
         ),
+        const SizedBox(height: 20),
+        _buildBackgroundMusicControl(context),
         const SizedBox(height: 20),
         _buildSoundtrackControl(
           context,
@@ -237,6 +254,9 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           clearQuestionSoundtrack: _questionSoundtrack == null,
           winnerSoundtrack: _winnerSoundtrack,
           drawSoundtrack: _drawSoundtrack,
+          backgroundSoundtrack: _backgroundSoundtrack,
+          clearBackgroundSoundtrack: _backgroundSoundtrack == null,
+          backgroundMusicVolumePercent: _backgroundMusicVolumePercent,
           clearWinnerSoundtrack: _winnerSoundtrack == null,
           clearDrawSoundtrack: _drawSoundtrack == null,
         ),
@@ -252,8 +272,146 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
         questionSoundtrack: _questionSoundtrack,
         winnerSoundtrack: _winnerSoundtrack,
         drawSoundtrack: _drawSoundtrack,
+        backgroundSoundtrack: _backgroundSoundtrack,
+        backgroundMusicVolumePercent: _backgroundMusicVolumePercent,
       ),
     );
+  }
+
+  Widget _buildBackgroundMusicControl(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final track = _backgroundSoundtrack;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.backgroundMusic,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _chooseBackgroundSoundtrack,
+                icon: const Icon(Icons.audio_file_outlined),
+                label: Text(
+                  track == null
+                      ? l10n.chooseBackgroundMusic
+                      : l10n.attachedFile(track.fileName),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: _isBackgroundPreviewPlaying
+                  ? l10n.stopPreview
+                  : l10n.previewBackgroundMusic,
+              onPressed: track == null ? null : _toggleBackgroundPreview,
+              icon: Icon(
+                _isBackgroundPreviewPlaying ? Icons.stop : Icons.play_arrow,
+              ),
+            ),
+            if (track != null)
+              IconButton(
+                tooltip: l10n.removeAttachment,
+                onPressed: () {
+                  unawaited(_stopBackgroundPreview());
+                  setState(() => _backgroundSoundtrack = null);
+                },
+                icon: const Icon(Icons.delete_outline),
+              ),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                value: _backgroundMusicVolumePercent.toDouble(),
+                min: 0,
+                max: 100,
+                divisions: 100,
+                label: l10n.percentLabel(_backgroundMusicVolumePercent),
+                onChanged: (value) {
+                  setState(() => _backgroundMusicVolumePercent = value.round());
+                  final player = _backgroundPreviewPlayer;
+                  if (_isBackgroundPreviewPlaying && player != null) {
+                    unawaited(
+                      player.setVolume(_backgroundMusicVolumePercent / 100),
+                    );
+                  }
+                },
+              ),
+            ),
+            SizedBox(
+              width: 52,
+              child: Text(
+                l10n.percentLabel(_backgroundMusicVolumePercent),
+                textAlign: TextAlign.end,
+              ),
+            ),
+          ],
+        ),
+        Text(
+          l10n.backgroundMusicHint,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _chooseBackgroundSoundtrack() async {
+    final soundtrack = await showDialog<QuizSoundtrack>(
+      context: context,
+      builder: (context) => MusicSoundtrackPickerDialog(
+        catalog: IsarMusicSampleRepository(db: IsarDatabase.instance),
+        selectedFileId: _backgroundSoundtrack?.fileId,
+        allowPatterns: false,
+      ),
+    );
+    if (soundtrack == null || !mounted) return;
+    await _stopBackgroundPreview();
+    setState(() => _backgroundSoundtrack = soundtrack);
+  }
+
+  Future<void> _toggleBackgroundPreview() async {
+    if (_isBackgroundPreviewPlaying) {
+      await _stopBackgroundPreview();
+      return;
+    }
+    final soundtrack = _backgroundSoundtrack;
+    if (soundtrack == null) return;
+    try {
+      final path =
+          soundtrack.sourcePath ??
+          await VideoFileStorage.instance.resolveAudio(soundtrack.fileId!);
+      if (!mounted) return;
+      final player = _backgroundPreviewPlayer ??= AudioPlayer();
+      await player.stop();
+      await player.setReleaseMode(ReleaseMode.loop);
+      await player.setVolume(_backgroundMusicVolumePercent / 100);
+      await player.setSource(DeviceFileSource(path));
+      await player.resume();
+      if (mounted) setState(() => _isBackgroundPreviewPlaying = true);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10nCouldNotPreview(error.toString()))),
+      );
+    }
+  }
+
+  String l10nCouldNotPreview(String error) =>
+      AppLocalizations.of(context)!.couldNotPreviewBackgroundMusic(error);
+
+  Future<void> _stopBackgroundPreview() async {
+    final player = _backgroundPreviewPlayer;
+    if (player != null) await player.stop();
+    if (mounted && _isBackgroundPreviewPlaying) {
+      setState(() => _isBackgroundPreviewPlaying = false);
+    }
   }
 
   Widget _buildSoundtrackControl(

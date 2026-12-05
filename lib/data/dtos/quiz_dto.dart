@@ -25,6 +25,9 @@ class QuizDto {
   String? zWinnerSoundtrackFileId;
   String? zWinnerSoundtrackFileName;
   String? zzSoundtrackPatternsJson;
+  String? zzzBackgroundSoundtrackFileId;
+  String? zzzBackgroundSoundtrackFileName;
+  int? zzzzBackgroundMusicVolumePercent;
 
   static String? _encodePatterns(Quiz quiz) {
     final patterns = <String, Object?>{
@@ -54,6 +57,9 @@ class QuizDto {
       ..zWinnerSoundtrackFileId = q.winnerSoundtrack?.fileId
       ..zWinnerSoundtrackFileName = q.winnerSoundtrack?.fileName
       ..zzSoundtrackPatternsJson = _encodePatterns(q)
+      ..zzzBackgroundSoundtrackFileId = q.backgroundSoundtrack?.fileId
+      ..zzzBackgroundSoundtrackFileName = q.backgroundSoundtrack?.fileName
+      ..zzzzBackgroundMusicVolumePercent = q.backgroundMusicVolumePercent
       ..topics.addAll(q.topics.map((t) => TopicDto.fromDomain(t)));
 
     if (q.id != 0) {
@@ -113,6 +119,18 @@ class QuizDto {
         fileName: zWinnerSoundtrackFileName,
         slot: 'winner',
       ),
+      backgroundSoundtrack: zzzBackgroundSoundtrackFileId == null
+          ? null
+          : QuizSoundtrack(
+              fileId: zzzBackgroundSoundtrackFileId,
+              fileName:
+                  zzzBackgroundSoundtrackFileName ??
+                  zzzBackgroundSoundtrackFileId!,
+            ),
+      backgroundMusicVolumePercent:
+          (zzzzBackgroundMusicVolumePercent ??
+                  Quiz.defaultBackgroundMusicVolumePercent)
+              .clamp(0, 100),
     );
   }
 }
