@@ -627,6 +627,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Играет непрерывно во время викторины. Специальные звуки временно приглушают фон; при показе аудио- или видеовставки фон полностью отключается.';
 
   @override
+  String get pauseBackgroundMusic => 'Приостановить фоновую музыку';
+
+  @override
+  String get resumeBackgroundMusic => 'Возобновить фоновую музыку';
+
+  @override
+  String couldNotChangeBackgroundMusic(Object error) {
+    return 'Не удалось изменить воспроизведение фоновой музыки: $error';
+  }
+
+  @override
   String percentLabel(int percent) {
     return '$percent%';
   }

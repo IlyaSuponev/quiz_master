@@ -1238,6 +1238,24 @@ abstract class AppLocalizations {
   /// **'Plays continuously during the quiz. Special sounds temporarily lower the background music; it is muted while audio or video question media is shown.'**
   String get backgroundMusicHint;
 
+  /// No description provided for @pauseBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause background music'**
+  String get pauseBackgroundMusic;
+
+  /// No description provided for @resumeBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume background music'**
+  String get resumeBackgroundMusic;
+
+  /// No description provided for @couldNotChangeBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change background music playback: {error}'**
+  String couldNotChangeBackgroundMusic(Object error);
+
   /// No description provided for @percentLabel.
   ///
   /// In en, this message translates to:

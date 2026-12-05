@@ -627,6 +627,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Plays continuously during the quiz. Special sounds temporarily lower the background music; it is muted while audio or video question media is shown.';
 
   @override
+  String get pauseBackgroundMusic => 'Pause background music';
+
+  @override
+  String get resumeBackgroundMusic => 'Resume background music';
+
+  @override
+  String couldNotChangeBackgroundMusic(Object error) {
+    return 'Could not change background music playback: $error';
+  }
+
+  @override
   String percentLabel(int percent) {
     return '$percent%';
   }
