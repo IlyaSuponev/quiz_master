@@ -172,31 +172,41 @@ class _PresentationScreenState extends State<PresentationScreen> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.questionTimerLabel,
-              style: TextStyle(
-                color: theme.secondaryTextColor,
-                fontFamily: theme.fontFamily,
+        child: IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Text(
+                  l10n.questionTimerLabel,
+                  style: TextStyle(
+                    color: theme.secondaryTextColor,
+                    fontFamily: theme.fontFamily,
+                    height: 1,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            QuestionCountdownDisplay(
-              remainingMilliseconds: session.questionTimerRemainingMilliseconds,
-              deadlineEpochMilliseconds:
-                  session.questionTimerDeadlineEpochMilliseconds,
-              isRunning: session.isQuestionTimerRunning,
-              style: TextStyle(
-                color: theme.accentColor,
-                fontSize: 36 * theme.scoreScale,
-                fontWeight: FontWeight.bold,
-                fontFamily: theme.fontFamily,
-                fontFeatures: const [FontFeature.tabularFigures()],
+              const SizedBox(width: 12),
+              Center(
+                child: QuestionCountdownDisplay(
+                  remainingMilliseconds:
+                      session.questionTimerRemainingMilliseconds,
+                  deadlineEpochMilliseconds:
+                      session.questionTimerDeadlineEpochMilliseconds,
+                  isRunning: session.isQuestionTimerRunning,
+                  style: TextStyle(
+                    color: theme.accentColor,
+                    fontSize: 36 * theme.scoreScale,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: theme.fontFamily,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    height: 1,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
