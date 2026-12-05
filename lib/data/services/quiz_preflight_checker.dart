@@ -129,6 +129,7 @@ class QuizPreflightChecker {
       ('question', quiz.questionSoundtrack),
       ('winner', quiz.winnerSoundtrack),
       ('draw', quiz.drawSoundtrack),
+      ('background', quiz.backgroundSoundtrack),
     ]) {
       final (slot, soundtrack) = entry;
       if (soundtrack != null) {

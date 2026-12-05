@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
+import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
@@ -16,6 +17,7 @@ import 'package:quiz_master/presentations/components/question_media_view.dart';
 import 'package:quiz_master/presentations/components/question_countdown_display.dart';
 import 'package:quiz_master/presentations/components/title_bar.dart';
 import 'package:quiz_master/presentations/components/winner_announcement.dart';
+import 'package:quiz_master/presentations/services/background_music_policy.dart';
 import 'package:quiz_master/presentations/services/playback_duration_limiter.dart';
 import 'package:quiz_master/presentations/services/music_pattern_playback_service.dart';
 import 'package:quiz_master/presentations/services/presenter_shortcuts.dart';
@@ -379,6 +381,13 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }
 
   AudioPlayer? _soundtrackPlayer;
+  AudioPlayer? _backgroundMusicPlayer;
+  String? _backgroundMusicTrackKey;
+  double? _lastBackgroundMusicVolume;
+  bool _backgroundMusicMutedForQuestionMedia = false;
+  bool _backgroundMusicDuckedForEffect = false;
+  Timer? _backgroundMusicDuckTimer;
+  StreamSubscription<void>? _soundtrackCompletionSubscription;
   final MusicPatternPlaybackService _patternPlaybackService =
       MusicPatternPlaybackService();
   final PlaybackDurationLimiter _soundtrackDurationLimiter =
@@ -398,8 +407,13 @@ class _GameControlScreenState extends State<GameControlScreen> {
   }) async {
     if (soundtrack == null) return;
     final requestGeneration = ++_soundtrackRequestGeneration;
+    _activeSoundtrackGeneration = requestGeneration;
+    await _soundtrackCompletionSubscription?.cancel();
+    _soundtrackCompletionSubscription = null;
+    _duckBackgroundMusic(
+      maxDurationSeconds > 0 ? Duration(seconds: maxDurationSeconds) : null,
+    );
     try {
-      _activeSoundtrackGeneration = requestGeneration;
       _soundtrackDurationLimiter.cancel();
       final pattern = soundtrack.pattern;
       if (pattern != null) {
@@ -443,6 +457,11 @@ class _GameControlScreenState extends State<GameControlScreen> {
       } catch (error) {
         debugPrint('Could not read soundtrack duration: $error');
       }
+      _soundtrackCompletionSubscription = player.onPlayerComplete.listen((_) {
+        if (_activeSoundtrackGeneration == requestGeneration) {
+          _restoreBackgroundMusicAfterEffect();
+        }
+      });
       await player.resume();
 
       final playbackLimit = maxDurationSeconds > 0
@@ -464,6 +483,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
         );
       }
     } catch (error) {
+      if (_activeSoundtrackGeneration == requestGeneration) {
+        _restoreBackgroundMusicAfterEffect();
+      }
       debugPrint('Could not play quiz soundtrack: $error');
     }
   }
@@ -479,6 +501,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   void _stopSoundtrackAtLimit(int generation) {
     if (generation != _activeSoundtrackGeneration) return;
+    _restoreBackgroundMusicAfterEffect();
     unawaited(_patternPlaybackService.stop());
     final player = _soundtrackPlayer;
     if (player == null) return;
@@ -492,6 +515,9 @@ class _GameControlScreenState extends State<GameControlScreen> {
   Future<void> _stopSoundtrack() async {
     _activeSoundtrackGeneration = ++_soundtrackRequestGeneration;
     _soundtrackDurationLimiter.cancel();
+    await _soundtrackCompletionSubscription?.cancel();
+    _soundtrackCompletionSubscription = null;
+    _restoreBackgroundMusicAfterEffect();
     await _patternPlaybackService.stop();
     final player = _soundtrackPlayer;
     if (player != null) await player.stop();
@@ -572,17 +598,123 @@ class _GameControlScreenState extends State<GameControlScreen> {
     }
   }
 
+  void _syncBackgroundMusic(Quiz quiz) {
+    final soundtrack = quiz.backgroundSoundtrack;
+    if (soundtrack == null) {
+      _backgroundMusicTrackKey = null;
+      final player = _backgroundMusicPlayer;
+      if (player != null) unawaited(player.stop());
+      _lastBackgroundMusicVolume = null;
+      return;
+    }
+
+    final trackKey =
+        soundtrack.fileId ?? soundtrack.sourcePath ?? soundtrack.fileName;
+    if (_backgroundMusicTrackKey == trackKey) {
+      _applyBackgroundMusicVolume();
+      return;
+    }
+    _backgroundMusicTrackKey = trackKey;
+    _lastBackgroundMusicVolume = null;
+    unawaited(_startBackgroundMusic(soundtrack, trackKey));
+  }
+
+  Future<void> _startBackgroundMusic(
+    QuizSoundtrack soundtrack,
+    String trackKey,
+  ) async {
+    try {
+      final path =
+          soundtrack.sourcePath ??
+          await VideoFileStorage.instance.resolveAudio(soundtrack.fileId!);
+      if (!mounted || trackKey != _backgroundMusicTrackKey) return;
+      final player = _backgroundMusicPlayer ??= AudioPlayer();
+      await player.stop();
+      await player.setReleaseMode(ReleaseMode.loop);
+      await player.setVolume(0);
+      await player.setSource(DeviceFileSource(path));
+      await player.resume();
+      _lastBackgroundMusicVolume = 0;
+      _applyBackgroundMusicVolume();
+    } catch (error) {
+      debugPrint('Could not play background music: $error');
+    }
+  }
+
+  void _syncQuestionMediaBackgroundMute(GameSession session) {
+    final topic = session.activeTopic;
+    final question = topic == null
+        ? null
+        : switch (session.activeQuestionType) {
+            ActiveQuestionType.easy => topic.easyQuestion,
+            ActiveQuestionType.hard => topic.hardQuestion,
+            ActiveQuestionType.none => null,
+          };
+    final shouldMute = BackgroundMusicPolicy.shouldMuteForQuestionMedia(
+      question?.media,
+    );
+    if (_backgroundMusicMutedForQuestionMedia == shouldMute) return;
+    _backgroundMusicMutedForQuestionMedia = shouldMute;
+    _applyBackgroundMusicVolume();
+  }
+
+  void _duckBackgroundMusic(Duration? duration) {
+    _backgroundMusicDuckTimer?.cancel();
+    _backgroundMusicDuckedForEffect = true;
+    _applyBackgroundMusicVolume();
+    if (duration != null && duration > Duration.zero) {
+      _backgroundMusicDuckTimer = Timer(
+        duration,
+        _restoreBackgroundMusicAfterEffect,
+      );
+    }
+  }
+
+  void _restoreBackgroundMusicAfterEffect() {
+    _backgroundMusicDuckTimer?.cancel();
+    _backgroundMusicDuckTimer = null;
+    if (!_backgroundMusicDuckedForEffect) return;
+    _backgroundMusicDuckedForEffect = false;
+    _applyBackgroundMusicVolume();
+  }
+
+  void _applyBackgroundMusicVolume() {
+    final quiz = _currentSession?.quiz;
+    final player = _backgroundMusicPlayer;
+    if (quiz == null || player == null) return;
+    final effectiveVolume = BackgroundMusicPolicy.effectiveVolume(
+      volumePercent: quiz.backgroundMusicVolumePercent,
+      mutedForQuestionMedia: _backgroundMusicMutedForQuestionMedia,
+      duckedForEffect: _backgroundMusicDuckedForEffect,
+    );
+    if (_lastBackgroundMusicVolume == effectiveVolume) return;
+    _lastBackgroundMusicVolume = effectiveVolume;
+    unawaited(
+      player.setVolume(effectiveVolume).catchError((Object error) {
+        debugPrint('Could not change background music volume: $error');
+      }),
+    );
+  }
+
   @override
   void dispose() {
     FocusManager.instance.removeEarlyKeyEventHandler(_handlePresenterShortcut);
     _questionTimerExpiryMonitor?.cancel();
+    _backgroundMusicDuckTimer?.cancel();
     _projectorControlConnection?.destroy();
     _projectorProcess?.kill();
     _soundtrackDurationLimiter.cancel();
     _activeSoundtrackGeneration = ++_soundtrackRequestGeneration;
+    unawaited(_soundtrackCompletionSubscription?.cancel());
+    _soundtrackCompletionSubscription = null;
     final soundtrackPlayer = _soundtrackPlayer;
     _soundtrackPlayer = null;
     if (soundtrackPlayer != null) unawaited(soundtrackPlayer.dispose());
+    final backgroundMusicPlayer = _backgroundMusicPlayer;
+    _backgroundMusicPlayer = null;
+    if (backgroundMusicPlayer != null) {
+      unawaited(backgroundMusicPlayer.dispose());
+    }
     unawaited(_patternPlaybackService.dispose());
     super.dispose();
   }
@@ -609,6 +741,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
 
   Widget _onSuccess(BuildContext context, GameSession session) {
     _currentSession = session;
+    _syncBackgroundMusic(session.quiz);
+    _syncQuestionMediaBackgroundMute(session);
     _monitorQuestionTimer(session);
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;

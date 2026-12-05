@@ -571,6 +571,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chooseAudioFile => 'Выбрать аудиофайл…';
 
   @override
+  String get backgroundMusic => 'Фоновая музыка';
+
+  @override
+  String get chooseBackgroundMusic => 'Выбрать фоновую музыку…';
+
+  @override
+  String get previewBackgroundMusic =>
+      'Прослушать фоновую музыку с выбранной громкостью';
+
+  @override
+  String get backgroundMusicHint =>
+      'Играет непрерывно во время викторины. Специальные звуки временно приглушают фон; при показе аудио- или видеовставки фон полностью отключается.';
+
+  @override
+  String percentLabel(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String couldNotPreviewBackgroundMusic(Object error) {
+    return 'Не удалось прослушать фоновую музыку: $error';
+  }
+
+  @override
   String get previewPattern => 'Прослушать паттерн';
 
   @override

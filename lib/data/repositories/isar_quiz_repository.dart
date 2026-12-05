@@ -102,11 +102,14 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       final questionSoundtrack = await persist(model.questionSoundtrack);
       final winnerSoundtrack = await persist(model.winnerSoundtrack);
       final drawSoundtrack = await persist(model.drawSoundtrack);
+      final backgroundSoundtrack = await persist(model.backgroundSoundtrack);
       final storedQuiz = model.copy(
         startSoundtrack: startSoundtrack,
         questionSoundtrack: questionSoundtrack,
         winnerSoundtrack: winnerSoundtrack,
         drawSoundtrack: drawSoundtrack,
+        backgroundSoundtrack: backgroundSoundtrack,
+        clearBackgroundSoundtrack: model.backgroundSoundtrack == null,
         clearStartSoundtrack: model.startSoundtrack == null,
         clearQuestionSoundtrack: model.questionSoundtrack == null,
         clearWinnerSoundtrack: model.winnerSoundtrack == null,
@@ -122,6 +125,7 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
           storedQuiz.questionSoundtrack,
           storedQuiz.winnerSoundtrack,
           storedQuiz.drawSoundtrack,
+          storedQuiz.backgroundSoundtrack,
         ])
           ..._audioIds(soundtrack),
       };
@@ -130,6 +134,7 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
         oldDto?.trackQuestionSoundtrackFileId,
         oldDto?.zWinnerSoundtrackFileId,
         oldDto?.zDrawSoundtrackFileId,
+        oldDto?.zzzBackgroundSoundtrackFileId,
         ..._patternAudioIds(oldDto?.zzSoundtrackPatternsJson),
       ]) {
         if (oldId != null && !retainedIds.contains(oldId)) {

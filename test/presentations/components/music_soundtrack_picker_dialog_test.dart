@@ -47,6 +47,44 @@ void main() {
     expect(selected?.pattern?.source, contains('K8'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('can exclude patterns when selecting background music', (
+    tester,
+  ) async {
+    final catalog = _FakeMusicSampleCatalog();
+    QuizSoundtrack? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showDialog<QuizSoundtrack>(
+                context: context,
+                builder: (_) => MusicSoundtrackPickerDialog(
+                  catalog: catalog,
+                  allowPatterns: false,
+                ),
+              ).then((value) => selected = value),
+              child: const Text('Open background picker'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open background picker'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kick'), findsOneWidget);
+    expect(find.text('Saved beat'), findsNothing);
+    await tester.tap(find.text('Kick'));
+    await tester.pumpAndSettle();
+    expect(selected?.fileId, 'kick-id');
+    expect(selected?.pattern, isNull);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _FakeMusicSampleCatalog implements MusicSampleCatalog {

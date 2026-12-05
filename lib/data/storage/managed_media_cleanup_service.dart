@@ -50,7 +50,8 @@ class ManagedMediaCleanupService {
           if (quiz.trackQuestionSoundtrackFileId == fileId ||
               quiz.trackStartSoundtrackFileId == fileId ||
               quiz.zWinnerSoundtrackFileId == fileId ||
-              quiz.zDrawSoundtrackFileId == fileId) {
+              quiz.zDrawSoundtrackFileId == fileId ||
+              quiz.zzzBackgroundSoundtrackFileId == fileId) {
             return true;
           }
           return _patternUsesAudio(quiz.zzSoundtrackPatternsJson, fileId);

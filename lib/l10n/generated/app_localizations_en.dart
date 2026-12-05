@@ -571,6 +571,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseAudioFile => 'Choose audio file…';
 
   @override
+  String get backgroundMusic => 'Background music';
+
+  @override
+  String get chooseBackgroundMusic => 'Choose background music…';
+
+  @override
+  String get previewBackgroundMusic =>
+      'Preview background music at the selected volume';
+
+  @override
+  String get backgroundMusicHint =>
+      'Plays continuously during the quiz. Special sounds temporarily lower the background music; it is muted while audio or video question media is shown.';
+
+  @override
+  String percentLabel(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String couldNotPreviewBackgroundMusic(Object error) {
+    return 'Could not preview background music: $error';
+  }
+
+  @override
   String get previewPattern => 'Preview pattern';
 
   @override

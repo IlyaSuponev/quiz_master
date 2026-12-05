@@ -79,13 +79,17 @@ void main() {
             fileName: 'opening.wav',
             fileId: 'opening-id',
           ),
+          backgroundSoundtrack: const QuizSoundtrack(
+            fileName: 'background.wav',
+            fileId: 'background-id',
+          ),
         ),
       );
       expect(
         report.issues.where(
           (issue) => issue.type == QuizPreflightIssueType.missingMedia,
         ),
-        hasLength(2),
+        hasLength(3),
       );
     },
   );

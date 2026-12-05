@@ -377,6 +377,7 @@ class QuizTransferService {
         quiz.questionSoundtrack,
         quiz.winnerSoundtrack,
         quiz.drawSoundtrack,
+        quiz.backgroundSoundtrack,
       ]) {
         if (soundtrack == null) continue;
         final pattern = soundtrack.pattern;
@@ -854,6 +855,8 @@ class QuizTransferService {
               await _soundtrackKey(quiz.questionSoundtrack),
               await _soundtrackKey(quiz.winnerSoundtrack),
               await _soundtrackKey(quiz.drawSoundtrack),
+              await _soundtrackKey(quiz.backgroundSoundtrack),
+              quiz.backgroundMusicVolumePercent,
               topicKeys,
             ]),
           ),

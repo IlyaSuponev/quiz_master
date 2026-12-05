@@ -61,6 +61,11 @@ void main() {
             fileName: 'song.mp3',
             sourcePath: audioFile.path,
           ),
+          backgroundSoundtrack: QuizSoundtrack(
+            fileName: 'song.mp3',
+            sourcePath: audioFile.path,
+          ),
+          backgroundMusicVolumePercent: 37,
           topics: {
             Topic(
               id: 20,
@@ -128,6 +133,12 @@ void main() {
       expect(decodedQuiz.drawSoundtrack?.fileName, 'song.mp3');
       expect(
         await File(decodedQuiz.drawSoundtrack!.sourcePath!).readAsBytes(),
+        [9, 8, 7, 6, 5],
+      );
+      expect(decodedQuiz.backgroundMusicVolumePercent, 37);
+      expect(decodedQuiz.backgroundSoundtrack?.fileName, 'song.mp3');
+      expect(
+        await File(decodedQuiz.backgroundSoundtrack!.sourcePath!).readAsBytes(),
         [9, 8, 7, 6, 5],
       );
       final decodedTopic = decodedQuiz.topics.single;
@@ -304,6 +315,10 @@ K9 . . . S5 . . . . . . . . . . .
       expect(decoded.quizzes.single.questionSoundtrack, isNull);
       expect(decoded.quizzes.single.winnerSoundtrack, isNull);
       expect(decoded.quizzes.single.drawSoundtrack, isNull);
+      expect(
+        decoded.quizzes.single.backgroundMusicVolumePercent,
+        Quiz.defaultBackgroundMusicVolumePercent,
+      );
     },
   );
 

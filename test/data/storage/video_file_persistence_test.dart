@@ -950,6 +950,52 @@ K9 . . . . . . . . . . . . . . .
       expect(QuizDtoSchema.properties['trackStartSoundtrackFileId']?.id, 4);
       expect(QuizDtoSchema.properties['zDrawSoundtrackFileId']?.id, 6);
       expect(QuizDtoSchema.properties['zWinnerSoundtrackFileId']?.id, 8);
+      expect(QuizDtoSchema.properties['zzSoundtrackPatternsJson']?.id, 10);
+      expect(QuizDtoSchema.properties['zzzBackgroundSoundtrackFileId']?.id, 11);
+      expect(
+        QuizDtoSchema.properties['zzzBackgroundSoundtrackFileName']?.id,
+        12,
+      );
+      expect(
+        QuizDtoSchema.properties['zzzzBackgroundMusicVolumePercent']?.id,
+        13,
+      );
+    },
+  );
+
+  test(
+    'persists background music, volume, and cleans up its managed file',
+    () async {
+      final source = File('${sourceDirectory.path}/background.mp3');
+      await source.writeAsBytes([4, 8, 15, 16, 23, 42], flush: true);
+      final saved = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Quiz with background music',
+          backgroundSoundtrack: QuizSoundtrack(
+            fileName: 'background.mp3',
+            sourcePath: source.path,
+          ),
+          backgroundMusicVolumePercent: 27,
+        ),
+      )).fold((quiz) => quiz, (error) => throw error);
+
+      expect(saved.backgroundMusicVolumePercent, 27);
+      expect(saved.backgroundSoundtrack?.fileId, isNotNull);
+      final persisted = (await quizRepository.read(saved.id))
+          .fold((quiz) => quiz, (error) => throw error);
+      expect(persisted.backgroundMusicVolumePercent, 27);
+      final storedFile = File(
+        await videoStorage.resolveAudio(
+          persisted.backgroundSoundtrack!.fileId!,
+        ),
+      );
+      expect(await storedFile.readAsBytes(), [4, 8, 15, 16, 23, 42]);
+
+      expect(
+        (await cascadeDeleteService.cascadeDelete(persisted)).getOrThrow(),
+        isTrue,
+      );
+      expect(await storedFile.exists(), isFalse);
     },
   );
 
