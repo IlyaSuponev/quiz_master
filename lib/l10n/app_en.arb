@@ -67,6 +67,8 @@
   "websitePresentationInstructions": "Copy the link and send it to the players. Open it in a phone or computer browser.",
   "websiteNoAddress": "Could not find a local network address. Check the network connection and try again.",
   "websiteCopyLink": "Copy link",
+  "websiteQrInstruction": "Or scan the QR code next to a link to open the website on a phone.",
+  "websiteQrCodeLabel": "QR code for presentation link",
   "websiteLinkCopied": "Link copied",
   "websiteSameNetworkHint": "Devices must be connected to the same network. Guest Wi-Fi or router settings may prevent devices from communicating.",
   "presentationLinkOn": "Website running",

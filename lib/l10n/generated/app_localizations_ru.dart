@@ -215,6 +215,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get websiteCopyLink => 'Копировать ссылку';
 
   @override
+  String get websiteQrInstruction =>
+      'Или отсканируйте QR-код рядом с нужной ссылкой, чтобы открыть сайт на телефоне.';
+
+  @override
+  String get websiteQrCodeLabel => 'QR-код ссылки на презентацию';
+
+  @override
   String get websiteLinkCopied => 'Ссылка скопирована';
 
   @override

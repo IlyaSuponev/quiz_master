@@ -500,6 +500,18 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get websiteCopyLink;
 
+  /// No description provided for @websiteQrInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Or scan the QR code next to a link to open the website on a phone.'**
+  String get websiteQrInstruction;
+
+  /// No description provided for @websiteQrCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for presentation link'**
+  String get websiteQrCodeLabel;
+
   /// No description provided for @websiteLinkCopied.
   ///
   /// In en, this message translates to:

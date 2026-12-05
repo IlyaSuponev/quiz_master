@@ -216,6 +216,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websiteCopyLink => 'Copy link';
 
   @override
+  String get websiteQrInstruction =>
+      'Or scan the QR code next to a link to open the website on a phone.';
+
+  @override
+  String get websiteQrCodeLabel => 'QR code for presentation link';
+
+  @override
   String get websiteLinkCopied => 'Link copied';
 
   @override

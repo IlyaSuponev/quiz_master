@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
 import 'package:quiz_master/presentations/apps/app_localization_config.dart';
 import 'package:quiz_master/presentations/apps/app_theme.dart';
@@ -51,11 +52,19 @@ class WebsitePresentationApp extends StatelessWidget {
   );
 }
 
+typedef LocalNetworkAddressProvider = Future<List<String>> Function();
+
 class WebsitePresentationScreen extends StatefulWidget {
-  const WebsitePresentationScreen({super.key, this.server, this.startupError});
+  const WebsitePresentationScreen({
+    super.key,
+    this.server,
+    this.startupError,
+    this.addressProvider,
+  });
 
   final LocalPresentationServer? server;
   final String? startupError;
+  final LocalNetworkAddressProvider? addressProvider;
 
   @override
   State<WebsitePresentationScreen> createState() =>
@@ -74,7 +83,9 @@ class _WebsitePresentationScreenState extends State<WebsitePresentationScreen> {
 
   Future<void> _loadAddresses() async {
     try {
-      final addresses = await LocalPresentationServer.localIpv4Addresses();
+      final addresses =
+          await (widget.addressProvider ??
+              LocalPresentationServer.localIpv4Addresses)();
       if (!mounted) return;
       setState(() {
         _urls = widget.server?.urlsForAddresses(addresses) ?? const [];
@@ -132,6 +143,12 @@ class _WebsitePresentationScreenState extends State<WebsitePresentationScreen> {
                 l10n.websitePresentationInstructions,
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.websiteQrInstruction,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
               const SizedBox(height: 24),
               if (_isLoadingAddresses)
                 const Center(child: CircularProgressIndicator())
@@ -153,18 +170,39 @@ class _WebsitePresentationScreenState extends State<WebsitePresentationScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: SelectableText(
-                              url,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontFamily: 'monospace',
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SelectableText(
+                                  url,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                FilledButton.tonalIcon(
+                                  onPressed: () => _copyUrl(url),
+                                  icon: const Icon(Icons.copy),
+                                  label: Text(l10n.websiteCopyLink),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          FilledButton.tonalIcon(
-                            onPressed: () => _copyUrl(url),
-                            icon: const Icon(Icons.copy),
-                            label: Text(l10n.websiteCopyLink),
+                          const SizedBox(width: 16),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: QrImageView(
+                                data: url,
+                                size: 144,
+                                backgroundColor: Colors.white,
+                                semanticsLabel: l10n.websiteQrCodeLabel,
+                              ),
+                            ),
                           ),
                         ],
                       ),
