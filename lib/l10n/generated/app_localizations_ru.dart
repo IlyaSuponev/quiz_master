@@ -173,11 +173,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themeSeedColor => 'Цвет-семя темы';
 
   @override
-  String get autoStartProjector => 'Автоматически включать проектор';
+  String get autoStartProjector => 'Автоматически запускать презентацию';
 
   @override
   String get autoStartProjectorDescription =>
-      'Открывать окно проектора при запуске игры';
+      'Открывать выбранный тип презентации при запуске игры';
 
   @override
   String get systemSettings => 'Системные настройки';
@@ -193,6 +193,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get presentationModeWebsite => 'Сайт с подключением по ссылке';
+
+  @override
+  String get websitePresentationTitle => 'Презентация на сайте';
+
+  @override
+  String get websiteServerFailed => 'Не удалось запустить сайт презентации';
+
+  @override
+  String get websiteLinkReady => 'Сайт презентации запущен';
+
+  @override
+  String get websitePresentationInstructions =>
+      'Скопируйте ссылку и отправьте её игрокам. Откройте её в браузере телефона или компьютера.';
+
+  @override
+  String get websiteNoAddress =>
+      'Не удалось найти адрес локальной сети. Проверьте подключение к сети и попробуйте снова.';
+
+  @override
+  String get websiteCopyLink => 'Копировать ссылку';
+
+  @override
+  String get websiteLinkCopied => 'Ссылка скопирована';
+
+  @override
+  String get websiteSameNetworkHint =>
+      'Устройства должны быть подключены к одной сети. Гостевой Wi-Fi или настройки роутера могут запрещать связь между устройствами.';
+
+  @override
+  String get presentationLinkOn => 'Сайт запущен';
+
+  @override
+  String get presentationLinkOff => 'Запустить сайт';
 
   @override
   String get startSoundtrackMaxDuration => 'Максимальное время звука начала';
