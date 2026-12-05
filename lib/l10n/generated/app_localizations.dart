@@ -446,6 +446,24 @@ abstract class AppLocalizations {
   /// **'Game settings'**
   String get gameSettings;
 
+  /// No description provided for @presentationModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Presentation type'**
+  String get presentationModeLabel;
+
+  /// No description provided for @presentationModeSeparateWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate window'**
+  String get presentationModeSeparateWindow;
+
+  /// No description provided for @presentationModeWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website via link'**
+  String get presentationModeWebsite;
+
   /// No description provided for @startSoundtrackMaxDuration.
   ///
   /// In en, this message translates to:

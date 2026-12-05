@@ -186,6 +186,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gameSettings => 'Игровые настройки';
 
   @override
+  String get presentationModeLabel => 'Тип презентации';
+
+  @override
+  String get presentationModeSeparateWindow => 'Отдельное окно';
+
+  @override
+  String get presentationModeWebsite => 'Сайт с подключением по ссылке';
+
+  @override
   String get startSoundtrackMaxDuration => 'Максимальное время звука начала';
 
   @override

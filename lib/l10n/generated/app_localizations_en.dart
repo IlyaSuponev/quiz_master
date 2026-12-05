@@ -187,6 +187,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameSettings => 'Game settings';
 
   @override
+  String get presentationModeLabel => 'Presentation type';
+
+  @override
+  String get presentationModeSeparateWindow => 'Separate window';
+
+  @override
+  String get presentationModeWebsite => 'Website via link';
+
+  @override
   String get startSoundtrackMaxDuration => 'Start sound maximum playback time';
 
   @override

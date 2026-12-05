@@ -118,6 +118,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _settingsBlock(
                 title: l10n.gameSettings,
                 children: [
+                  DropdownButtonFormField<PresentationMode>(
+                    key: const ValueKey('presentationModeDropdown'),
+                    initialValue: settings.presentationMode,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.presentationModeLabel,
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: PresentationMode.separateWindow,
+                        child: Text(l10n.presentationModeSeparateWindow),
+                      ),
+                      DropdownMenuItem(
+                        value: PresentationMode.website,
+                        child: Text(l10n.presentationModeWebsite),
+                      ),
+                    ],
+                    onChanged: _isSaving ? null : _setPresentationMode,
+                  ),
+                  const SizedBox(height: 16),
                   SwitchListTile(
                     key: const ValueKey('autoStartProjectorSwitch'),
                     contentPadding: EdgeInsets.zero,
@@ -241,6 +261,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     final result = await widget.controller.setPresenterShortcutsJson(json);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSaveError(result);
+  }
+
+  Future<void> _setPresentationMode(PresentationMode? mode) async {
+    if (mode == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await widget.controller.setPresentationMode(mode);
     if (!mounted) return;
     setState(() => _isSaving = false);
     _showSaveError(result);

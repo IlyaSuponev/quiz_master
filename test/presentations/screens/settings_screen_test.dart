@@ -9,6 +9,32 @@ import 'package:quiz_master/presentations/screens/main/settings_screen.dart';
 import 'package:result_dart/result_dart.dart';
 
 void main() {
+  testWidgets('presentation type can be selected and saved', (tester) async {
+    final repository = _InMemorySettingsRepository();
+    final controller = SettingsController(
+      repository: repository,
+      initialSettings: const Settings.system(),
+    );
+
+    await tester.pumpWidget(_SettingsTestApp(controller: controller));
+    final modeDropdown = find.byKey(const ValueKey('presentationModeDropdown'));
+    expect(
+      controller.settings.presentationMode,
+      PresentationMode.separateWindow,
+    );
+    await tester.tap(modeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Website via link').last);
+    await tester.pumpAndSettle();
+
+    expect(controller.settings.presentationMode, PresentationMode.website);
+    expect(
+      repository.savedSettings?.presentationMode,
+      PresentationMode.website,
+    );
+    controller.dispose();
+  });
+
   testWidgets('projector auto-start defaults off and can be enabled', (
     tester,
   ) async {
@@ -49,9 +75,12 @@ void main() {
     expect(find.text('System settings'), findsOneWidget);
     expect(find.text('Game settings'), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const ValueKey('startSoundtrackLimitDropdown')),
+    final startLimitFinder = find.byKey(
+      const ValueKey('startSoundtrackLimitDropdown'),
     );
+    await tester.ensureVisible(startLimitFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(startLimitFinder);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Unlimited').last);
     await tester.pumpAndSettle();

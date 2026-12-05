@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/presentation_style.dart';
 
+enum PresentationMode { separateWindow, website }
+
 class Settings extends Model {
   static const defaultThemeSeedColorValue = 0xFF6750A4;
   static const defaultStartSoundtrackMaxDurationSeconds = 15;
@@ -9,6 +11,7 @@ class Settings extends Model {
   static const defaultEndSoundtrackMaxDurationSeconds = 15;
   static const defaultSoundtrackFadeOutDurationSeconds = 2;
   static const defaultPresentationStyle = PresentationStyle();
+  static const defaultPresentationMode = PresentationMode.separateWindow;
   static const unlimitedSoundtrackDurationSeconds = 0;
 
   const Settings.system({super.id = 1})
@@ -24,6 +27,7 @@ class Settings extends Model {
       soundtrackFadeOutDurationSeconds =
           defaultSoundtrackFadeOutDurationSeconds,
       presentationStyle = defaultPresentationStyle,
+      presentationMode = defaultPresentationMode,
       presenterShortcutsJson = null;
   const Settings({
     super.id = 1,
@@ -40,6 +44,7 @@ class Settings extends Model {
     this.soundtrackFadeOutDurationSeconds =
         defaultSoundtrackFadeOutDurationSeconds,
     this.presentationStyle = defaultPresentationStyle,
+    this.presentationMode = defaultPresentationMode,
     this.presenterShortcutsJson,
   });
 
@@ -54,6 +59,7 @@ class Settings extends Model {
   // Zero disables fade-out; otherwise this is the fade duration in seconds.
   final int soundtrackFadeOutDurationSeconds;
   final PresentationStyle presentationStyle;
+  final PresentationMode presentationMode;
   final String? presenterShortcutsJson;
 
   Color get themeSeedColor => Color(themeSeedColorValue);
@@ -79,6 +85,7 @@ class Settings extends Model {
           soundtrackFadeOutDurationSeconds ==
               other.soundtrackFadeOutDurationSeconds &&
           presentationStyle == other.presentationStyle &&
+          presentationMode == other.presentationMode &&
           presenterShortcutsJson == other.presenterShortcutsJson);
 
   @override
@@ -94,6 +101,7 @@ class Settings extends Model {
     endSoundtrackMaxDurationSeconds,
     soundtrackFadeOutDurationSeconds,
     presentationStyle,
+    presentationMode,
     presenterShortcutsJson,
   );
 
