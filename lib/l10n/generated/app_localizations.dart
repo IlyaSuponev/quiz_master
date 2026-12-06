@@ -425,13 +425,13 @@ abstract class AppLocalizations {
   /// No description provided for @autoStartProjector.
   ///
   /// In en, this message translates to:
-  /// **'Automatically start projector'**
+  /// **'Automatically start presentation'**
   String get autoStartProjector;
 
   /// No description provided for @autoStartProjectorDescription.
   ///
   /// In en, this message translates to:
-  /// **'Open the projector window when a game starts'**
+  /// **'Open the selected presentation type when a game starts'**
   String get autoStartProjectorDescription;
 
   /// No description provided for @systemSettings.
@@ -445,6 +445,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Game settings'**
   String get gameSettings;
+
+  /// No description provided for @presentationModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Presentation type'**
+  String get presentationModeLabel;
+
+  /// No description provided for @presentationModeSeparateWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate window'**
+  String get presentationModeSeparateWindow;
+
+  /// No description provided for @presentationModeWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website via link'**
+  String get presentationModeWebsite;
+
+  /// No description provided for @websitePresentationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Website presentation'**
+  String get websitePresentationTitle;
+
+  /// No description provided for @websiteServerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the presentation website'**
+  String get websiteServerFailed;
+
+  /// No description provided for @websiteLinkReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Presentation website is running'**
+  String get websiteLinkReady;
+
+  /// No description provided for @websitePresentationInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the link and send it to the players. Open it in a phone or computer browser.'**
+  String get websitePresentationInstructions;
+
+  /// No description provided for @websiteNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find a local network address. Check the network connection and try again.'**
+  String get websiteNoAddress;
+
+  /// No description provided for @websiteCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get websiteCopyLink;
+
+  /// No description provided for @websiteQrInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Or scan the QR code next to a link to open the website on a phone.'**
+  String get websiteQrInstruction;
+
+  /// No description provided for @websiteQrCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for presentation link'**
+  String get websiteQrCodeLabel;
+
+  /// No description provided for @websiteLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get websiteLinkCopied;
+
+  /// No description provided for @websiteSameNetworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices must be connected to the same network. Guest Wi-Fi or router settings may prevent devices from communicating.'**
+  String get websiteSameNetworkHint;
+
+  /// No description provided for @presentationLinkOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Website running'**
+  String get presentationLinkOn;
+
+  /// No description provided for @presentationLinkOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Start website'**
+  String get presentationLinkOff;
 
   /// No description provided for @startSoundtrackMaxDuration.
   ///
@@ -1159,6 +1249,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plays continuously during the quiz. Special sounds temporarily lower the background music; it is muted while audio or video question media is shown.'**
   String get backgroundMusicHint;
+
+  /// No description provided for @pauseBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause background music'**
+  String get pauseBackgroundMusic;
+
+  /// No description provided for @resumeBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume background music'**
+  String get resumeBackgroundMusic;
+
+  /// No description provided for @couldNotChangeBackgroundMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change background music playback: {error}'**
+  String couldNotChangeBackgroundMusic(Object error);
 
   /// No description provided for @percentLabel.
   ///

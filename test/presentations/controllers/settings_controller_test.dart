@@ -126,6 +126,28 @@ void main() {
     );
 
     test(
+      'persists presentation mode and preserves it in later updates',
+      () async {
+        final repository = _InMemorySettingsRepository();
+        final controller = SettingsController(
+          repository: repository,
+          initialSettings: const Settings.system(),
+        );
+
+        await controller.setPresentationMode(PresentationMode.website);
+        await controller.setThemeMode(ThemeMode.dark);
+
+        expect(controller.settings.presentationMode, PresentationMode.website);
+        expect(
+          repository.savedSettings?.presentationMode,
+          PresentationMode.website,
+        );
+        expect(controller.settings.themeMode, ThemeMode.dark);
+        controller.dispose();
+      },
+    );
+
+    test(
       'persists presenter shortcuts and preserves them in later updates',
       () async {
         final repository = _InMemorySettingsRepository();

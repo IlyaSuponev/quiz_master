@@ -119,6 +119,7 @@ void main() {
     );
     expect(SettingsDtoSchema.properties['zzzzzPresentationStyleJson']?.id, 8);
     expect(SettingsDtoSchema.properties['zzzzzzPresenterShortcutsJson']?.id, 9);
+    expect(SettingsDtoSchema.properties['zzzzzzzPresentationMode']?.id, 10);
   });
 
   test('round-trips presentation style settings', () {
@@ -150,6 +151,29 @@ void main() {
     expect(
       oldSettingsDto.domain.presentationStyle,
       Settings.defaultPresentationStyle,
+    );
+  });
+
+  test('round-trips presentation mode', () {
+    const settings = Settings(
+      themeMode: ThemeMode.system,
+      presentationMode: PresentationMode.website,
+    );
+
+    expect(
+      SettingsDto.fromDomain(settings).domain.presentationMode,
+      PresentationMode.website,
+    );
+  });
+
+  test('defaults presentation mode to a separate window for old records', () {
+    final oldSettingsDto = SettingsDto()
+      ..themeMode = ThemeMode.system.name
+      ..userLanguageCode = null;
+
+    expect(
+      oldSettingsDto.domain.presentationMode,
+      Settings.defaultPresentationMode,
     );
   });
 

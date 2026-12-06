@@ -174,17 +174,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSeedColor => 'Theme seed color';
 
   @override
-  String get autoStartProjector => 'Automatically start projector';
+  String get autoStartProjector => 'Automatically start presentation';
 
   @override
   String get autoStartProjectorDescription =>
-      'Open the projector window when a game starts';
+      'Open the selected presentation type when a game starts';
 
   @override
   String get systemSettings => 'System settings';
 
   @override
   String get gameSettings => 'Game settings';
+
+  @override
+  String get presentationModeLabel => 'Presentation type';
+
+  @override
+  String get presentationModeSeparateWindow => 'Separate window';
+
+  @override
+  String get presentationModeWebsite => 'Website via link';
+
+  @override
+  String get websitePresentationTitle => 'Website presentation';
+
+  @override
+  String get websiteServerFailed => 'Could not start the presentation website';
+
+  @override
+  String get websiteLinkReady => 'Presentation website is running';
+
+  @override
+  String get websitePresentationInstructions =>
+      'Copy the link and send it to the players. Open it in a phone or computer browser.';
+
+  @override
+  String get websiteNoAddress =>
+      'Could not find a local network address. Check the network connection and try again.';
+
+  @override
+  String get websiteCopyLink => 'Copy link';
+
+  @override
+  String get websiteQrInstruction =>
+      'Or scan the QR code next to a link to open the website on a phone.';
+
+  @override
+  String get websiteQrCodeLabel => 'QR code for presentation link';
+
+  @override
+  String get websiteLinkCopied => 'Link copied';
+
+  @override
+  String get websiteSameNetworkHint =>
+      'Devices must be connected to the same network. Guest Wi-Fi or router settings may prevent devices from communicating.';
+
+  @override
+  String get presentationLinkOn => 'Website running';
+
+  @override
+  String get presentationLinkOff => 'Start website';
 
   @override
   String get startSoundtrackMaxDuration => 'Start sound maximum playback time';
@@ -583,6 +632,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backgroundMusicHint =>
       'Plays continuously during the quiz. Special sounds temporarily lower the background music; it is muted while audio or video question media is shown.';
+
+  @override
+  String get pauseBackgroundMusic => 'Pause background music';
+
+  @override
+  String get resumeBackgroundMusic => 'Resume background music';
+
+  @override
+  String couldNotChangeBackgroundMusic(Object error) {
+    return 'Could not change background music playback: $error';
+  }
 
   @override
   String percentLabel(int percent) {

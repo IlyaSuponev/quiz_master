@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/domain/models/game_session.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
+import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/domain/models/topic.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
@@ -38,6 +39,7 @@ class GameControlScreen extends StatefulWidget {
   final int endSoundtrackMaxDurationSeconds;
   final int soundtrackFadeOutDurationSeconds;
   final String? presenterShortcutsJson;
+  final PresentationMode presentationMode;
 
   const GameControlScreen({
     super.key,
@@ -48,6 +50,7 @@ class GameControlScreen extends StatefulWidget {
     this.endSoundtrackMaxDurationSeconds = 15,
     this.soundtrackFadeOutDurationSeconds = 2,
     this.presenterShortcutsJson,
+    this.presentationMode = Settings.defaultPresentationMode,
   });
 
   @override
@@ -384,6 +387,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
   AudioPlayer? _backgroundMusicPlayer;
   String? _backgroundMusicTrackKey;
   double? _lastBackgroundMusicVolume;
+  bool _isBackgroundMusicPaused = false;
+  bool _isBackgroundMusicReady = false;
   bool _backgroundMusicMutedForQuestionMedia = false;
   bool _backgroundMusicDuckedForEffect = false;
   Timer? _backgroundMusicDuckTimer;
@@ -548,7 +553,10 @@ class _GameControlScreenState extends State<GameControlScreen> {
       controlServer = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final connectionFuture = controlServer.first;
       startedProcess = await Process.start(Platform.resolvedExecutable, [
-        '--second-window',
+        if (widget.presentationMode == PresentationMode.website)
+          '--website-presentation'
+        else
+          '--second-window',
         '--parent-port=${controlServer.port}',
       ]);
       controlConnection = await connectionFuture.timeout(
@@ -605,6 +613,8 @@ class _GameControlScreenState extends State<GameControlScreen> {
       final player = _backgroundMusicPlayer;
       if (player != null) unawaited(player.stop());
       _lastBackgroundMusicVolume = null;
+      _isBackgroundMusicReady = false;
+      _isBackgroundMusicPaused = false;
       return;
     }
 
@@ -616,6 +626,7 @@ class _GameControlScreenState extends State<GameControlScreen> {
     }
     _backgroundMusicTrackKey = trackKey;
     _lastBackgroundMusicVolume = null;
+    _isBackgroundMusicReady = false;
     unawaited(_startBackgroundMusic(soundtrack, trackKey));
   }
 
@@ -633,11 +644,51 @@ class _GameControlScreenState extends State<GameControlScreen> {
       await player.setReleaseMode(ReleaseMode.loop);
       await player.setVolume(0);
       await player.setSource(DeviceFileSource(path));
-      await player.resume();
+      _isBackgroundMusicReady = true;
       _lastBackgroundMusicVolume = 0;
       _applyBackgroundMusicVolume();
+      if (!_isBackgroundMusicPaused) await player.resume();
     } catch (error) {
+      _isBackgroundMusicReady = false;
       debugPrint('Could not play background music: $error');
+    }
+  }
+
+  Future<void> _toggleBackgroundMusic() async {
+    final shouldPause = !_isBackgroundMusicPaused;
+    setState(() => _isBackgroundMusicPaused = shouldPause);
+
+    final player = _backgroundMusicPlayer;
+    if (player == null || !_isBackgroundMusicReady) return;
+
+    try {
+      if (shouldPause) {
+        await player.pause();
+      } else {
+        final quiz = _currentSession?.quiz;
+        if (quiz != null) {
+          final effectiveVolume = BackgroundMusicPolicy.effectiveVolume(
+            volumePercent: quiz.backgroundMusicVolumePercent,
+            mutedForQuestionMedia: _backgroundMusicMutedForQuestionMedia,
+            duckedForEffect: _backgroundMusicDuckedForEffect,
+          );
+          await player.setVolume(effectiveVolume);
+          _lastBackgroundMusicVolume = effectiveVolume;
+        }
+        await player.resume();
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isBackgroundMusicPaused = !shouldPause);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!
+                .couldNotChangeBackgroundMusic(error.toString()),
+          ),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
     }
   }
 
@@ -791,6 +842,17 @@ class _GameControlScreenState extends State<GameControlScreen> {
                   tooltip: l10n.redoLastAction,
                   icon: const Icon(Icons.redo),
                 ),
+                if (session.quiz.backgroundSoundtrack != null)
+                  IconButton(
+                    key: const ValueKey('toggleBackgroundMusicButton'),
+                    onPressed: _toggleBackgroundMusic,
+                    tooltip: _isBackgroundMusicPaused
+                        ? l10n.resumeBackgroundMusic
+                        : l10n.pauseBackgroundMusic,
+                    icon: Icon(
+                      _isBackgroundMusicPaused ? Icons.play_arrow : Icons.pause,
+                    ),
+                  ),
                 if (session.quiz.startSoundtrack != null)
                   Tooltip(
                     message: l10n.playStartSound,
@@ -820,11 +882,21 @@ class _GameControlScreenState extends State<GameControlScreen> {
                         : null,
                   ),
                   icon: Icon(
-                    isProjectorLive ? Icons.videocam : Icons.videocam_off,
+                    widget.presentationMode == PresentationMode.website
+                        ? Icons.link
+                        : isProjectorLive
+                        ? Icons.videocam
+                        : Icons.videocam_off,
                     size: 18,
                   ),
                   label: Text(
-                    isProjectorLive ? l10n.projectorOn : l10n.projectorOff,
+                    widget.presentationMode == PresentationMode.website
+                        ? isProjectorLive
+                              ? l10n.presentationLinkOn
+                              : l10n.presentationLinkOff
+                        : isProjectorLive
+                        ? l10n.projectorOn
+                        : l10n.projectorOff,
                     style: const TextStyle(fontSize: 13),
                   ),
                 ),

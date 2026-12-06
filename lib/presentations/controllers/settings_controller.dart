@@ -32,6 +32,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presentationMode: _settings.presentationMode,
         presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
@@ -59,6 +60,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presentationMode: _settings.presentationMode,
         presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
@@ -86,6 +88,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presentationMode: _settings.presentationMode,
         presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );
@@ -113,6 +116,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: _settings.presentationStyle,
+      presentationMode: _settings.presentationMode,
       presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
@@ -134,6 +138,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: _settings.presentationStyle,
+      presentationMode: _settings.presentationMode,
       presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
@@ -155,6 +160,7 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: _settings.presentationStyle,
+      presentationMode: _settings.presentationMode,
       presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
@@ -176,6 +182,7 @@ class SettingsController extends ChangeNotifier {
           _settings.endSoundtrackMaxDurationSeconds,
       soundtrackFadeOutDurationSeconds: seconds,
       presentationStyle: _settings.presentationStyle,
+      presentationMode: _settings.presentationMode,
       presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
@@ -198,6 +205,30 @@ class SettingsController extends ChangeNotifier {
       soundtrackFadeOutDurationSeconds:
           _settings.soundtrackFadeOutDurationSeconds,
       presentationStyle: presentationStyle,
+      presentationMode: _settings.presentationMode,
+      presenterShortcutsJson: _settings.presenterShortcutsJson,
+    ),
+  );
+
+  Future<Result<Settings>> setPresentationMode(
+    PresentationMode presentationMode,
+  ) => _saveSettings(
+    Settings(
+      id: _settings.id,
+      themeMode: _settings.themeMode,
+      languageCode: _settings.languageCode,
+      themeSeedColorValue: _settings.themeSeedColorValue,
+      autoStartProjector: _settings.autoStartProjector,
+      startSoundtrackMaxDurationSeconds:
+          _settings.startSoundtrackMaxDurationSeconds,
+      questionSoundtrackMaxDurationSeconds:
+          _settings.questionSoundtrackMaxDurationSeconds,
+      endSoundtrackMaxDurationSeconds:
+          _settings.endSoundtrackMaxDurationSeconds,
+      soundtrackFadeOutDurationSeconds:
+          _settings.soundtrackFadeOutDurationSeconds,
+      presentationStyle: _settings.presentationStyle,
+      presentationMode: presentationMode,
       presenterShortcutsJson: _settings.presenterShortcutsJson,
     ),
   );
@@ -228,6 +259,7 @@ class SettingsController extends ChangeNotifier {
           soundtrackFadeOutDurationSeconds:
               _settings.soundtrackFadeOutDurationSeconds,
           presentationStyle: _settings.presentationStyle,
+          presentationMode: _settings.presentationMode,
           presenterShortcutsJson: json,
         ),
       );
@@ -249,6 +281,7 @@ class SettingsController extends ChangeNotifier {
         soundtrackFadeOutDurationSeconds:
             _settings.soundtrackFadeOutDurationSeconds,
         presentationStyle: _settings.presentationStyle,
+        presentationMode: _settings.presentationMode,
         presenterShortcutsJson: _settings.presenterShortcutsJson,
       ),
     );

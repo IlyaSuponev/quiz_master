@@ -4,12 +4,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:fvp/fvp.dart' as fvp;
 import 'package:quiz_master/data/database/isar_database.dart';
+import 'package:quiz_master/data/repositories/isar_game_session_repository.dart';
 import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart';
 import 'package:quiz_master/data/repositories/isar_settings_repository.dart';
 import 'package:quiz_master/domain/models/settings.dart';
 import 'package:quiz_master/presentations/apps/main_app.dart';
 import 'package:quiz_master/presentations/apps/presentation_app.dart';
+import 'package:quiz_master/presentations/apps/website_presentation_app.dart';
 import 'package:quiz_master/presentations/controllers/settings_controller.dart';
+import 'package:quiz_master/presentations/services/local_presentation_server.dart';
 
 void main(List<String> args) async {
   // Ensure Flutter's native layer is ready before Isar is initialized.
@@ -20,7 +23,9 @@ void main(List<String> args) async {
     },
   );
 
-  final isPresentationMode = args.contains('--second-window');
+  final isWebsitePresentationMode = args.contains('--website-presentation');
+  final isPresentationMode =
+      args.contains('--second-window') || isWebsitePresentationMode;
   Socket? parentConnection;
   String? parentPortArgument;
   for (final argument in args) {
@@ -65,6 +70,47 @@ void main(List<String> args) async {
     (settings) => settings,
     (_) => const Settings.system(),
   );
+  if (isWebsitePresentationMode) {
+    LocalPresentationServer? websiteServer;
+    String? startupError;
+    try {
+      final gameSessionRepository = IsarGameSessionRepository(
+        db: IsarDatabase.instance,
+      );
+      websiteServer = LocalPresentationServer(
+        readSession: () async {
+          final result = await gameSessionRepository.read(1);
+          return result.fold((session) => session, (_) => null);
+        },
+        presentationStyle: settings.presentationStyle,
+        brightness: switch (settings.themeMode) {
+          ThemeMode.light => Brightness.light,
+          ThemeMode.dark => Brightness.dark,
+          ThemeMode.system =>
+            WidgetsBinding.instance.platformDispatcher.platformBrightness,
+        },
+        languageCode:
+            settings.languageCode ??
+            (Platform.localeName.toLowerCase().startsWith('ru') ? 'ru' : 'en'),
+      );
+      await websiteServer.start();
+    } catch (error) {
+      startupError = error.toString();
+      await websiteServer?.close();
+      websiteServer = null;
+    }
+    runApp(
+      WebsitePresentationApp(
+        themeMode: settings.themeMode,
+        locale: settings.locale,
+        parentConnection: parentConnection,
+        server: websiteServer,
+        startupError: startupError,
+      ),
+    );
+    return;
+  }
+
   runApp(
     isPresentationMode
         ? PresentationApp(

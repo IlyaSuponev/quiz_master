@@ -14,6 +14,62 @@ import 'package:quiz_master/presentations/screens/presentation/presentation_scre
 import 'package:result_dart/result_dart.dart';
 
 void main() {
+  testWidgets('native timer label is vertically centered in Russian', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final topic = Topic(
+      id: 1,
+      title: 'Тема',
+      easyQuestion: const Question(text: 'Вопрос', answer: 'Ответ'),
+      hardQuestion: const Question(text: 'Сложный вопрос', answer: 'Ответ'),
+    );
+    final repository = _InMemoryGameSessionRepository(
+      GameSession(
+        quiz: Quiz(title: 'Викторина', topics: {topic}),
+        activeTopic: topic,
+        scorePointsForEasy: 5,
+        scorePointsForHard: 10,
+        teams: const [],
+        topicsMetadata: {
+          topic: TopicMetadata(
+            easyQuestionMetadata: QuestionMetadata.active,
+            hardQuestionMetadata: QuestionMetadata.inGame,
+          ),
+        },
+        status: GameStatus.inGame,
+        questionTimerRemainingMilliseconds: 30000,
+      ),
+    );
+
+    final theme = buildPresentationAppTheme(
+      presentationStyle: const PresentationStyle(),
+      brightness: Brightness.dark,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        locale: const Locale('ru'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationDelegates,
+        home: PresentationScreen(repo: repository),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    final labelRect = tester.getRect(find.text('Таймер вопроса'));
+    final valueRect = tester.getRect(find.text('00:30'));
+    expect((labelRect.center.dy - valueRect.center.dy).abs(), lessThan(1));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('long topic titles expand cards without overflowing', (
     tester,
   ) async {
