@@ -116,6 +116,18 @@ abstract class AppLocalizations {
   /// **'Developer: Ilya Suponev'**
   String get aboutDeveloper;
 
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String aboutVersion(Object version);
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'View licenses'**
+  String get aboutLicenses;
+
   /// No description provided for @appCopyright.
   ///
   /// In en, this message translates to:
@@ -611,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizList.
   ///
   /// In en, this message translates to:
-  /// **'Quiz list'**
+  /// **'Quizzes'**
   String get quizList;
 
   /// No description provided for @search.
@@ -887,13 +899,13 @@ abstract class AppLocalizations {
   /// No description provided for @topicList.
   ///
   /// In en, this message translates to:
-  /// **'Topic list'**
+  /// **'Topics'**
   String get topicList;
 
   /// No description provided for @questionList.
   ///
   /// In en, this message translates to:
-  /// **'Question list'**
+  /// **'Questions'**
   String get questionList;
 
   /// No description provided for @addQuiz.
@@ -1064,154 +1076,46 @@ abstract class AppLocalizations {
   /// **'Draw sound'**
   String get drawSound;
 
-  /// No description provided for @createMusicPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Create or edit pattern'**
-  String get createMusicPattern;
-
   /// No description provided for @musicSampleLibrary.
   ///
   /// In en, this message translates to:
-  /// **'Music samples'**
+  /// **'Audio library'**
   String get musicSampleLibrary;
+
+  /// No description provided for @audioLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audioLibrary;
 
   /// No description provided for @musicSamplesLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Could not load the sample library.'**
+  /// **'Could not load the audio library.'**
   String get musicSamplesLoadError;
 
   /// No description provided for @musicSampleLibraryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'The sample library is empty.'**
+  /// **'The audio library is empty. Add audio files to use them in your quizzes.'**
   String get musicSampleLibraryEmpty;
 
   /// No description provided for @noMusicSamplesAvailable.
   ///
   /// In en, this message translates to:
-  /// **'No samples are available. Add samples from the Music samples screen on Home.'**
+  /// **'No audio files are available. Add them from the Audio library on Home.'**
   String get noMusicSamplesAvailable;
 
   /// No description provided for @addMusicSample.
   ///
   /// In en, this message translates to:
-  /// **'Add sample'**
+  /// **'Add audio'**
   String get addMusicSample;
-
-  /// No description provided for @builtInSample.
-  ///
-  /// In en, this message translates to:
-  /// **'Built-in'**
-  String get builtInSample;
-
-  /// No description provided for @sampleKick.
-  ///
-  /// In en, this message translates to:
-  /// **'Kick'**
-  String get sampleKick;
-
-  /// No description provided for @sampleSnare.
-  ///
-  /// In en, this message translates to:
-  /// **'Snare'**
-  String get sampleSnare;
-
-  /// No description provided for @sampleClosedHat.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed hi-hat'**
-  String get sampleClosedHat;
-
-  /// No description provided for @sampleLowKick.
-  ///
-  /// In en, this message translates to:
-  /// **'Low kick'**
-  String get sampleLowKick;
-
-  /// No description provided for @sampleOpenHat.
-  ///
-  /// In en, this message translates to:
-  /// **'Open hi-hat'**
-  String get sampleOpenHat;
-
-  /// No description provided for @sampleClap.
-  ///
-  /// In en, this message translates to:
-  /// **'Clap'**
-  String get sampleClap;
-
-  /// No description provided for @sampleLowTom.
-  ///
-  /// In en, this message translates to:
-  /// **'Low tom'**
-  String get sampleLowTom;
-
-  /// No description provided for @samplePianoC4.
-  ///
-  /// In en, this message translates to:
-  /// **'Piano C4'**
-  String get samplePianoC4;
-
-  /// No description provided for @sampleTrumpetC4.
-  ///
-  /// In en, this message translates to:
-  /// **'Trumpet C4'**
-  String get sampleTrumpetC4;
-
-  /// No description provided for @sampleTromboneG3.
-  ///
-  /// In en, this message translates to:
-  /// **'Trombone G3'**
-  String get sampleTromboneG3;
-
-  /// No description provided for @sampleFluteC5.
-  ///
-  /// In en, this message translates to:
-  /// **'Flute C5'**
-  String get sampleFluteC5;
-
-  /// No description provided for @sampleMarimbaC5.
-  ///
-  /// In en, this message translates to:
-  /// **'Marimba C5'**
-  String get sampleMarimbaC5;
-
-  /// No description provided for @sampleStringsC4.
-  ///
-  /// In en, this message translates to:
-  /// **'Strings C4'**
-  String get sampleStringsC4;
-
-  /// No description provided for @sampleSynthBassC2.
-  ///
-  /// In en, this message translates to:
-  /// **'Synth bass C2'**
-  String get sampleSynthBassC2;
-
-  /// No description provided for @createPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Create pattern'**
-  String get createPattern;
-
-  /// No description provided for @savedPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern'**
-  String get savedPattern;
-
-  /// No description provided for @savedPatternDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern · {tempo} BPM · {bars} bars'**
-  String savedPatternDescription(int tempo, int bars);
 
   /// No description provided for @samplePreviewRepeatHint.
   ///
   /// In en, this message translates to:
-  /// **'Sample previews repeat with a short pause until you stop them.'**
+  /// **'Audio previews repeat with a short pause until you stop them.'**
   String get samplePreviewRepeatHint;
 
   /// No description provided for @chooseSoundtrack.
@@ -1219,12 +1123,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a sound'**
   String get chooseSoundtrack;
-
-  /// No description provided for @chooseAudioFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose audio file…'**
-  String get chooseAudioFile;
 
   /// No description provided for @backgroundMusic.
   ///
@@ -1280,119 +1178,29 @@ abstract class AppLocalizations {
   /// **'Could not preview background music: {error}'**
   String couldNotPreviewBackgroundMusic(Object error);
 
-  /// No description provided for @previewPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview pattern'**
-  String get previewPattern;
-
   /// No description provided for @stopPreview.
   ///
   /// In en, this message translates to:
   /// **'Stop preview'**
   String get stopPreview;
 
-  /// No description provided for @savePatternAndAddToLibrary.
-  ///
-  /// In en, this message translates to:
-  /// **'Save pattern for reuse'**
-  String get savePatternAndAddToLibrary;
-
   /// No description provided for @removeSample.
   ///
   /// In en, this message translates to:
-  /// **'Remove sample'**
+  /// **'Remove audio'**
   String get removeSample;
 
   /// No description provided for @removeSampleConfirmation.
   ///
   /// In en, this message translates to:
-  /// **'Remove {sampleName} from the sample library? Existing patterns that use it will continue to work.'**
+  /// **'Remove {sampleName} from the sample library?'**
   String removeSampleConfirmation(Object sampleName);
 
-  /// No description provided for @musicPatternEditorTitle.
+  /// No description provided for @audioSampleInUseByQuizzes.
   ///
   /// In en, this message translates to:
-  /// **'Music pattern'**
-  String get musicPatternEditorTitle;
-
-  /// No description provided for @customPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom pattern'**
-  String get customPattern;
-
-  /// No description provided for @patternName.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern name'**
-  String get patternName;
-
-  /// No description provided for @patternNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a name for the pattern'**
-  String get patternNameRequired;
-
-  /// No description provided for @patternNotation.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern notation'**
-  String get patternNotation;
-
-  /// No description provided for @patternNotationHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane with bars × 16 steps. Separate cells with spaces or write them compactly; declared aliases are matched longest-first. Use K9 for a sample at strength 9 and . for silence.'**
-  String get patternNotationHelp;
-
-  /// No description provided for @patternInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern syntax is invalid'**
-  String get patternInvalid;
-
-  /// No description provided for @patternSyntaxError.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern could not be parsed: {error}'**
-  String patternSyntaxError(Object error);
-
-  /// No description provided for @patternSamples.
-  ///
-  /// In en, this message translates to:
-  /// **'Samples'**
-  String get patternSamples;
-
-  /// No description provided for @patternSamplesAppearAfterValidNotation.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid sample declarations appear here.'**
-  String get patternSamplesAppearAfterValidNotation;
-
-  /// No description provided for @patternSampleNotSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'No sample selected'**
-  String get patternSampleNotSelected;
-
-  /// No description provided for @choosePatternSample.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose sample'**
-  String get choosePatternSample;
-
-  /// No description provided for @patternSamplesMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an audio sample for: {samples}'**
-  String patternSamplesMissing(Object samples);
-
-  /// No description provided for @savePattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Save pattern'**
-  String get savePattern;
+  /// **'Cannot remove this audio because these quizzes use it: {quizzes}.'**
+  String audioSampleInUseByQuizzes(Object quizzes);
 
   /// No description provided for @playStartSound.
   ///
@@ -1976,72 +1784,6 @@ abstract class AppLocalizations {
   /// **'Review quiz before starting'**
   String get quizPreflightTitle;
 
-  /// No description provided for @patternTemplatesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start from a pattern template'**
-  String get patternTemplatesTitle;
-
-  /// No description provided for @choosePatternTemplate.
-  ///
-  /// In en, this message translates to:
-  /// **'Use a template'**
-  String get choosePatternTemplate;
-
-  /// No description provided for @builtInPatternTemplates.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre presets'**
-  String get builtInPatternTemplates;
-
-  /// No description provided for @patternTemplateDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'A new editable copy; the preset stays unchanged.'**
-  String get patternTemplateDescription;
-
-  /// No description provided for @savedPatternsAsTemplates.
-  ///
-  /// In en, this message translates to:
-  /// **'Your saved patterns'**
-  String get savedPatternsAsTemplates;
-
-  /// No description provided for @noSavedPatternTemplates.
-  ///
-  /// In en, this message translates to:
-  /// **'No saved patterns yet. Save one from the pattern editor to reuse it.'**
-  String get noSavedPatternTemplates;
-
-  /// No description provided for @patternPresetJazz.
-  ///
-  /// In en, this message translates to:
-  /// **'Jazz'**
-  String get patternPresetJazz;
-
-  /// No description provided for @patternPresetRetro.
-  ///
-  /// In en, this message translates to:
-  /// **'Retro'**
-  String get patternPresetRetro;
-
-  /// No description provided for @patternPresetDetective.
-  ///
-  /// In en, this message translates to:
-  /// **'Detective'**
-  String get patternPresetDetective;
-
-  /// No description provided for @patternTemplateSampleUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'A built-in sample required by this preset is unavailable.'**
-  String get patternTemplateSampleUnavailable;
-
-  /// No description provided for @patternCopyOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy of {name}'**
-  String patternCopyOf(Object name);
-
   /// No description provided for @quizPreflightDescription.
   ///
   /// In en, this message translates to:
@@ -2077,12 +1819,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Media file “{file}” is missing at {location}.'**
   String quizPreflightMissingMedia(Object file, Object location);
-
-  /// No description provided for @quizPreflightInvalidPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Pattern “{file}” is invalid in the {location} soundtrack.'**
-  String quizPreflightInvalidPattern(Object file, Object location);
 
   /// No description provided for @untitledTopic.
   ///

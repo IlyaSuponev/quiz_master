@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/domain/models/music_sample.dart';
-import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 
 part 'music_sample_dto.g.dart';
 
@@ -14,6 +11,7 @@ class MusicSampleDto {
   late String name;
   late String fileName;
   String? fileId;
+  // Legacy Isar properties retained for storage compatibility; never used by the app.
   String? builtInKey;
   String? zzPatternJson;
 
@@ -22,23 +20,13 @@ class MusicSampleDto {
       ..name = sample.name
       ..fileName = sample.fileName
       ..fileId = sample.fileId
-      ..builtInKey = sample.builtInKey
-      ..zzPatternJson = sample.pattern == null
-          ? null
-          : jsonEncode(sample.pattern!.toJson());
+      ..builtInKey = null
+      ..zzPatternJson = null;
     if (sample.id != 0) dto.id = sample.id;
     return dto;
   }
 
   @ignore
-  MusicSample get domain => MusicSample(
-    id: id,
-    name: name,
-    fileName: fileName,
-    fileId: fileId,
-    builtInKey: builtInKey,
-    pattern: zzPatternJson == null
-        ? null
-        : MusicPatternSoundtrack.fromJson(jsonDecode(zzPatternJson!)),
-  );
+  MusicSample get domain =>
+      MusicSample(id: id, name: name, fileName: fileName, fileId: fileId);
 }

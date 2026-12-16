@@ -99,68 +99,49 @@ class HomeScreen extends StatelessWidget {
       appBar: titleBar(
         context: context,
         actions: [
-          IconButton(
-            onPressed: () {
-              debugPrint("Go to quiz list screen");
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const QuizListScreen()),
-              );
-            },
-            tooltip: l10n.quizList,
-            icon: const Icon(Icons.quiz),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const QuizListScreen()),
+            ),
+            child: Text(l10n.quizList),
           ),
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const MusicSampleListScreen(),
-                ),
-              );
-            },
-            tooltip: l10n.musicSampleLibrary,
-            icon: const Icon(Icons.graphic_eq),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const TopicListScreen()),
+            ),
+            child: Text(l10n.topicList),
           ),
-          IconButton(
-            onPressed: () {
-              debugPrint("Go to topic list screen");
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const TopicListScreen(),
-                ),
-              );
-            },
-            tooltip: l10n.topicList,
-            icon: const Icon(Icons.topic),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const QuestionListScreen(),
+              ),
+            ),
+            child: Text(l10n.questionList),
           ),
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      SettingsScreen(controller: settingsController),
-                ),
-              );
-            },
-            tooltip: l10n.settings,
-            icon: const Icon(Icons.settings),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const MusicSampleListScreen(),
+              ),
+            ),
+            child: Text(l10n.audioLibrary),
           ),
           const AboutAppButton(),
           IconButton(
-            onPressed: () {
-              debugPrint("Go to question list screen");
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const QuestionListScreen(),
-                ),
-              );
-            },
-            tooltip: l10n.questionList,
-            icon: const Icon(Icons.question_answer),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    SettingsScreen(controller: settingsController),
+              ),
+            ),
+            tooltip: l10n.settings,
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),

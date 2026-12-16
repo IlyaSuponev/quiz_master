@@ -13,9 +13,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('QuizMaster'), findsOneWidget);
+    expect(find.text('Version: 3.0.0'), findsOneWidget);
     expect(find.text('Developer: Ilya Suponev'), findsOneWidget);
     expect(find.text('Copyright © 2026 Ilya Suponev'), findsOneWidget);
     expect(find.text('View licenses'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
 
     await tester.tap(find.text('View licenses'));
     await tester.pumpAndSettle();
@@ -30,8 +32,10 @@ void main() {
     await tester.tap(find.byTooltip('О программе'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Версия: 3.0.0'), findsOneWidget);
     expect(find.text('Разработчик: Илья Супонев'), findsOneWidget);
     expect(find.text('© 2026 Илья Супонев'), findsOneWidget);
+    expect(find.text('Посмотреть лицензии'), findsOneWidget);
   });
 }
 

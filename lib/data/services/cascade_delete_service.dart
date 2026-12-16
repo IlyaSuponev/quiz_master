@@ -11,7 +11,6 @@ import 'package:quiz_master/domain/models/model.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/topic.dart';
-import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
 
@@ -172,13 +171,27 @@ class CascadeDeleteService {
     if (quiz.zzzBackgroundSoundtrackFileId != null)
       quiz.zzzBackgroundSoundtrackFileId!,
     if (quiz.zzSoundtrackPatternsJson != null)
-      for (final value in (jsonDecode(
-        quiz.zzSoundtrackPatternsJson!,
-      ) as Map<String, dynamic>).values)
-        ...MusicPatternSoundtrack.fromJson(value).samples.values
-            .where((sample) => sample.fileId != null)
-            .map((sample) => sample.fileId!),
+      ..._legacyPatternAudioIds(quiz.zzSoundtrackPatternsJson!),
   };
+
+  Set<String> _legacyPatternAudioIds(String json) {
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! Map<String, dynamic>) return const {};
+      return {
+        for (final value in decoded.values)
+          if (value is Map<String, dynamic> &&
+              value['samples'] is Map<String, dynamic>)
+            for (final sample
+                in (value['samples'] as Map<String, dynamic>).values)
+              if (sample is Map<String, dynamic> && sample['fileId'] is String)
+                sample['fileId'] as String,
+      };
+    } on Object {
+      // Conservatively skip cleanup on malformed legacy metadata.
+      return const {};
+    }
+  }
 
   Future<void> _deleteUnreferencedQuestions(
     Isar isar,

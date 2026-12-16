@@ -14,7 +14,6 @@ import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:quiz_master/presentations/components/card_list.dart';
 import 'package:quiz_master/presentations/components/cards/topic_card.dart';
 import 'package:quiz_master/presentations/components/model_edit_form.dart';
-import 'package:quiz_master/presentations/components/music_pattern_editor_dialog.dart';
 import 'package:quiz_master/presentations/components/music_soundtrack_picker_dialog.dart';
 import 'package:quiz_master/presentations/screens/main/edit_forms/topic_edit_form.dart';
 import 'package:result_dart/functions.dart';
@@ -117,7 +116,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           label: l10n.startSound,
           soundtrack: _startSoundtrack,
           onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.start),
-          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.start),
           onRemove: () => setState(() => _startSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -126,7 +124,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           label: l10n.questionSound,
           soundtrack: _questionSoundtrack,
           onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.question),
-          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.question),
           onRemove: () => setState(() => _questionSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -135,7 +132,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           label: l10n.winnerSound,
           soundtrack: _winnerSoundtrack,
           onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.winner),
-          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.winner),
           onRemove: () => setState(() => _winnerSoundtrack = null),
         ),
         const SizedBox(height: 8),
@@ -144,7 +140,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           label: l10n.drawSound,
           soundtrack: _drawSoundtrack,
           onPick: () => _chooseSoundtrack(_QuizSoundtrackSlot.draw),
-          onPickPattern: () => _editPattern(_QuizSoundtrackSlot.draw),
           onRemove: () => setState(() => _drawSoundtrack = null),
         ),
         const SizedBox(height: 24),
@@ -368,7 +363,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
       builder: (context) => MusicSoundtrackPickerDialog(
         catalog: IsarMusicSampleRepository(db: IsarDatabase.instance),
         selectedFileId: _backgroundSoundtrack?.fileId,
-        allowPatterns: false,
       ),
     );
     if (soundtrack == null || !mounted) return;
@@ -419,7 +413,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
     required String label,
     required QuizSoundtrack? soundtrack,
     required VoidCallback onPick,
-    required VoidCallback onPickPattern,
     required VoidCallback onRemove,
   }) {
     final l10n = AppLocalizations.of(context)!;
@@ -437,11 +430,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
             ),
           ),
         ),
-        IconButton(
-          tooltip: l10n.createMusicPattern,
-          onPressed: onPickPattern,
-          icon: const Icon(Icons.queue_music),
-        ),
         if (soundtrack != null)
           IconButton(
             tooltip: l10n.removeAttachment,
@@ -450,23 +438,6 @@ class _QuizEditFormState extends ModelEditFormState<Quiz, QuizEditForm> {
           ),
       ],
     );
-  }
-
-  Future<void> _editPattern(_QuizSoundtrackSlot slot) async {
-    final current = switch (slot) {
-      _QuizSoundtrackSlot.start => _startSoundtrack,
-      _QuizSoundtrackSlot.question => _questionSoundtrack,
-      _QuizSoundtrackSlot.winner => _winnerSoundtrack,
-      _QuizSoundtrackSlot.draw => _drawSoundtrack,
-    };
-    final soundtrack = await showDialog<QuizSoundtrack>(
-      context: context,
-      builder: (context) => MusicPatternEditorDialog(
-        sampleCatalog: IsarMusicSampleRepository(db: IsarDatabase.instance),
-        initialSoundtrack: current?.pattern == null ? null : current,
-      ),
-    );
-    _assignSoundtrack(slot, soundtrack);
   }
 
   Future<void> _chooseSoundtrack(_QuizSoundtrackSlot slot) async {

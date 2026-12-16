@@ -19,7 +19,6 @@ import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
 import 'package:quiz_master/domain/models/topic.dart';
-import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -402,85 +401,35 @@ void main() {
   });
 
   test(
-    'built-in samples seed the library and pattern references protect assets',
+    'audio sample deletion is blocked while any quiz uses the audio',
     () async {
       final sampleRepository = IsarMusicSampleRepository(
         db: database,
         videoStorage: videoStorage,
       );
-      await sampleRepository.ensureBuiltIns();
-      final builtIns = await sampleRepository.readAll();
-      expect(
-        builtIns.map((sample) => sample.builtInKey).whereType<String>().toSet(),
-        {
-          'kick',
-          'snare',
-          'closed_hat',
-          'low_kick',
-          'open_hat',
-          'clap',
-          'low_tom',
-          'piano_c4',
-          'trumpet_c4',
-          'trombone_g3',
-          'flute_c5',
-          'marimba_c5',
-          'strings_c4',
-          'synth_bass_c2',
-        },
-      );
-      for (final sample in builtIns.where((sample) => sample.isBuiltIn)) {
-        expect(
-          await File(await videoStorage.resolveAudio(sample.fileId!)).exists(),
-          isTrue,
-        );
-      }
-
       final source = File('${sourceDirectory.path}/library-kick.wav');
       await source.writeAsBytes([3, 4, 5], flush: true);
       final sample = await sampleRepository.importSample(
         sourcePath: source.path,
         fileName: 'library-kick.wav',
       );
-      const patternSource = '''
-tempo 120
-bars 1
-K = kick
----
-K9 . . . . . . . . . . . . . . .
-''';
-      final reusablePattern = await sampleRepository.savePattern(
-        name: 'Reusable drum pattern',
-        pattern: MusicPatternSoundtrack(
-          source: patternSource,
-          samples: {
-            'kick': MusicPatternSample(
-              fileName: sample.fileName,
-              fileId: sample.fileId!,
-            ),
-          },
-        ),
-      );
-      final reloadedPattern = (await sampleRepository.readAll()).singleWhere(
-        (item) => item.id == reusablePattern.id,
-      );
-      expect(reloadedPattern.pattern?.source, patternSource);
-      expect(reloadedPattern.isPattern, isTrue);
 
-      final quiz = (await quizRepository.create(
+      expect((await sampleRepository.readAll()).single.fileId, sample.fileId);
+      final startQuiz = (await quizRepository.create(
         Quiz.empty(
-          title: 'Uses library sample',
+          title: 'Uses library sample at start',
           startSoundtrack: QuizSoundtrack(
-            fileName: 'Library pattern',
-            pattern: MusicPatternSoundtrack(
-              source: patternSource,
-              samples: {
-                'kick': MusicPatternSample(
-                  fileName: sample.fileName,
-                  fileId: sample.fileId!,
-                ),
-              },
-            ),
+            fileName: sample.fileName,
+            fileId: sample.fileId,
+          ),
+        ),
+      )).getOrThrow();
+      final backgroundQuiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Uses library sample as background',
+          backgroundSoundtrack: QuizSoundtrack(
+            fileName: sample.fileName,
+            fileId: sample.fileId,
           ),
         ),
       )).getOrThrow();
@@ -488,99 +437,37 @@ K9 . . . . . . . . . . . . . . .
         await videoStorage.resolveAudio(sample.fileId!),
       );
 
+      await expectLater(
+        sampleRepository.deleteSample(sample),
+        throwsA(
+          isA<MusicSampleInUseException>().having(
+            (error) => error.quizTitles,
+            'quizTitles',
+            containsAll([
+              'Uses library sample at start',
+              'Uses library sample as background',
+            ]),
+          ),
+        ),
+      );
+      expect(await managedSample.exists(), isTrue);
+      expect((await sampleRepository.readAll()).single.id, sample.id);
+
+      await quizRepository.delete(startQuiz);
+      await expectLater(
+        sampleRepository.deleteSample(sample),
+        throwsA(
+          isA<MusicSampleInUseException>().having(
+            (error) => error.quizTitles,
+            'quizTitles',
+            ['Uses library sample as background'],
+          ),
+        ),
+      );
+
+      await quizRepository.delete(backgroundQuiz);
       await sampleRepository.deleteSample(sample);
-      expect(await managedSample.exists(), isTrue);
-      await sampleRepository.deleteSample(reusablePattern);
-      expect(await managedSample.exists(), isTrue);
-      await quizRepository.delete(quiz);
       expect(await managedSample.exists(), isFalse);
-    },
-  );
-
-  test(
-    'custom pattern samples persist and are cleaned up with their quiz',
-    () async {
-      final sampleSource = File('${sourceDirectory.path}/kick.wav');
-      final sampleBytes = [8, 16, 24, 32];
-      await sampleSource.writeAsBytes(sampleBytes, flush: true);
-      const source = '''
-tempo 120
-bars 1
-K = kick
----
-K9 . . . . . . . . . . . . . . .
-''';
-
-      final created = await quizRepository.create(
-        Quiz.empty(
-          title: 'Custom pattern quiz',
-          startSoundtrack: QuizSoundtrack(
-            fileName: 'Opening pattern',
-            pattern: MusicPatternSoundtrack(
-              source: source,
-              samples: {
-                'kick': MusicPatternSample(
-                  fileName: 'kick.wav',
-                  sourcePath: sampleSource.path,
-                ),
-              },
-            ),
-          ),
-        ),
-      );
-      final savedQuiz = created.getOrThrow();
-      final savedPattern = savedQuiz.startSoundtrack!.pattern!;
-      final sampleId = savedPattern.samples['kick']!.fileId!;
-      final managedSample = File(await videoStorage.resolveAudio(sampleId));
-
-      expect(savedPattern.source, source);
-      expect(savedPattern.samples['kick']!.sourcePath, isNull);
-      expect(await managedSample.readAsBytes(), sampleBytes);
-
-      final restored = (await quizRepository.read(savedQuiz.id)).getOrThrow();
-      expect(restored.startSoundtrack!.pattern!.source, source);
-      expect(
-        restored.startSoundtrack!.pattern!.samples['kick']!.fileId,
-        sampleId,
-      );
-      final survivingQuiz = (await quizRepository.create(
-        Quiz.empty(
-          title: 'Pattern sample shared elsewhere',
-          startSoundtrack: restored.startSoundtrack,
-        ),
-      )).getOrThrow();
-
-      await quizRepository.update(restored.copy(clearStartSoundtrack: true));
-      expect(await managedSample.exists(), isTrue);
-      await quizRepository.delete(survivingQuiz);
-      expect(await managedSample.exists(), isFalse);
-
-      final cascadeSource = File('${sourceDirectory.path}/cascade-kick.wav');
-      await cascadeSource.writeAsBytes(sampleBytes, flush: true);
-      final cascadeQuiz = (await quizRepository.create(
-        Quiz.empty(
-          title: 'Pattern cascade deletion',
-          startSoundtrack: QuizSoundtrack(
-            fileName: 'Cascade pattern',
-            pattern: MusicPatternSoundtrack(
-              source: source,
-              samples: {
-                'kick': MusicPatternSample(
-                  fileName: 'cascade-kick.wav',
-                  sourcePath: cascadeSource.path,
-                ),
-              },
-            ),
-          ),
-        ),
-      )).getOrThrow();
-      final cascadeSample = File(
-        await videoStorage.resolveAudio(
-          cascadeQuiz.startSoundtrack!.pattern!.samples['kick']!.fileId!,
-        ),
-      );
-      await cascadeDeleteService.cascadeDelete(cascadeQuiz);
-      expect(await cascadeSample.exists(), isFalse);
     },
   );
 

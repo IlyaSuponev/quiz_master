@@ -19,6 +19,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutDeveloper => 'Developer: Ilya Suponev';
 
   @override
+  String aboutVersion(Object version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get aboutLicenses => 'View licenses';
+
+  @override
   String get appCopyright => 'Copyright © 2026 Ilya Suponev';
 
   @override
@@ -278,7 +286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quizList => 'Quiz list';
+  String get quizList => 'Quizzes';
 
   @override
   String get search => 'Search by name, text, or answer';
@@ -442,10 +450,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTopicsForComparison => 'No topics';
 
   @override
-  String get topicList => 'Topic list';
+  String get topicList => 'Topics';
 
   @override
-  String get questionList => 'Question list';
+  String get questionList => 'Questions';
 
   @override
   String get addQuiz => 'Add quiz';
@@ -535,89 +543,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawSound => 'Draw sound';
 
   @override
-  String get createMusicPattern => 'Create or edit pattern';
+  String get musicSampleLibrary => 'Audio library';
 
   @override
-  String get musicSampleLibrary => 'Music samples';
+  String get audioLibrary => 'Audio';
 
   @override
-  String get musicSamplesLoadError => 'Could not load the sample library.';
+  String get musicSamplesLoadError => 'Could not load the audio library.';
 
   @override
-  String get musicSampleLibraryEmpty => 'The sample library is empty.';
+  String get musicSampleLibraryEmpty =>
+      'The audio library is empty. Add audio files to use them in your quizzes.';
 
   @override
   String get noMusicSamplesAvailable =>
-      'No samples are available. Add samples from the Music samples screen on Home.';
+      'No audio files are available. Add them from the Audio library on Home.';
 
   @override
-  String get addMusicSample => 'Add sample';
-
-  @override
-  String get builtInSample => 'Built-in';
-
-  @override
-  String get sampleKick => 'Kick';
-
-  @override
-  String get sampleSnare => 'Snare';
-
-  @override
-  String get sampleClosedHat => 'Closed hi-hat';
-
-  @override
-  String get sampleLowKick => 'Low kick';
-
-  @override
-  String get sampleOpenHat => 'Open hi-hat';
-
-  @override
-  String get sampleClap => 'Clap';
-
-  @override
-  String get sampleLowTom => 'Low tom';
-
-  @override
-  String get samplePianoC4 => 'Piano C4';
-
-  @override
-  String get sampleTrumpetC4 => 'Trumpet C4';
-
-  @override
-  String get sampleTromboneG3 => 'Trombone G3';
-
-  @override
-  String get sampleFluteC5 => 'Flute C5';
-
-  @override
-  String get sampleMarimbaC5 => 'Marimba C5';
-
-  @override
-  String get sampleStringsC4 => 'Strings C4';
-
-  @override
-  String get sampleSynthBassC2 => 'Synth bass C2';
-
-  @override
-  String get createPattern => 'Create pattern';
-
-  @override
-  String get savedPattern => 'Pattern';
-
-  @override
-  String savedPatternDescription(int tempo, int bars) {
-    return 'Pattern · $tempo BPM · $bars bars';
-  }
+  String get addMusicSample => 'Add audio';
 
   @override
   String get samplePreviewRepeatHint =>
-      'Sample previews repeat with a short pause until you stop them.';
+      'Audio previews repeat with a short pause until you stop them.';
 
   @override
   String get chooseSoundtrack => 'Choose a sound';
-
-  @override
-  String get chooseAudioFile => 'Choose audio file…';
 
   @override
   String get backgroundMusic => 'Background music';
@@ -655,69 +605,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get previewPattern => 'Preview pattern';
-
-  @override
   String get stopPreview => 'Stop preview';
 
   @override
-  String get savePatternAndAddToLibrary => 'Save pattern for reuse';
-
-  @override
-  String get removeSample => 'Remove sample';
+  String get removeSample => 'Remove audio';
 
   @override
   String removeSampleConfirmation(Object sampleName) {
-    return 'Remove $sampleName from the sample library? Existing patterns that use it will continue to work.';
+    return 'Remove $sampleName from the sample library?';
   }
 
   @override
-  String get musicPatternEditorTitle => 'Music pattern';
-
-  @override
-  String get customPattern => 'Custom pattern';
-
-  @override
-  String get patternName => 'Pattern name';
-
-  @override
-  String get patternNameRequired => 'Enter a name for the pattern';
-
-  @override
-  String get patternNotation => 'Pattern notation';
-
-  @override
-  String get patternNotationHelp =>
-      'Declare tempo, bars, and sample symbols before ---. Each row is a parallel lane with bars × 16 steps. Separate cells with spaces or write them compactly; declared aliases are matched longest-first. Use K9 for a sample at strength 9 and . for silence.';
-
-  @override
-  String get patternInvalid => 'Pattern syntax is invalid';
-
-  @override
-  String patternSyntaxError(Object error) {
-    return 'Pattern could not be parsed: $error';
+  String audioSampleInUseByQuizzes(Object quizzes) {
+    return 'Cannot remove this audio because these quizzes use it: $quizzes.';
   }
-
-  @override
-  String get patternSamples => 'Samples';
-
-  @override
-  String get patternSamplesAppearAfterValidNotation =>
-      'Valid sample declarations appear here.';
-
-  @override
-  String get patternSampleNotSelected => 'No sample selected';
-
-  @override
-  String get choosePatternSample => 'Choose sample';
-
-  @override
-  String patternSamplesMissing(Object samples) {
-    return 'Choose an audio sample for: $samples';
-  }
-
-  @override
-  String get savePattern => 'Save pattern';
 
   @override
   String get playStartSound => 'Play start sound';
@@ -1065,44 +966,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizPreflightTitle => 'Review quiz before starting';
 
   @override
-  String get patternTemplatesTitle => 'Start from a pattern template';
-
-  @override
-  String get choosePatternTemplate => 'Use a template';
-
-  @override
-  String get builtInPatternTemplates => 'Genre presets';
-
-  @override
-  String get patternTemplateDescription =>
-      'A new editable copy; the preset stays unchanged.';
-
-  @override
-  String get savedPatternsAsTemplates => 'Your saved patterns';
-
-  @override
-  String get noSavedPatternTemplates =>
-      'No saved patterns yet. Save one from the pattern editor to reuse it.';
-
-  @override
-  String get patternPresetJazz => 'Jazz';
-
-  @override
-  String get patternPresetRetro => 'Retro';
-
-  @override
-  String get patternPresetDetective => 'Detective';
-
-  @override
-  String get patternTemplateSampleUnavailable =>
-      'A built-in sample required by this preset is unavailable.';
-
-  @override
-  String patternCopyOf(Object name) {
-    return 'Copy of $name';
-  }
-
-  @override
   String get quizPreflightDescription =>
       'We found items you may want to review. You can go back or continue anyway.';
 
@@ -1127,11 +990,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String quizPreflightMissingMedia(Object file, Object location) {
     return 'Media file “$file” is missing at $location.';
-  }
-
-  @override
-  String quizPreflightInvalidPattern(Object file, Object location) {
-    return 'Pattern “$file” is invalid in the $location soundtrack.';
   }
 
   @override
