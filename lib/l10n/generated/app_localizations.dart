@@ -611,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizList.
   ///
   /// In en, this message translates to:
-  /// **'Quiz list'**
+  /// **'Quizzes'**
   String get quizList;
 
   /// No description provided for @search.
@@ -887,13 +887,13 @@ abstract class AppLocalizations {
   /// No description provided for @topicList.
   ///
   /// In en, this message translates to:
-  /// **'Topic list'**
+  /// **'Topics'**
   String get topicList;
 
   /// No description provided for @questionList.
   ///
   /// In en, this message translates to:
-  /// **'Question list'**
+  /// **'Questions'**
   String get questionList;
 
   /// No description provided for @addQuiz.

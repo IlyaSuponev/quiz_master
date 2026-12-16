@@ -278,7 +278,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quizList => 'Quiz list';
+  String get quizList => 'Quizzes';
 
   @override
   String get search => 'Search by name, text, or answer';
@@ -442,10 +442,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTopicsForComparison => 'No topics';
 
   @override
-  String get topicList => 'Topic list';
+  String get topicList => 'Topics';
 
   @override
-  String get questionList => 'Question list';
+  String get questionList => 'Questions';
 
   @override
   String get addQuiz => 'Add quiz';

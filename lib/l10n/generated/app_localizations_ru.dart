@@ -277,7 +277,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get quizList => 'Список викторин';
+  String get quizList => 'Викторины';
 
   @override
   String get search => 'Поиск по названию, тексту или ответу';
@@ -441,10 +441,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noTopicsForComparison => 'Тем нет';
 
   @override
-  String get topicList => 'Список тем';
+  String get topicList => 'Темы';
 
   @override
-  String get questionList => 'Список вопросов';
+  String get questionList => 'Вопросы';
 
   @override
   String get addQuiz => 'Добавить викторину';
