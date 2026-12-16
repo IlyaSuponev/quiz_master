@@ -32,38 +32,34 @@ class QuizPreflightDialog extends StatelessWidget {
     };
   }
 
-  String _issueText(
-    QuizPreflightIssue issue,
-    AppLocalizations l10n,
-  ) => switch (issue.type) {
-    QuizPreflightIssueType.noTopics => l10n.quizPreflightNoTopics,
-    QuizPreflightIssueType.emptyTopic => l10n.quizPreflightEmptyTopic(
-      issue.topicTitle?.isEmpty == true
-          ? l10n.untitledTopic
-          : issue.topicTitle ?? l10n.untitledTopic,
-    ),
-    QuizPreflightIssueType.emptyQuestion => l10n.quizPreflightEmptyQuestion(
-      issue.topicTitle?.isEmpty == true
-          ? l10n.untitledTopic
-          : issue.topicTitle ?? l10n.untitledTopic,
-      issue.difficulty == QuizQuestionDifficulty.easy ? l10n.easy : l10n.hard,
-    ),
-    QuizPreflightIssueType.duplicateQuestion =>
-      l10n.quizPreflightDuplicateQuestion(
-        issue.questionText ?? '',
-        issue.locations
-            .map((location) => _locationLabel(location, l10n))
-            .join(', '),
-      ),
-    QuizPreflightIssueType.missingMedia => l10n.quizPreflightMissingMedia(
-      issue.fileName ?? '',
-      _mediaLocationLabel(issue, l10n),
-    ),
-    QuizPreflightIssueType.invalidPattern => l10n.quizPreflightInvalidPattern(
-      issue.fileName ?? '',
-      _mediaLocationLabel(issue, l10n),
-    ),
-  };
+  String _issueText(QuizPreflightIssue issue, AppLocalizations l10n) =>
+      switch (issue.type) {
+        QuizPreflightIssueType.noTopics => l10n.quizPreflightNoTopics,
+        QuizPreflightIssueType.emptyTopic => l10n.quizPreflightEmptyTopic(
+          issue.topicTitle?.isEmpty == true
+              ? l10n.untitledTopic
+              : issue.topicTitle ?? l10n.untitledTopic,
+        ),
+        QuizPreflightIssueType.emptyQuestion => l10n.quizPreflightEmptyQuestion(
+          issue.topicTitle?.isEmpty == true
+              ? l10n.untitledTopic
+              : issue.topicTitle ?? l10n.untitledTopic,
+          issue.difficulty == QuizQuestionDifficulty.easy
+              ? l10n.easy
+              : l10n.hard,
+        ),
+        QuizPreflightIssueType.duplicateQuestion =>
+          l10n.quizPreflightDuplicateQuestion(
+            issue.questionText ?? '',
+            issue.locations
+                .map((location) => _locationLabel(location, l10n))
+                .join(', '),
+          ),
+        QuizPreflightIssueType.missingMedia => l10n.quizPreflightMissingMedia(
+          issue.fileName ?? '',
+          _mediaLocationLabel(issue, l10n),
+        ),
+      };
 
   @override
   Widget build(BuildContext context) {

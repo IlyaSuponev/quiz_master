@@ -8,8 +8,6 @@ import 'package:quiz_master/data/repositories/isar_music_sample_repository.dart'
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/music_sample.dart';
 import 'package:quiz_master/l10n/generated/app_localizations.dart';
-import 'package:quiz_master/presentations/components/music_pattern_editor_dialog.dart';
-import 'package:quiz_master/presentations/services/music_pattern_playback_service.dart';
 
 class MusicSampleListScreen extends StatefulWidget {
   const MusicSampleListScreen({super.key});
@@ -32,7 +30,6 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
 
   final _repository = IsarMusicSampleRepository(db: IsarDatabase.instance);
   final _previewPlayer = AudioPlayer();
-  final _patternPlayback = MusicPatternPlaybackService();
   late final Stream<List<MusicSample>> _sampleStream;
   Timer? _repeatTimer;
   int? _playingSampleId;
@@ -48,7 +45,6 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
   void dispose() {
     _repeatTimer?.cancel();
     unawaited(_previewPlayer.dispose());
-    unawaited(_patternPlayback.dispose());
     super.dispose();
   }
 
@@ -78,7 +74,6 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
     _repeatTimer?.cancel();
     _repeatTimer = null;
     await _previewPlayer.stop();
-    await _patternPlayback.stop();
     if (mounted) setState(() => _playingSampleId = null);
   }
 
@@ -90,24 +85,6 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
     }
     await _stopPreview();
     try {
-      final pattern = sample.pattern;
-      if (pattern != null) {
-        await _patternPlayback.play(
-          patternSoundtrack: pattern,
-          resolveSample: (patternSample) async {
-            final path = patternSample.sourcePath;
-            return path ??
-                await VideoFileStorage.instance.resolveAudio(
-                  patternSample.fileId!,
-                );
-          },
-          playbackLimit: null,
-          fadeOutDuration: Duration.zero,
-        );
-        if (mounted) setState(() => _playingSampleId = sample.id);
-        return;
-      }
-
       final fileId = sample.fileId;
       if (fileId == null) return;
       final path = await VideoFileStorage.instance.resolveAudio(fileId);
@@ -170,35 +147,7 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
     }
   }
 
-  String _sampleName(MusicSample sample, AppLocalizations l10n) =>
-      switch (sample.builtInKey) {
-        'kick' => l10n.sampleKick,
-        'snare' => l10n.sampleSnare,
-        'closed_hat' => l10n.sampleClosedHat,
-        'low_kick' => l10n.sampleLowKick,
-        'open_hat' => l10n.sampleOpenHat,
-        'clap' => l10n.sampleClap,
-        'low_tom' => l10n.sampleLowTom,
-        'piano_c4' => l10n.samplePianoC4,
-        'trumpet_c4' => l10n.sampleTrumpetC4,
-        'trombone_g3' => l10n.sampleTromboneG3,
-        'flute_c5' => l10n.sampleFluteC5,
-        'marimba_c5' => l10n.sampleMarimbaC5,
-        'strings_c4' => l10n.sampleStringsC4,
-        'synth_bass_c2' => l10n.sampleSynthBassC2,
-        _ => sample.name,
-      };
-
-  String _sampleDescription(MusicSample sample, AppLocalizations l10n) {
-    final pattern = sample.pattern;
-    if (pattern == null) return sample.fileName;
-    try {
-      final parsed = pattern.validatedPattern;
-      return l10n.savedPatternDescription(parsed.tempo, parsed.bars);
-    } on Object {
-      return l10n.patternInvalid;
-    }
-  }
+  String _sampleName(MusicSample sample) => sample.name;
 
   void _showMessage(String message) {
     if (!mounted) return;
@@ -210,23 +159,7 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.musicSampleLibrary),
-        actions: [
-          TextButton.icon(
-            onPressed: _busy
-                ? null
-                : () => showDialog<void>(
-                    context: context,
-                    builder: (_) =>
-                        MusicPatternEditorDialog(sampleCatalog: _repository),
-                  ),
-            icon: const Icon(Icons.queue_music),
-            label: Text(l10n.createPattern),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.musicSampleLibrary)),
       body: StreamBuilder<List<MusicSample>>(
         stream: _sampleStream,
         builder: (context, snapshot) {
@@ -271,27 +204,13 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
                               : Icons.play_circle_outline,
                         ),
                       ),
-                      title: Text(_sampleName(sample, l10n)),
-                      subtitle: Text(_sampleDescription(sample, l10n)),
-                      trailing: sample.isBuiltIn
-                          ? Chip(label: Text(l10n.builtInSample))
-                          : sample.isPattern
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Chip(label: Text(l10n.savedPattern)),
-                                IconButton(
-                                  tooltip: l10n.removeSample,
-                                  onPressed: () => _deleteSample(sample),
-                                  icon: const Icon(Icons.delete_outline),
-                                ),
-                              ],
-                            )
-                          : IconButton(
-                              tooltip: l10n.removeSample,
-                              onPressed: () => _deleteSample(sample),
-                              icon: const Icon(Icons.delete_outline),
-                            ),
+                      title: Text(_sampleName(sample)),
+                      subtitle: Text(sample.fileName),
+                      trailing: IconButton(
+                        tooltip: l10n.removeSample,
+                        onPressed: () => _deleteSample(sample),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
                     );
                   },
                 ),

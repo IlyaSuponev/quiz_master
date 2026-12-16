@@ -12,7 +12,6 @@ enum QuizPreflightIssueType {
   emptyQuestion,
   duplicateQuestion,
   missingMedia,
-  invalidPattern,
 }
 
 enum QuizQuestionDifficulty { easy, hard }
@@ -203,37 +202,6 @@ class QuizPreflightChecker {
     String slot,
     List<QuizPreflightIssue> issues,
   ) async {
-    final pattern = soundtrack.pattern;
-    if (pattern != null) {
-      try {
-        pattern.validatedPattern;
-      } on Object {
-        issues.add(
-          QuizPreflightIssue(
-            type: QuizPreflightIssueType.invalidPattern,
-            fileName: soundtrack.fileName,
-            mediaLocation: slot,
-          ),
-        );
-        return;
-      }
-      for (final sample in pattern.samples.values) {
-        if (!await _exists(
-          QuizMediaKind.audio,
-          sample.fileId,
-          sample.sourcePath,
-        )) {
-          issues.add(
-            QuizPreflightIssue(
-              type: QuizPreflightIssueType.missingMedia,
-              fileName: sample.fileName,
-              mediaLocation: slot,
-            ),
-          );
-        }
-      }
-      return;
-    }
     if (!await _exists(
       QuizMediaKind.audio,
       soundtrack.fileId,

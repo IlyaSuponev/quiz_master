@@ -1,30 +1,14 @@
-import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
-
 class QuizSoundtrack {
-  const QuizSoundtrack({
-    required this.fileName,
-    this.fileId,
-    this.sourcePath,
-    this.pattern,
-  });
+  const QuizSoundtrack({required this.fileName, this.fileId, this.sourcePath});
 
   final String fileName;
   final String? fileId;
   final String? sourcePath;
-  final MusicPatternSoundtrack? pattern;
 
-  bool get isPattern => pattern != null;
-
-  QuizSoundtrack copy({
-    String? fileId,
-    String? sourcePath,
-    MusicPatternSoundtrack? pattern,
-    bool clearPattern = false,
-  }) => QuizSoundtrack(
+  QuizSoundtrack copy({String? fileId, String? sourcePath}) => QuizSoundtrack(
     fileName: fileName,
     fileId: fileId ?? this.fileId,
     sourcePath: sourcePath ?? this.sourcePath,
-    pattern: clearPattern ? null : pattern ?? this.pattern,
   );
 
   @override
@@ -34,9 +18,8 @@ class QuizSoundtrack {
           runtimeType == other.runtimeType &&
           fileName == other.fileName &&
           fileId == other.fileId &&
-          sourcePath == other.sourcePath &&
-          pattern == other.pattern;
+          sourcePath == other.sourcePath;
 
   @override
-  int get hashCode => Object.hash(fileName, fileId, sourcePath, pattern);
+  int get hashCode => Object.hash(fileName, fileId, sourcePath);
 }

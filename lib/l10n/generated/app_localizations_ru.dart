@@ -534,90 +534,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get drawSound => 'Звук ничьей';
 
   @override
-  String get createMusicPattern => 'Создать или изменить паттерн';
+  String get musicSampleLibrary => 'Библиотека аудио';
 
   @override
-  String get musicSampleLibrary => 'Музыкальные семплы';
+  String get musicSamplesLoadError => 'Не удалось загрузить библиотеку аудио.';
 
   @override
-  String get musicSamplesLoadError =>
-      'Не удалось загрузить библиотеку семплов.';
-
-  @override
-  String get musicSampleLibraryEmpty => 'Библиотека семплов пуста.';
+  String get musicSampleLibraryEmpty =>
+      'Библиотека аудио пуста. Добавьте аудиофайлы, чтобы использовать их в викторинах.';
 
   @override
   String get noMusicSamplesAvailable =>
-      'Нет доступных семплов. Добавьте их через экран «Музыкальные семплы» на главной странице.';
+      'Нет доступных аудиофайлов. Добавьте их через библиотеку аудио на главной странице.';
 
   @override
-  String get addMusicSample => 'Добавить семпл';
-
-  @override
-  String get builtInSample => 'Встроенный';
-
-  @override
-  String get sampleKick => 'Бочка (kick)';
-
-  @override
-  String get sampleSnare => 'Малый барабан (snare)';
-
-  @override
-  String get sampleClosedHat => 'Закрытый хай-хэт';
-
-  @override
-  String get sampleLowKick => 'Низкая бочка (low kick)';
-
-  @override
-  String get sampleOpenHat => 'Открытый хай-хэт';
-
-  @override
-  String get sampleClap => 'Хлопок (clap)';
-
-  @override
-  String get sampleLowTom => 'Низкий том (low tom)';
-
-  @override
-  String get samplePianoC4 => 'Пианино C4';
-
-  @override
-  String get sampleTrumpetC4 => 'Труба C4';
-
-  @override
-  String get sampleTromboneG3 => 'Тромбон G3';
-
-  @override
-  String get sampleFluteC5 => 'Флейта C5';
-
-  @override
-  String get sampleMarimbaC5 => 'Маримба C5';
-
-  @override
-  String get sampleStringsC4 => 'Струнные C4';
-
-  @override
-  String get sampleSynthBassC2 => 'Синтезаторный бас C2';
-
-  @override
-  String get createPattern => 'Создать паттерн';
-
-  @override
-  String get savedPattern => 'Паттерн';
-
-  @override
-  String savedPatternDescription(int tempo, int bars) {
-    return 'Паттерн · $tempo BPM · тактов: $bars';
-  }
+  String get addMusicSample => 'Добавить аудио';
 
   @override
   String get samplePreviewRepeatHint =>
-      'Семпл повторяется с короткой паузой. Нажмите «Стоп», чтобы завершить прослушивание.';
+      'Аудио повторяется с короткой паузой. Нажмите «Стоп», чтобы завершить прослушивание.';
 
   @override
   String get chooseSoundtrack => 'Выберите звук';
-
-  @override
-  String get chooseAudioFile => 'Выбрать аудиофайл…';
 
   @override
   String get backgroundMusic => 'Фоновая музыка';
@@ -655,70 +593,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get previewPattern => 'Прослушать паттерн';
-
-  @override
   String get stopPreview => 'Остановить';
 
   @override
-  String get savePatternAndAddToLibrary =>
-      'Сохранить паттерн для повторного использования';
-
-  @override
-  String get removeSample => 'Удалить семпл';
+  String get removeSample => 'Удалить аудио';
 
   @override
   String removeSampleConfirmation(Object sampleName) {
-    return 'Удалить «$sampleName» из библиотеки? Семпл останется доступным в уже созданных паттернах.';
+    return 'Удалить «$sampleName» из библиотеки?';
   }
-
-  @override
-  String get musicPatternEditorTitle => 'Музыкальный паттерн';
-
-  @override
-  String get customPattern => 'Собственный паттерн';
-
-  @override
-  String get patternName => 'Название паттерна';
-
-  @override
-  String get patternNameRequired => 'Введите название паттерна';
-
-  @override
-  String get patternNotation => 'Запись паттерна';
-
-  @override
-  String get patternNotationHelp =>
-      'До --- укажите темп, такты и символы семплов. Каждая строка — параллельная дорожка из bars × 16 шагов. Шаги можно разделять пробелами или записывать слитно; сначала распознаются наиболее длинные объявленные псевдонимы. K9 запускает семпл с силой 9, точка означает паузу.';
-
-  @override
-  String get patternInvalid => 'Некорректная запись паттерна';
-
-  @override
-  String patternSyntaxError(Object error) {
-    return 'Не удалось разобрать паттерн: $error';
-  }
-
-  @override
-  String get patternSamples => 'Семплы';
-
-  @override
-  String get patternSamplesAppearAfterValidNotation =>
-      'Здесь появятся семплы из корректных объявлений.';
-
-  @override
-  String get patternSampleNotSelected => 'Семпл не выбран';
-
-  @override
-  String get choosePatternSample => 'Выбрать семпл';
-
-  @override
-  String patternSamplesMissing(Object samples) {
-    return 'Выберите аудиосемпл для: $samples';
-  }
-
-  @override
-  String get savePattern => 'Сохранить паттерн';
 
   @override
   String get playStartSound => 'Воспроизвести звук начала';
@@ -1068,44 +951,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quizPreflightTitle => 'Проверка перед началом игры';
 
   @override
-  String get patternTemplatesTitle => 'Выберите шаблон паттерна';
-
-  @override
-  String get choosePatternTemplate => 'Взять за основу шаблон';
-
-  @override
-  String get builtInPatternTemplates => 'Жанровые пресеты';
-
-  @override
-  String get patternTemplateDescription =>
-      'Будет создана копия для редактирования; шаблон не изменится.';
-
-  @override
-  String get savedPatternsAsTemplates => 'Ваши сохранённые паттерны';
-
-  @override
-  String get noSavedPatternTemplates =>
-      'Сохранённых паттернов пока нет. Сохраните паттерн в редакторе, чтобы использовать его как шаблон.';
-
-  @override
-  String get patternPresetJazz => 'Джаз';
-
-  @override
-  String get patternPresetRetro => 'Ретро';
-
-  @override
-  String get patternPresetDetective => 'Детектив';
-
-  @override
-  String get patternTemplateSampleUnavailable =>
-      'Не найден встроенный семпл, необходимый для этого пресета.';
-
-  @override
-  String patternCopyOf(Object name) {
-    return 'Копия: $name';
-  }
-
-  @override
   String get quizPreflightDescription =>
       'Есть пункты, которые стоит проверить. Можно вернуться к викторине или продолжить.';
 
@@ -1130,11 +975,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String quizPreflightMissingMedia(Object file, Object location) {
     return 'Не найден медиафайл «$file» ($location).';
-  }
-
-  @override
-  String quizPreflightInvalidPattern(Object file, Object location) {
-    return 'Паттерн «$file» в саундтреке «$location» некорректен.';
   }
 
   @override

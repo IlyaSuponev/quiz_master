@@ -8,7 +8,6 @@ import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
 import 'package:quiz_master/domain/models/quiz.dart';
 import 'package:quiz_master/domain/models/quiz_soundtrack.dart';
-import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 import 'package:quiz_master/domain/respositories/model_repository.dart';
 import 'package:result_dart/functions.dart';
 import 'package:result_dart/result_dart.dart';
@@ -25,11 +24,9 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
   final VideoFileStorage videoStorage;
   final ManagedMediaCleanupService _mediaCleanup;
 
-  Set<String?> _audioIds(QuizSoundtrack? soundtrack) => {
-    soundtrack?.fileId,
-    ...?soundtrack?.pattern?.samples.values.map((sample) => sample.fileId),
-  };
+  Set<String?> _audioIds(QuizSoundtrack? soundtrack) => {soundtrack?.fileId};
 
+  // Read file references from legacy pattern records without restoring DSL support.
   Set<String> _patternAudioIds(String? json) {
     if (json == null) return const {};
     try {
@@ -37,12 +34,14 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       if (decoded is! Map<String, dynamic>) return const {};
       return {
         for (final value in decoded.values)
-          for (final sample in MusicPatternSoundtrack.fromJson(
-            value,
-          ).samples.values)
-            if (sample.fileId != null) sample.fileId!,
+          if (value is Map<String, dynamic> &&
+              value['samples'] is Map<String, dynamic>)
+            for (final sample
+                in (value['samples'] as Map<String, dynamic>).values)
+              if (sample is Map<String, dynamic> && sample['fileId'] is String)
+                sample['fileId'] as String,
       };
-    } on FormatException {
+    } on Object {
       return const {};
     }
   }
@@ -56,37 +55,6 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
     final importedIds = <String>[];
     Future<QuizSoundtrack?> persist(QuizSoundtrack? soundtrack) async {
       if (soundtrack == null) return null;
-      final pattern = soundtrack.pattern;
-      if (pattern != null) {
-        pattern.validatedPattern;
-        final persistedSamples = <String, MusicPatternSample>{};
-        for (final entry in pattern.samples.entries) {
-          final sample = entry.value;
-          final sourcePath = sample.sourcePath;
-          if (sourcePath == null) {
-            if (sample.fileId == null) {
-              throw FormatException(
-                'Pattern sample "${sample.fileName}" has no audio file.',
-              );
-            }
-            persistedSamples[entry.key] = sample;
-          } else {
-            final fileId = await videoStorage.importAudio(
-              sourcePath: sourcePath,
-              fileName: sample.fileName,
-            );
-            importedIds.add(fileId);
-            persistedSamples[entry.key] = MusicPatternSample(
-              fileName: sample.fileName,
-              fileId: fileId,
-            );
-          }
-        }
-        return QuizSoundtrack(
-          fileName: soundtrack.fileName,
-          pattern: pattern.copy(samples: persistedSamples),
-        );
-      }
       final sourcePath = soundtrack.sourcePath;
       if (sourcePath == null) return soundtrack;
       final fileId = await videoStorage.importAudio(

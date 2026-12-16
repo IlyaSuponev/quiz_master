@@ -7,7 +7,6 @@ import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/dtos/music_sample_dto.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/question.dart';
-import 'package:quiz_master/domain/music/music_pattern_soundtrack.dart';
 
 class ManagedMediaCleanupService {
   const ManagedMediaCleanupService({
@@ -41,7 +40,7 @@ class ManagedMediaCleanupService {
         if (librarySamples.any(
           (sample) =>
               sample.fileId == fileId ||
-              _savedPatternUsesAudio(sample.zzPatternJson, fileId),
+              _legacyPatternUsesAudio(sample.zzPatternJson, fileId),
         )) {
           return false;
         }
@@ -54,7 +53,10 @@ class ManagedMediaCleanupService {
               quiz.zzzBackgroundSoundtrackFileId == fileId) {
             return true;
           }
-          return _patternUsesAudio(quiz.zzSoundtrackPatternsJson, fileId);
+          return _legacyQuizPatternUsesAudio(
+            quiz.zzSoundtrackPatternsJson,
+            fileId,
+          );
         });
       }
       return true;
@@ -77,29 +79,35 @@ class ManagedMediaCleanupService {
     }
   }
 
-  bool _savedPatternUsesAudio(String? json, String fileId) {
+  bool _legacyPatternUsesAudio(String? json, String fileId) {
     if (json == null) return false;
     try {
-      return MusicPatternSoundtrack.fromJson(jsonDecode(json)).samples.values
-          .any((sample) => sample.fileId == fileId);
+      final decoded = jsonDecode(json);
+      return _sampleIds(decoded).contains(fileId);
     } on Object {
       return true;
     }
   }
 
-  bool _patternUsesAudio(String? json, String fileId) {
+  bool _legacyQuizPatternUsesAudio(String? json, String fileId) {
     if (json == null) return false;
     try {
       final decoded = jsonDecode(json);
       if (decoded is! Map<String, dynamic>) return true;
-      return decoded.values.any(
-        (value) =>
-            MusicPatternSoundtrack.fromJson(value).samples.values
-                .any((sample) => sample.fileId == fileId),
-      );
+      return decoded.values.any((value) => _sampleIds(value).contains(fileId));
     } on Object {
-      // Invalid metadata must not make a potentially referenced asset deletable.
       return true;
     }
+  }
+
+  Set<String> _sampleIds(Object? value) {
+    if (value is! Map<String, dynamic>) return const {};
+    final samples = value['samples'];
+    if (samples is! Map<String, dynamic>) return const {};
+    return {
+      for (final sample in samples.values)
+        if (sample is Map<String, dynamic> && sample['fileId'] is String)
+          sample['fileId'] as String,
+    };
   }
 }
