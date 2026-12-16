@@ -537,6 +537,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicSampleLibrary => 'Библиотека аудио';
 
   @override
+  String get audioLibrary => 'Аудио';
+
+  @override
   String get musicSamplesLoadError => 'Не удалось загрузить библиотеку аудио.';
 
   @override
@@ -601,6 +604,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String removeSampleConfirmation(Object sampleName) {
     return 'Удалить «$sampleName» из библиотеки?';
+  }
+
+  @override
+  String audioSampleInUseByQuizzes(Object quizzes) {
+    return 'Нельзя удалить это аудио: оно используется в викторинах «$quizzes».';
   }
 
   @override

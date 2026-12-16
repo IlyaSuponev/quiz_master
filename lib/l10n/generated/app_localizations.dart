@@ -1070,6 +1070,12 @@ abstract class AppLocalizations {
   /// **'Audio library'**
   String get musicSampleLibrary;
 
+  /// No description provided for @audioLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audioLibrary;
+
   /// No description provided for @musicSamplesLoadError.
   ///
   /// In en, this message translates to:
@@ -1177,6 +1183,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {sampleName} from the sample library?'**
   String removeSampleConfirmation(Object sampleName);
+
+  /// No description provided for @audioSampleInUseByQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove this audio because these quizzes use it: {quizzes}.'**
+  String audioSampleInUseByQuizzes(Object quizzes);
 
   /// No description provided for @playStartSound.
   ///

@@ -142,6 +142,8 @@ class _MusicSampleListScreenState extends State<MusicSampleListScreen> {
     try {
       if (_playingSampleId == sample.id) await _stopPreview();
       await _repository.deleteSample(sample);
+    } on MusicSampleInUseException catch (error) {
+      _showMessage(l10n.audioSampleInUseByQuizzes(error.quizTitles.join(', ')));
     } catch (error) {
       _showMessage(l10n.mediaSelectionError(error.toString()));
     }

@@ -224,6 +224,8 @@ class IsarQuizRepository extends ModelRepository<Quiz> {
       dto.trackQuestionSoundtrackFileId!,
     if (dto.zWinnerSoundtrackFileId != null) dto.zWinnerSoundtrackFileId!,
     if (dto.zDrawSoundtrackFileId != null) dto.zDrawSoundtrackFileId!,
+    if (dto.zzzBackgroundSoundtrackFileId != null)
+      dto.zzzBackgroundSoundtrackFileId!,
     ..._patternAudioIds(dto.zzSoundtrackPatternsJson),
   };
 

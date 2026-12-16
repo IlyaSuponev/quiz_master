@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:isar_community/isar.dart';
 import 'package:quiz_master/data/database/isar_database.dart';
 import 'package:quiz_master/data/dtos/music_sample_dto.dart';
+import 'package:quiz_master/data/dtos/quiz_dto.dart';
 import 'package:quiz_master/data/storage/managed_media_cleanup_service.dart';
 import 'package:quiz_master/data/storage/video_file_storage.dart';
 import 'package:quiz_master/domain/models/music_sample.dart';
@@ -9,6 +12,12 @@ import 'package:result_dart/result_dart.dart';
 
 abstract interface class MusicSampleCatalog {
   Future<List<MusicSample>> readAll();
+}
+
+class MusicSampleInUseException implements Exception {
+  const MusicSampleInUseException(this.quizTitles);
+
+  final List<String> quizTitles;
 }
 
 class IsarMusicSampleRepository implements MusicSampleCatalog {
@@ -100,9 +109,24 @@ class IsarMusicSampleRepository implements MusicSampleCatalog {
       throw StateError('Only saved audio samples can be removed.');
     }
     final result = await db.execute<bool>((isar) async {
-      final current = await isar.musicSampleDtos.get(sample.id);
-      if (current == null) return false;
-      return isar.writeTxn(() => isar.musicSampleDtos.delete(sample.id));
+      return isar.writeTxn(() async {
+        final current = await isar.musicSampleDtos.get(sample.id);
+        if (current == null) return false;
+        final fileId = current.fileId;
+        if (fileId != null) {
+          final quizzes = await isar.quizDtos.where().findAll();
+          final usingQuizTitles =
+              quizzes
+                  .where((quiz) => _quizUsesAudio(quiz, fileId))
+                  .map((quiz) => quiz.title)
+                  .toList()
+                ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+          if (usingQuizTitles.isNotEmpty) {
+            throw MusicSampleInUseException(List.unmodifiable(usingQuizTitles));
+          }
+        }
+        return isar.musicSampleDtos.delete(sample.id);
+      });
     });
     final deleted = result.fold((value) => value, (error) => throw error);
     if (deleted) {
@@ -113,6 +137,37 @@ class IsarMusicSampleRepository implements MusicSampleCatalog {
           fileId: fileId,
         );
       }
+    }
+  }
+
+  bool _quizUsesAudio(QuizDto quiz, String fileId) {
+    if (quiz.trackQuestionSoundtrackFileId == fileId ||
+        quiz.trackStartSoundtrackFileId == fileId ||
+        quiz.zWinnerSoundtrackFileId == fileId ||
+        quiz.zDrawSoundtrackFileId == fileId ||
+        quiz.zzzBackgroundSoundtrackFileId == fileId) {
+      return true;
+    }
+    return _legacyPatternUsesAudio(quiz.zzSoundtrackPatternsJson, fileId);
+  }
+
+  bool _legacyPatternUsesAudio(String? json, String fileId) {
+    if (json == null) return false;
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! Map<String, dynamic>) return false;
+      return decoded.values.any((value) {
+        if (value is! Map<String, dynamic>) return false;
+        final samples = value['samples'];
+        if (samples is! Map<String, dynamic>) return false;
+        return samples.values.any(
+          (sample) =>
+              sample is Map<String, dynamic> && sample['fileId'] == fileId,
+        );
+      });
+    } on Object {
+      // Treat malformed legacy metadata as a reference to avoid deleting media.
+      return true;
     }
   }
 

@@ -400,38 +400,76 @@ void main() {
     }
   });
 
-  test('uploaded audio samples can be reused by quizzes', () async {
-    final sampleRepository = IsarMusicSampleRepository(
-      db: database,
-      videoStorage: videoStorage,
-    );
-    final source = File('${sourceDirectory.path}/library-kick.wav');
-    await source.writeAsBytes([3, 4, 5], flush: true);
-    final sample = await sampleRepository.importSample(
-      sourcePath: source.path,
-      fileName: 'library-kick.wav',
-    );
+  test(
+    'audio sample deletion is blocked while any quiz uses the audio',
+    () async {
+      final sampleRepository = IsarMusicSampleRepository(
+        db: database,
+        videoStorage: videoStorage,
+      );
+      final source = File('${sourceDirectory.path}/library-kick.wav');
+      await source.writeAsBytes([3, 4, 5], flush: true);
+      final sample = await sampleRepository.importSample(
+        sourcePath: source.path,
+        fileName: 'library-kick.wav',
+      );
 
-    expect((await sampleRepository.readAll()).single.fileId, sample.fileId);
-    final quiz = (await quizRepository.create(
-      Quiz.empty(
-        title: 'Uses library sample',
-        startSoundtrack: QuizSoundtrack(
-          fileName: sample.fileName,
-          fileId: sample.fileId,
+      expect((await sampleRepository.readAll()).single.fileId, sample.fileId);
+      final startQuiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Uses library sample at start',
+          startSoundtrack: QuizSoundtrack(
+            fileName: sample.fileName,
+            fileId: sample.fileId,
+          ),
         ),
-      ),
-    )).getOrThrow();
-    final managedSample = File(await videoStorage.resolveAudio(sample.fileId!));
+      )).getOrThrow();
+      final backgroundQuiz = (await quizRepository.create(
+        Quiz.empty(
+          title: 'Uses library sample as background',
+          backgroundSoundtrack: QuizSoundtrack(
+            fileName: sample.fileName,
+            fileId: sample.fileId,
+          ),
+        ),
+      )).getOrThrow();
+      final managedSample = File(
+        await videoStorage.resolveAudio(sample.fileId!),
+      );
 
-    await sampleRepository.deleteSample(sample);
-    expect(await managedSample.exists(), isTrue);
-    final restored = (await quizRepository.read(quiz.id)).getOrThrow();
-    expect(restored.startSoundtrack?.fileId, sample.fileId);
+      await expectLater(
+        sampleRepository.deleteSample(sample),
+        throwsA(
+          isA<MusicSampleInUseException>().having(
+            (error) => error.quizTitles,
+            'quizTitles',
+            containsAll([
+              'Uses library sample at start',
+              'Uses library sample as background',
+            ]),
+          ),
+        ),
+      );
+      expect(await managedSample.exists(), isTrue);
+      expect((await sampleRepository.readAll()).single.id, sample.id);
 
-    await quizRepository.delete(quiz);
-    expect(await managedSample.exists(), isFalse);
-  });
+      await quizRepository.delete(startQuiz);
+      await expectLater(
+        sampleRepository.deleteSample(sample),
+        throwsA(
+          isA<MusicSampleInUseException>().having(
+            (error) => error.quizTitles,
+            'quizTitles',
+            ['Uses library sample as background'],
+          ),
+        ),
+      );
+
+      await quizRepository.delete(backgroundQuiz);
+      await sampleRepository.deleteSample(sample);
+      expect(await managedSample.exists(), isFalse);
+    },
+  );
 
   test('question deletion keeps audio still used by a quiz', () async {
     final source = File('${sourceDirectory.path}/shared-question-audio.mp3');

@@ -538,6 +538,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicSampleLibrary => 'Audio library';
 
   @override
+  String get audioLibrary => 'Audio';
+
+  @override
   String get musicSamplesLoadError => 'Could not load the audio library.';
 
   @override
@@ -602,6 +605,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String removeSampleConfirmation(Object sampleName) {
     return 'Remove $sampleName from the sample library?';
+  }
+
+  @override
+  String audioSampleInUseByQuizzes(Object quizzes) {
+    return 'Cannot remove this audio because these quizzes use it: $quizzes.';
   }
 
   @override
