@@ -116,6 +116,18 @@ abstract class AppLocalizations {
   /// **'Developer: Ilya Suponev'**
   String get aboutDeveloper;
 
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String aboutVersion(Object version);
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'View licenses'**
+  String get aboutLicenses;
+
   /// No description provided for @appCopyright.
   ///
   /// In en, this message translates to:

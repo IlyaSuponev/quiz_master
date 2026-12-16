@@ -19,6 +19,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutDeveloper => 'Разработчик: Илья Супонев';
 
   @override
+  String aboutVersion(Object version) {
+    return 'Версия: $version';
+  }
+
+  @override
+  String get aboutLicenses => 'Посмотреть лицензии';
+
+  @override
   String get appCopyright => '© 2026 Илья Супонев';
 
   @override

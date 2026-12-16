@@ -3,6 +3,13 @@
   "appTitle": "QuizMaster",
   "about": "О программе",
   "aboutDeveloper": "Разработчик: Илья Супонев",
+  "aboutVersion": "Версия: {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "aboutLicenses": "Посмотреть лицензии",
   "appCopyright": "© 2026 Илья Супонев",
   "presentationAppearance": "Оформление презентации",
   "presentationAppearanceDescription": "Общие параметры внешнего вида окна проектора. Изменения применятся при следующем запуске проектора.",

@@ -3,6 +3,13 @@
   "appTitle": "QuizMaster",
   "about": "About",
   "aboutDeveloper": "Developer: Ilya Suponev",
+  "aboutVersion": "Version: {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "aboutLicenses": "View licenses",
   "appCopyright": "Copyright © 2026 Ilya Suponev",
   "presentationAppearance": "Presentation appearance",
   "presentationAppearanceDescription": "Global style for the projector window. Changes apply the next time the projector opens.",

@@ -19,6 +19,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutDeveloper => 'Developer: Ilya Suponev';
 
   @override
+  String aboutVersion(Object version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get aboutLicenses => 'View licenses';
+
+  @override
   String get appCopyright => 'Copyright © 2026 Ilya Suponev';
 
   @override
